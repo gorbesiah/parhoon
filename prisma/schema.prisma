@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  phone         String   @unique
+  passwordHash  String
+  displayName   String?
+  isAnonymous   Boolean  @default(false)
+  anonymousName String?
+  role          String   @default("user")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  reviews       Review[]
+  likes         ReviewLike[]
+  messages      Message[]    @relation("UserMessages")
+  adminReplies  Message[]    @relation("AdminReplies")
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  address     String?
+  phone       String?
+  website     String?
+  instagram   String?
+  linkedin    String?
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviews     Review[]
+}
+
+model Review {
+  id              String   @id @default(cuid())
+  content         String
+  rating          Int
+  tag             String
+  experienceDate  DateTime?
+  status          String   @default("pending")
+  rejectionReason String?
+  isAnonymous     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  companyId       String
+  company         Company  @relation(fields: [companyId], references: [id])
+
+  likes           ReviewLike[]
+  parentId        String?
+  parent          Review?  @relation("Replies", fields: [parentId], references: [id])
+  replies         Review[] @relation("Replies")
+}
+
+model ReviewLike {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id])
+
+  @@unique([userId, reviewId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation("UserMessages", fields: [userId], references: [id])
+  adminId   String?
+  admin     User?    @relation("AdminReplies", fields: [adminId], references: [id])
+}
