@@ -1,6 +1,62 @@
 import { prisma } from "@/lib/prisma";
 import { Suspense } from "react";
 import Link from "next/link";
+import { getTagLabel } from "@/lib/utils";
+
+async function LatestReviews() {
+  const reviews = await prisma.review.findMany({
+    where: { status: "approved" },
+    include: {
+      company: true,
+      user: {
+        select: { displayName: true },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+
+  return (
+    <section className="mb-12">
+      <h2 className="text-xl font-semibold text-gray-900 mb-4">
+        تازه‌ترین نظرات
+      </h2>
+
+      {reviews.length === 0 ? (
+        <div className="bg-white border rounded-lg p-6 text-gray-500">
+          هنوز نظری تأیید نشده است.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {reviews.map((review) => (
+            <Link
+              key={review.id}
+              href={`/company/${review.companyId}`}
+              className="block bg-white border rounded-lg p-5 hover:border-blue-300 transition"
+            >
+              <div className="flex items-center gap-3 text-sm text-gray-500 mb-2">
+                <span className="font-medium text-gray-700">
+                  {review.isAnonymous
+                    ? "کاربر ناشناس"
+                    : review.user?.displayName || "کاربر"}
+                </span>
+                <span>•</span>
+                <span className="font-medium text-gray-800">
+                  {review.company.name}
+                </span>
+                <span>•</span>
+                <span>امتیاز: {review.rating} از ۶</span>
+                <span>•</span>
+                <span>{getTagLabel(review.tag)}</span>
+              </div>
+              <p className="text-gray-800 line-clamp-2">{review.content}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 async function CompaniesSection() {
   const companies = await prisma.company.findMany({
@@ -49,16 +105,23 @@ export default function Home() {
           </p>
         </div>
 
-        <section className="mb-12">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">
-            تازه‌ترین نظرات
-          </h2>
-          <div className="bg-white border rounded-lg p-6 text-gray-500">
-            هنوز نظری ثبت نشده است.
-          </div>
-        </section>
+        <Suspense
+          fallback={
+            <div className="bg-white border rounded-lg p-6 mb-12 text-gray-500">
+              در حال بارگذاری نظرات...
+            </div>
+          }
+        >
+          <LatestReviews />
+        </Suspense>
 
-        <Suspense fallback={<div className="text-gray-500">در حال بارگذاری شرکت‌ها...</div>}>
+        <Suspense
+          fallback={
+            <div className="bg-white border rounded-lg p-6 text-gray-500">
+              در حال بارگذاری شرکت‌ها...
+            </div>
+          }
+        >
           <CompaniesSection />
         </Suspense>
       </div>

@@ -11,11 +11,16 @@ async function CompanyContent({ id }: { id: string }) {
   const company = await prisma.company.findUnique({
     where: { id },
     include: {
-      reviews: {
-        where: { status: "approved" },
-        orderBy: { createdAt: "desc" },
+  reviews: {
+    where: { status: "approved" },
+    orderBy: { createdAt: "desc" },
+    include: {
+      user: {
+        select: { displayName: true },
       },
     },
+  },
+},
   });
 
   if (!company) {
@@ -99,21 +104,27 @@ async function CompanyContent({ id }: { id: string }) {
         <h2 className="text-xl font-semibold mb-6">نظرات تأییدشده</h2>
 
         {approvedReviews.length === 0 ? (
-          <p className="text-gray-500 text-sm">هنوز نظری برای این شرکت ثبت نشده است.</p>
-        ) : (
-          <div className="space-y-4">
-            {approvedReviews.map((review) => (
-              <div key={review.id} className="border rounded-md p-4">
-                <div className="flex items-center gap-3 mb-2 text-sm text-gray-500">
-                  <span>امتیاز: {review.rating} از ۶</span>
-                  <span>•</span>
-                  <span>{review.tag}</span>
-                </div>
-                <p className="text-gray-800">{review.content}</p>
-              </div>
-            ))}
-          </div>
-        )}
+  <p className="text-gray-500 text-sm">هنوز نظری برای این شرکت ثبت نشده است.</p>
+) : (
+  <div className="space-y-4">
+    {approvedReviews.map((review) => (
+      <div key={review.id} className="border rounded-md p-4">
+        <div className="flex items-center gap-3 mb-2 text-sm text-gray-500">
+          <span className="font-medium text-gray-700">
+            {review.isAnonymous
+              ? "کاربر ناشناس"
+              : review.user?.displayName || "کاربر"}
+          </span>
+          <span>•</span>
+          <span>امتیاز: {review.rating} از ۶</span>
+          <span>•</span>
+          <span>{getTagLabel(review.tag)}</span>
+        </div>
+        <p className="text-gray-800">{review.content}</p>
+      </div>
+    ))}
+  </div>
+)}
       </section>
 
       {/* Add Review Form */}
