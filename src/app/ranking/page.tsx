@@ -11,7 +11,6 @@ async function RankingList() {
     },
   });
 
-  // محاسبه امتیاز میانگین و مرتب‌سازی
   const ranked = companies
     .map((company) => {
       const reviews = company.reviews;
@@ -27,7 +26,6 @@ async function RankingList() {
       };
     })
     .sort((a, b) => {
-      // اول بر اساس امتیاز، بعد تعداد نظرات
       if (b.averageRating !== a.averageRating) {
         return b.averageRating - a.averageRating;
       }
@@ -37,7 +35,7 @@ async function RankingList() {
   return (
     <div className="space-y-4">
       {ranked.length === 0 ? (
-        <div className="bg-white border rounded-lg p-6 text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-500 font-vazirmatn">
           هنوز شرکتی ثبت نشده است.
         </div>
       ) : (
@@ -45,13 +43,15 @@ async function RankingList() {
           <Link
             key={company.id}
             href={`/company/${company.id}`}
-            className="bg-white border rounded-lg p-5 flex items-center gap-4 hover:border-blue-300 transition"
+            className="bg-white border border-gray-200 rounded-xl p-5 flex items-center gap-4 hover:border-blue-200 transition-colors font-vazirmatn"
           >
-            <div className="text-2xl font-bold text-gray-300 w-8">
+            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-xl font-bold text-gray-500">
               {index + 1}
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-gray-900">{company.name}</h3>
+              <h3 className="font-semibold text-gray-900 mb-1">
+                {company.name}
+              </h3>
               <p className="text-sm text-gray-500 mt-1">
                 {company.reviewCount > 0
                   ? `امتیاز ${company.averageRating.toFixed(1)} از ۶ • ${company.reviewCount} نظر`
@@ -67,14 +67,24 @@ async function RankingList() {
 
 export default function RankingPage() {
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-gray-50 font-vazirmatn">
       <div className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">رتبه‌بندی شرکت‌ها</h1>
-        <p className="text-gray-600 mb-10">
-          مرتب‌شده بر اساس امتیاز کاربران و تعداد نظرات
-        </p>
+        <div className="mb-10">
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">
+            رتبه‌بندی شرکت‌ها
+          </h1>
+          <p className="text-lg text-gray-600">
+            مرتب‌شده بر اساس امتیاز کاربران و تعداد نظرات
+          </p>
+        </div>
 
-        <Suspense fallback={<div className="text-gray-500">در حال بارگذاری...</div>}>
+        <Suspense
+          fallback={
+            <div className="bg-white border border-gray-200 rounded-xl p-8 text-gray-500">
+              در حال بارگذاری...
+            </div>
+          }
+        >
           <RankingList />
         </Suspense>
       </div>

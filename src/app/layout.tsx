@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 
@@ -13,9 +13,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const vazirmatn = Vazirmatn({
+  variable: "--font-vazirmatn",
+  subsets: ["arabic"],
+});
+
 export const metadata: Metadata = {
-  title: "Parhoon - Company Reviews",
-  description: "Anonymous company reviews and ratings",
+  title: "پرهون - نظرات شرکت‌ها",
+  description: "نظرات و تجربیات ناشناس درباره شرکت‌ها",
 };
 
 export default function RootLayout({
@@ -24,8 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="fa" dir="rtl">
+      <body className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} antialiased`}>
         <Header />
         {children}
       </body>

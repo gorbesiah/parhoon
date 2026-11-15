@@ -13,7 +13,7 @@ export async function createCompany(formData: FormData) {
   const linkedin = formData.get("linkedin") as string;
 
   if (!name || name.trim().length < 2) {
-    return { error: "نام شرکت الزامی است" };
+    return;
   }
 
   await prisma.company.create({
@@ -31,6 +31,4 @@ export async function createCompany(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/ranking");
   revalidatePath("/admin");
-
-  return { success: true };
 }

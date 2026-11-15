@@ -22,11 +22,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white border rounded-lg p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-center text-gray-900 mb-6">
-          {mode === "login" ? "ورود به حساب" : "ثبت‌نام"}
-        </h1>
+    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-vazirmatn">
+      <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+        <div className="flex justify-center mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">
+            {mode === "login" ? "ورود به حساب" : "ثبت‌نام"}
+          </h1>
+        </div>
 
         <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
           <button
@@ -35,10 +37,10 @@ export default function LoginPage() {
               setMode("login");
               setError("");
             }}
-            className={`flex-1 py-2 text-sm rounded-md transition ${
+            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-colors ${
               mode === "login"
                 ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-600"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             ورود
@@ -49,10 +51,10 @@ export default function LoginPage() {
               setMode("register");
               setError("");
             }}
-            className={`flex-1 py-2 text-sm rounded-md transition ${
+            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-colors ${
               mode === "register"
                 ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-600"
+                : "text-gray-500 hover:text-gray-900"
             }`}
           >
             ثبت‌نام
@@ -62,48 +64,48 @@ export default function LoginPage() {
         <form action={handleSubmit} className="space-y-4">
           {mode === "register" && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 نام نمایشی
               </label>
               <input
                 type="text"
                 name="displayName"
-                className="w-full border rounded-md px-3 py-2 text-sm text-gray-900 bg-white"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                 placeholder="نامی که در نظرات نمایش داده می‌شود"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
               ایمیل *
             </label>
             <input
               type="email"
               name="email"
               required
-              className="w-full border rounded-md px-3 py-2 text-sm text-gray-900 bg-white"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
               placeholder="email@example.com"
             />
           </div>
 
           {mode === "register" && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 شماره موبایل *
               </label>
               <input
                 type="tel"
                 name="phone"
                 required
-                className="w-full border rounded-md px-3 py-2 text-sm text-gray-900 bg-white"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                 placeholder="0912xxxxxxx"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
               رمز عبور *
             </label>
             <input
@@ -111,13 +113,13 @@ export default function LoginPage() {
               name="password"
               required
               minLength={6}
-              className="w-full border rounded-md px-3 py-2 text-sm text-gray-900 bg-white"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
               placeholder="حداقل ۶ کاراکتر"
             />
           </div>
 
           {error && (
-            <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
+            <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
               {error}
             </div>
           )}
@@ -125,13 +127,9 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-2.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
-            {loading
-              ? "لطفا صبر کنید..."
-              : mode === "login"
-              ? "ورود"
-              : "ثبت‌نام"}
+            {loading ? "لطفا صبر کنید..." : mode === "login" ? "ورود" : "ثبت‌نام"}
           </button>
         </form>
       </div>

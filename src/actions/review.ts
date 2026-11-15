@@ -11,15 +11,15 @@ export async function createReview(formData: FormData) {
   const experienceDate = formData.get("experienceDate") as string;
 
   if (!companyId || !content || content.trim().length < 10) {
-    return { error: "متن نظر باید حداقل ۱۰ کاراکتر باشد" };
+    return;
   }
 
   if (!rating || rating < 1 || rating > 6) {
-    return { error: "امتیاز باید بین ۱ تا ۶ باشد" };
+    return;
   }
 
   if (!tag) {
-    return { error: "انتخاب تگ الزامی است" };
+    return;
   }
 
   // فعلاً یک کاربر موقت می‌سازیم (بعداً با سیستم لاگین جایگزین می‌شود)
@@ -54,6 +54,4 @@ export async function createReview(formData: FormData) {
 
   revalidatePath(`/company/${companyId}`);
   revalidatePath("/admin");
-
-  return { success: true };
 }
