@@ -10,59 +10,129 @@ datasource db {
 model User {
   id            String   @id @default(cuid())
   email         String   @unique
-  phone         String   @unique
+  phone         String?  @unique
   passwordHash  String
   displayName   String?
   isAnonymous   Boolean  @default(false)
   anonymousName String?
-  role          String   @default("user")
+  role          String   @default("user") // user, employer, moderator, admin
+  emailVerified Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  reviews       Review[]
-  likes         ReviewLike[]
-  messages      Message[]    @relation("UserMessages")
-  adminReplies  Message[]    @relation("AdminReplies")
+  reviews                  Review[]             @relation("ReviewAuthor")
+  reviewLikes              ReviewLike[]
+  sentMessages             Message[]            @relation("SentMessages")
+  moderationLogs           ModerationLog[]      @relation("ReviewModerator")
+  moderatedReviews         Review[]             @relation("ReviewModeratedBy")
+  conversationParticipants ConversationParticipant[]
+  emailVerificationTokens  EmailVerificationToken[]
+  passwordResetTokens      PasswordResetToken[]
 }
 
 model Company {
   id          String   @id @default(cuid())
   name        String
+  slug        String   @unique
   description String?
   address     String?
   phone       String?
   website     String?
   instagram   String?
   linkedin    String?
+  logoUrl     String?
   latitude    Float?
   longitude   Float?
+  isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  reviews     Review[]
+  reviews          Review[]
+  companyRatings   CompanyRating[]
+}
+
+model ReviewType {
+  id        String   @id @default(cuid())
+  key       String   @unique // work, interview, rumor, other
+  label     String
+  affectsRating Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  criteria     RatingCriterion[]
+  companyRatings CompanyRating[]
+}
+
+model RatingCriterion {
+  id        String   @id @default(cuid())
+  reviewTypeId String
+  reviewType ReviewType @relation(fields: [reviewTypeId], references: [id])
+  key       String
+  label     String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  ratings   ReviewRating[]
+
+  @@index([reviewTypeId])
 }
 
 model Review {
   id              String   @id @default(cuid())
   content         String
-  rating          Int
-  tag             String
+  tag             String   // work, interview, rumor, other
+  rating          Int?     // legacy overall rating (1-5); kept for backward compatibility
   experienceDate  DateTime?
-  status          String   @default("pending")
+  status          String   @default("pending") // pending, approved, rejected, revision_requested
   rejectionReason String?
   isAnonymous     Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  moderatedAt     DateTime?
+  moderatedById   String?
+  moderatedBy     User?    @relation("ReviewModeratedBy", fields: [moderatedById], references: [id])
 
   userId          String
-  user            User     @relation(fields: [userId], references: [id])
+  user            User     @relation("ReviewAuthor", fields: [userId], references: [id])
   companyId       String
   company         Company  @relation(fields: [companyId], references: [id])
-
-  likes           ReviewLike[]
   parentId        String?
-  parent          Review?  @relation("Replies", fields: [parentId], references: [id])
-  replies         Review[] @relation("Replies")
+  parent          Review?  @relation("ReviewReplies", fields: [parentId], references: [id])
+  replies         Review[] @relation("ReviewReplies")
+
+  ratings         ReviewRating[]
+  likes           ReviewLike[]
+  moderationLogs  ModerationLog[] @relation("ReviewLogs")
+
+  @@index([companyId, status])
+  @@index([userId])
+  @@index([status])
+  @@index([tag])
+}
+
+model ReviewRating {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id])
+  criterionId String
+  criterion RatingCriterion @relation(fields: [criterionId], references: [id])
+  value     Int?     // 1-5, null = Not Applicable (never treated as zero)
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, criterionId])
+}
+
+model CompanyRating {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id])
+  reviewTypeId   String
+  reviewType     ReviewType @relation(fields: [reviewTypeId], references: [id])
+  averageValue   Float    @default(0)
+  reviewCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([companyId, reviewTypeId])
 }
 
 model ReviewLike {
@@ -77,14 +147,86 @@ model ReviewLike {
   @@unique([userId, reviewId])
 }
 
+model ModerationLog {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation("ReviewLogs", fields: [reviewId], references: [id])
+  actorId   String
+  actor     User     @relation("ReviewModerator", fields: [actorId], references: [id])
+  action    String   // approve, reject, revision_requested, restore
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([reviewId])
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  title     String?
+  status    String   @default("open") // open, closed, archived
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants ConversationParticipant[]
+  messages    Message[]
+}
+
+model ConversationParticipant {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  joinedAt       DateTime @default(now())
+  lastReadAt     DateTime?
+
+  @@unique([conversationId, userId])
+}
+
 model Message {
   id        String   @id @default(cuid())
   content   String
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  senderId   String
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id])
+  replyToId  String?
+  replyTo    Message? @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies    Message[] @relation("MessageReplies")
+
+  @@index([conversationId, createdAt])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model RefreshTokenBlacklist {
+  id        String   @id @default(cuid())
   userId    String
-  user      User     @relation("UserMessages", fields: [userId], references: [id])
-  adminId   String?
-  admin     User?    @relation("AdminReplies", fields: [adminId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }

@@ -2,56 +2,87 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { createReviewSchema } from "@/lib/validations";
 
 export async function createReview(formData: FormData) {
+  const userId = await getSession();
+  if (!userId) {
+    redirect("/login?callbackUrl=/company/" + formData.get("companyId"));
+  }
+
   const companyId = formData.get("companyId") as string;
   const content = formData.get("content") as string;
   const rating = Number(formData.get("rating"));
   const tag = formData.get("tag") as string;
   const experienceDate = formData.get("experienceDate") as string;
+  const isAnonymous = formData.get("isAnonymous") === "true";
 
-  if (!companyId || !content || content.trim().length < 10) {
+  // Parse criteria ratings from form data
+  const criteriaRatings: Record<string, number | null> = {};
+  for (const [key, value] of formData.entries()) {
+    if (key.startsWith("criteria_")) {
+      const criterionKey = key.replace("criteria_", "");
+      const numValue = value === "" || value === "null" ? null : Number(value);
+      if (numValue !== null && !isNaN(numValue)) {
+        criteriaRatings[criterionKey] = numValue;
+      }
+    }
+  }
+
+  const raw = {
+    companyId,
+    content,
+    rating,
+    tag,
+    experienceDate: experienceDate || null,
+    isAnonymous,
+    criteriaRatings,
+  };
+
+  const parsed = createReviewSchema.safeParse(raw);
+  if (!parsed.success) {
     return;
   }
 
-  if (!rating || rating < 1 || rating > 6) {
-    return;
-  }
+  const { criteriaRatings: validatedCriteria, ...reviewData } = parsed.data;
 
-  if (!tag) {
-    return;
-  }
-
-  // فعلاً یک کاربر موقت می‌سازیم (بعداً با سیستم لاگین جایگزین می‌شود)
-  let tempUser = await prisma.user.findFirst({
-    where: { email: "temp@parhoon.local" },
-  });
-
-  if (!tempUser) {
-    tempUser = await prisma.user.create({
-      data: {
-        email: "temp@parhoon.local",
-        phone: "09000000000",
-        passwordHash: "temp",
-        displayName: "کاربر موقت",
-        role: "user",
+  // Get criterion IDs for the provided keys
+  let criterionIdMap: Record<string, string> = {};
+  if (validatedCriteria && Object.keys(validatedCriteria).length > 0) {
+    const criteria = await prisma.ratingCriterion.findMany({
+      where: {
+        key: { in: Object.keys(validatedCriteria) },
       },
+      select: { id: true, key: true },
     });
+    criterionIdMap = Object.fromEntries(criteria.map((c) => [c.key, c.id]));
   }
 
-  await prisma.review.create({
+  const review = await prisma.review.create({
     data: {
-      content: content.trim(),
-      rating,
-      tag,
-      experienceDate: experienceDate ? new Date(experienceDate) : null,
+      content: reviewData.content.trim(),
+      rating: reviewData.rating,
+      tag: reviewData.tag,
+      experienceDate: reviewData.experienceDate ? new Date(reviewData.experienceDate) : null,
+      isAnonymous: reviewData.isAnonymous,
       status: "pending",
-      isAnonymous: true,
-      userId: tempUser.id,
+      userId,
       companyId,
+      ratings: validatedCriteria && Object.keys(validatedCriteria).length > 0
+        ? {
+            create: Object.entries(validatedCriteria).map(([criterionKey, value]) => ({
+              criterionId: criterionIdMap[criterionKey],
+              value: value!,
+            })),
+          }
+        : undefined,
     },
   });
 
   revalidatePath(`/company/${companyId}`);
   revalidatePath("/admin");
+
+  return { success: true, reviewId: review.id };
 }

@@ -1,6 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import UserNav from "./UserNav";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export default function Header() {
+async function getUserData() {
+  const userId = await getSession();
+  if (!userId) return null;
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: { displayName: true, email: true, role: true },
+  });
+}
+
+export default async function Header() {
+  const user = await getUserData();
+
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
@@ -18,15 +33,7 @@ export default function Header() {
           <Link href="/ranking" className="text-gray-600 hover:text-gray-900 transition-colors">
             رتبه‌بندی
           </Link>
-          <Link href="/profile" className="text-gray-600 hover:text-gray-900 transition-colors">
-            پروفایل
-          </Link>
-          <Link href="/admin" className="text-gray-600 hover:text-gray-900 transition-colors">
-            ادمین
-          </Link>
-          <Link href="/login" className="text-gray-600 hover:text-gray-900 transition-colors">
-            ورود
-          </Link>
+          <UserNav user={user} />
         </nav>
       </div>
     </header>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import { Suspense } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,8 +32,12 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} antialiased`}>
-        <Header />
-        {children}
+        <Suspense fallback={<header className="h-16 bg-white border-b border-gray-200 sticky top-0 z-50" />}>
+          <Header />
+        </Suspense>
+        <Suspense fallback={<div className="h-16" />}>
+          {children}
+        </Suspense>
       </body>
     </html>
   );

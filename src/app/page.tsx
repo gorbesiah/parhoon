@@ -3,6 +3,83 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getTagLabel } from "@/lib/utils";
 
+async function SearchSection() {
+  return (
+    <section className="mb-10">
+      <form action="/ranking" method="GET" className="flex gap-3">
+        <input
+          type="search"
+          name="q"
+          placeholder="جستجوی شرکت، شغل، مهارت..."
+          className="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-base font-vazirmatn focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+          dir="rtl"
+        />
+        <button
+          type="submit"
+          className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors whitespace-nowrap"
+        >
+          جستجو
+        </button>
+      </form>
+      <p className="text-sm text-gray-500 mt-2 font-vazirmatn text-center">
+        یا <Link href="/ranking" className="text-blue-600 hover:underline">مشاهده همه شرکت‌ها</Link>
+      </p>
+    </section>
+  );
+}
+
+async function CompaniesSection() {
+  const companies = await prisma.company.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+
+  return (
+    <section className="mb-12">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold text-gray-900 font-vazirmatn">
+          شرکت‌ها
+        </h2>
+        <Link
+          href="/ranking"
+          className="text-sm text-blue-600 hover:underline font-vazirmatn"
+        >
+          مشاهده همه
+        </Link>
+      </div>
+
+      {companies.length === 0 ? (
+        <div className="bg-white border rounded-xl p-8 text-center text-gray-500 font-vazirmatn">
+          هنوز شرکتی ثبت نشده است.
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {companies.map((company) => (
+            <Link
+              key={company.id}
+              href={`/company/${company.id}`}
+              className="bg-white border rounded-xl p-5 hover:border-blue-200 transition-colors"
+            >
+              <h3 className="font-semibold text-gray-900 mb-1 font-vazirmatn">
+                {company.name}
+              </h3>
+              {company.description && (
+                <p className="text-sm text-gray-600 line-clamp-2 mb-3 font-vazirmatn">
+                  {company.description}
+                </p>
+              )}
+              <div className="flex items-center gap-2 text-xs text-gray-400 font-vazirmatn">
+                {company.phone && <span>تلفن</span>}
+                {company.instagram && <span>اینستاگرام</span>}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 async function LatestReviews() {
   const reviews = await prisma.review.findMany({
     where: { status: "approved" },
@@ -17,10 +94,18 @@ async function LatestReviews() {
   });
 
   return (
-    <section className="mb-12">
-      <h2 className="text-xl font-bold text-gray-900 mb-6 font-vazirmatn">
-        تازه‌ترین نظرات
-      </h2>
+    <section>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold text-gray-900 font-vazirmatn">
+          تازه‌ترین نظرات
+        </h2>
+        <Link
+          href="/ranking"
+          className="text-sm text-blue-600 hover:underline font-vazirmatn"
+        >
+          مشاهده همه
+        </Link>
+      </div>
 
       {reviews.length === 0 ? (
         <div className="bg-white border rounded-xl p-8 text-center text-gray-500 font-vazirmatn">
@@ -57,50 +142,6 @@ async function LatestReviews() {
   );
 }
 
-async function CompaniesSection() {
-  const companies = await prisma.company.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 10,
-  });
-
-  return (
-    <section>
-      <h2 className="text-xl font-bold text-gray-900 mb-6 font-vazirmatn">
-        شرکت‌ها
-      </h2>
-
-      {companies.length === 0 ? (
-        <div className="bg-white border rounded-xl p-8 text-center text-gray-500 font-vazirmatn">
-          هنوز شرکتی ثبت نشده است.
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {companies.map((company) => (
-            <Link
-              key={company.id}
-              href={`/company/${company.id}`}
-              className="bg-white border rounded-xl p-5 hover:border-blue-200 transition-colors"
-            >
-              <h3 className="font-semibold text-gray-900 mb-1 font-vazirmatn">
-                {company.name}
-              </h3>
-              {company.description && (
-                <p className="text-sm text-gray-600 line-clamp-2 mb-3 font-vazirmatn">
-                  {company.description}
-                </p>
-              )}
-              <div className="flex items-center gap-2 text-xs text-gray-400 font-vazirmatn">
-                {company.phone && <span>تلفن</span>}
-                {company.instagram && <span>اینستاگرام</span>}
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
 export default function Home() {
   return (
     <main className="min-h-screen bg-gray-50 font-vazirmatn">
@@ -114,15 +155,7 @@ export default function Home() {
           </p>
         </div>
 
-        <Suspense
-          fallback={
-            <div className="bg-white border rounded-xl p-8 mb-12 text-gray-500 font-vazirmatn">
-              در حال بارگذاری نظرات...
-            </div>
-          }
-        >
-          <LatestReviews />
-        </Suspense>
+        <SearchSection />
 
         <Suspense
           fallback={
@@ -132,6 +165,16 @@ export default function Home() {
           }
         >
           <CompaniesSection />
+        </Suspense>
+
+        <Suspense
+          fallback={
+            <div className="bg-white border rounded-xl p-8 mb-12 text-gray-500 font-vazirmatn">
+              در حال بارگذاری نظرات...
+            </div>
+          }
+        >
+          <LatestReviews />
         </Suspense>
       </div>
     </main>

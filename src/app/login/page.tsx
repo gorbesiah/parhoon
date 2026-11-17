@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { login, register } from "@/actions/auth";
 
-export default function LoginPage() {
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,9 +20,12 @@ export default function LoginPage() {
     const result =
       mode === "login" ? await login(formData) : await register(formData);
 
-    if (result?.error) {
+    if (!result.success) {
       setError(result.error);
       setLoading(false);
+    } else {
+      router.push(callbackUrl);
+      router.refresh();
     }
   }
 
@@ -92,12 +100,11 @@ export default function LoginPage() {
           {mode === "register" && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                شماره موبایل *
+                شماره موبایل (اختیاری)
               </label>
               <input
                 type="tel"
                 name="phone"
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                 placeholder="0912xxxxxxx"
               />
@@ -134,5 +141,13 @@ export default function LoginPage() {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center px-4"><div className="text-gray-500">در حال بارگذاری...</div></div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

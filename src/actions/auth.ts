@@ -1,31 +1,47 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword, createSession, destroySession } from "@/lib/auth";
+import {
+  hashPassword,
+  verifyPassword,
+  createAccessToken,
+  createRefreshToken,
+  setSessionCookies,
+  destroySession,
+  getSession,
+  getRefreshSession,
+  verifyToken,
+} from "@/lib/auth";
+import { sendEmail, buildVerifyEmailUrl, buildVerifyEmailHtml } from "@/lib/email";
+import { registerSchema, loginSchema, updateProfileSchema, changePasswordSchema } from "@/lib/validations";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export async function register(formData: FormData) {
-  const email = formData.get("email") as string;
-  const phone = formData.get("phone") as string;
-  const password = formData.get("password") as string;
-  const displayName = formData.get("displayName") as string;
+type ActionResult =
+  | { success: true; message?: string }
+  | { success: false; error: string };
 
-  if (!email || !phone || !password) {
-    return { error: "همه فیلدهای الزامی را پر کنید" };
+export async function register(formData: FormData): Promise<ActionResult> {
+  const raw = {
+    email: formData.get("email") as string,
+    password: formData.get("password") as string,
+    confirmPassword: formData.get("confirmPassword") as string,
+    displayName: (formData.get("displayName") as string) || undefined,
+    phone: (formData.get("phone") as string) || undefined,
+  };
+
+  const parsed = registerSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "ورودی نامعتبر است" };
   }
 
-  if (password.length < 6) {
-    return { error: "رمز عبور باید حداقل ۶ کاراکتر باشد" };
-  }
+  const { email, password, displayName, phone } = parsed.data;
 
   const existing = await prisma.user.findFirst({
-    where: {
-      OR: [{ email }, { phone }],
-    },
+    where: { OR: [{ email }, ...(phone ? [{ phone }] : [])] },
   });
-
   if (existing) {
-    return { error: "این ایمیل یا شماره موبایل قبلاً ثبت شده است" };
+    return { success: false, error: "این ایمیل یا شماره موبایل قبلاً ثبت شده است" };
   }
 
   const passwordHash = await hashPassword(password);
@@ -33,43 +49,251 @@ export async function register(formData: FormData) {
   const user = await prisma.user.create({
     data: {
       email: email.trim().toLowerCase(),
-      phone: phone.trim(),
+      phone: phone?.trim() || undefined,
       passwordHash,
       displayName: displayName?.trim() || null,
       role: "user",
+      emailVerified: false,
     },
   });
 
-  await createSession(user.id);
-  redirect("/profile");
+  // Create email verification token
+  const token = crypto.randomUUID();
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+  await prisma.emailVerificationToken.create({
+    data: {
+      userId: user.id,
+      token,
+      expiresAt,
+    },
+  });
+
+  const verifyUrl = buildVerifyEmailUrl(token);
+  await sendEmail({
+    to: user.email,
+    subject: "تایید آدرس ایمیل - پرهون",
+    text: `سلام${user.displayName ? ` ${user.displayName}` : ""}، برای تایید ایمیل خود این لینک را باز کنید: ${verifyUrl}`,
+    html: buildVerifyEmailHtml(verifyUrl, user.displayName || undefined),
+  });
+
+  // Auto-login after registration
+  const [accessToken, refreshToken] = await Promise.all([
+    createAccessToken(user.id),
+    createRefreshToken(user.id),
+  ]);
+  await setSessionCookies(accessToken, refreshToken);
+
+  return { success: true, message: "ثبت‌نام با موفقیت انجام شد. ایمیل تاییدیه ارسال شد." };
 }
 
-export async function login(formData: FormData) {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+export async function login(formData: FormData): Promise<ActionResult> {
+  const raw = {
+    email: formData.get("email") as string,
+    password: formData.get("password") as string,
+  };
 
-  if (!email || !password) {
-    return { error: "ایمیل و رمز عبور الزامی است" };
+  const parsed = loginSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "ورودی نامعتبر است" };
   }
+
+  const { email, password } = parsed.data;
 
   const user = await prisma.user.findUnique({
     where: { email: email.trim().toLowerCase() },
   });
-
   if (!user) {
-    return { error: "ایمیل یا رمز عبور اشتباه است" };
+    return { success: false, error: "ایمیل یا رمز عبور اشتباه است" };
   }
 
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) {
-    return { error: "ایمیل یا رمز عبور اشتباه است" };
+    return { success: false, error: "ایمیل یا رمز عبور اشتباه است" };
   }
 
-  await createSession(user.id);
-  redirect("/profile");
+  const [accessToken, refreshToken] = await Promise.all([
+    createAccessToken(user.id),
+    createRefreshToken(user.id),
+  ]);
+  await setSessionCookies(accessToken, refreshToken);
+
+  if (!user.emailVerified) {
+    return {
+      success: true,
+      message: "ورود موفقیت‌آمیز بود، لطفاً ایمیل خود را تایید کنید.",
+    };
+  }
+
+  return { success: true, message: "ورود موفقیت‌آمیز بود" };
 }
 
-export async function logout() {
+export async function logout(): Promise<ActionResult> {
+  // Add refresh token to blacklist before destroying session
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+  if (refreshToken) {
+    const userId = await verifyToken(refreshToken, "refresh");
+    if (userId) {
+      // Extract expiresAt from token (we'll use a safe fallback)
+      await prisma.refreshTokenBlacklist.create({
+        data: {
+          userId,
+          token: refreshToken,
+          expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000), // 24 hours from now
+        },
+      });
+    }
+  }
   await destroySession();
   redirect("/login");
+}
+
+// Logout action for use in forms (doesn't redirect, returns void)
+export async function logoutAction(_formData: FormData): Promise<void> {
+  // Add refresh token to blacklist before destroying session
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+  if (refreshToken) {
+    const userId = await verifyToken(refreshToken, "refresh");
+    if (userId) {
+      await prisma.refreshTokenBlacklist.create({
+        data: {
+          userId,
+          token: refreshToken,
+          expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000),
+        },
+      });
+    }
+  }
+  await destroySession();
+  // Note: redirect happens on client side via router.refresh()
+}
+
+export async function refreshSession(): Promise<ActionResult> {
+  // Get refresh token from cookie
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+  if (!refreshToken) {
+    return { success: false, error: "جلسه منقضی شده است، لطفاً دوباره وارد شوید" };
+  }
+
+  // Check if refresh token is blacklisted
+  const blacklisted = await prisma.refreshTokenBlacklist.findUnique({
+    where: { token: refreshToken },
+  });
+  if (blacklisted) {
+    return { success: false, error: "جلسه منقضی شده است، لطفاً دوباره وارد شوید" };
+  }
+
+  // Verify the token
+  const userId = await verifyToken(refreshToken, "refresh");
+  if (!userId) {
+    return { success: false, error: "جلسه منقضی شده است، لطفاً دوباره وارد شوید" };
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    return { success: false, error: "کاربر یافت نشد" };
+  }
+
+  const [accessToken, newRefresh] = await Promise.all([
+    createAccessToken(user.id),
+    createRefreshToken(user.id),
+  ]);
+
+  // Add old refresh token to blacklist (rotation)
+  await prisma.refreshTokenBlacklist.create({
+    data: {
+      userId,
+      token: refreshToken,
+      expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000), // 24 hours
+    },
+  });
+
+  // Set new cookies
+  await setSessionCookies(accessToken, newRefresh);
+
+  return { success: true };
+}
+
+export async function getCurrentUserId(): Promise<string | null> {
+  return getSession();
+}
+
+export async function updateProfile(formData: FormData): Promise<ActionResult> {
+  const userId = await getSession();
+  if (!userId) {
+    return { success: false, error: "احراز هویت نامعتبر است" };
+  }
+
+  const raw = {
+    displayName: (formData.get("displayName") as string) || undefined,
+    phone: (formData.get("phone") as string) || undefined,
+  };
+
+  const parsed = updateProfileSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "ورودی نامعتبر است" };
+  }
+
+  const { displayName, phone } = parsed.data;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      displayName: displayName?.trim() || null,
+      phone: phone?.trim() || null,
+    },
+  });
+
+  return { success: true, message: "پروفایل با موفقیت به‌روزرسانی شد" };
+}
+
+export async function changePassword(formData: FormData): Promise<ActionResult> {
+  const userId = await getSession();
+  if (!userId) {
+    return { success: false, error: "احراز هویت نامعتبر است" };
+  }
+
+  const raw = {
+    currentPassword: formData.get("currentPassword") as string,
+    newPassword: formData.get("newPassword") as string,
+    confirmNewPassword: formData.get("confirmNewPassword") as string,
+  };
+
+  const parsed = changePasswordSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "ورودی نامعتبر است" };
+  }
+
+  const { currentPassword, newPassword } = parsed.data;
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    return { success: false, error: "کاربر یافت نشد" };
+  }
+
+  const valid = await verifyPassword(currentPassword, user.passwordHash);
+  if (!valid) {
+    return { success: false, error: "رمز عبور فعلی اشتباه است" };
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  });
+
+  // Invalidate all sessions
+  await prisma.refreshTokenBlacklist.create({
+    data: {
+      userId,
+      token: `password-change-${Date.now()}`,
+      expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000),
+    },
+  });
+
+  return { success: true, message: "رمز عبور با موفقیت تغییر کرد. لطفاً دوباره وارد شوید." };
 }

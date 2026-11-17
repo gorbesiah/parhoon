@@ -1,18 +1,29 @@
+"use client";
 
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { logout } from "@/actions/auth";
+import { useState } from "react";
+import { logoutAction } from "@/actions/auth";
 
-export default async function UserNav() {
-  const userId = await getSession();
-  let user = null;
+interface UserNavProps {
+  user: {
+    displayName?: string | null;
+    email: string;
+    role: string;
+  } | null;
+}
 
-  if (userId) {
-    user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { displayName: true, email: true, role: true },
-    });
+export default function UserNav({ user }: UserNavProps) {
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogout() {
+    setLoading(true);
+    const formData = new FormData();
+    try {
+      await logoutAction(formData);
+      window.location.href = "/login";
+    } catch {
+      setLoading(false);
+    }
   }
 
   if (!user) {
@@ -36,9 +47,13 @@ export default async function UserNav() {
           ادمین
         </Link>
       )}
-      <form action={logout}>
-        <button type="submit" className="text-red-600 hover:text-red-700">
-          خروج
+      <form onSubmit={(e) => { e.preventDefault(); handleLogout(); }}>
+        <button
+          type="submit"
+          disabled={loading}
+          className="text-red-600 hover:text-red-700 disabled:opacity-50"
+        >
+          {loading ? "در حال خروج..." : "خروج"}
         </button>
       </form>
     </div>
