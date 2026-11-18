@@ -20,10 +20,11 @@ export async function moderateReview(formData: FormData) {
     redirect("/");
   }
 
+  const rawReason = formData.get("reason") as string | null;
   const raw = {
     reviewId: formData.get("reviewId") as string,
     action: formData.get("action") as "approve" | "reject" | "revision_requested",
-    reason: (formData.get("reason") as string) || null,
+    reason: rawReason || (user.role === "admin" ? null : "ادمین فقط می‌تواند تأیید/رد انجام دهد"),
   };
 
   const parsed = moderateReviewSchema.safeParse(raw);

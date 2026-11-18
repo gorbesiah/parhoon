@@ -14,9 +14,8 @@ export async function createReview(formData: FormData) {
 
   const companyId = formData.get("companyId") as string;
   const content = formData.get("content") as string;
-  const rating = Number(formData.get("rating"));
   const tag = formData.get("tag") as string;
-  const experienceDate = formData.get("experienceDate") as string;
+  const rating = Number(formData.get("rating"));
   const isAnonymous = formData.get("isAnonymous") === "true";
 
   // Parse criteria ratings from form data
@@ -34,16 +33,16 @@ export async function createReview(formData: FormData) {
   const raw = {
     companyId,
     content,
-    rating,
     tag,
-    experienceDate: experienceDate || null,
+    rating,
     isAnonymous,
     criteriaRatings,
   };
 
   const parsed = createReviewSchema.safeParse(raw);
   if (!parsed.success) {
-    return;
+    // Return errors for client-side display
+    return { success: false, errors: parsed.error.flatten().fieldErrors };
   }
 
   const { criteriaRatings: validatedCriteria, ...reviewData } = parsed.data;
@@ -63,9 +62,7 @@ export async function createReview(formData: FormData) {
   const review = await prisma.review.create({
     data: {
       content: reviewData.content.trim(),
-      rating: reviewData.rating,
       tag: reviewData.tag,
-      experienceDate: reviewData.experienceDate ? new Date(reviewData.experienceDate) : null,
       isAnonymous: reviewData.isAnonymous,
       status: "pending",
       userId,

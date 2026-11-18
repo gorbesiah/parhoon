@@ -6,15 +6,15 @@ const prisma = new PrismaClient();
 const TEST_PASSWORD = "Parhoon123!";
 
 async function main() {
-  // Clear existing data in dependency order
+  // Clear existing data in dependency order (children first, then parents)
   await prisma.reviewRating.deleteMany();
   await prisma.reviewLike.deleteMany();
+  await prisma.moderationLog.deleteMany();
   await prisma.review.deleteMany({ where: { parentId: { not: null } } });
   await prisma.review.deleteMany();
   await prisma.message.deleteMany();
   await prisma.conversationParticipant.deleteMany();
   await prisma.conversation.deleteMany();
-  await prisma.moderationLog.deleteMany();
   await prisma.companyRating.deleteMany();
   await prisma.emailVerificationToken.deleteMany();
   await prisma.passwordResetToken.deleteMany();

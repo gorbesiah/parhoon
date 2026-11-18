@@ -44,23 +44,17 @@ export const verifyEmailSchema = z.object({
 
 const criteriaRatingSchema = z.record(
   z.string(),
-  z.number().int().min(1).max(5).nullable().optional()
+  z.number().int().min(1).max(5)
+  // null treated as Not Applicable, required for work/interview tags
 );
 
 export const createReviewSchema = z.object({
   companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
   content: z.string().trim().min(10, "متن نظر باید حداقل ۱۰ کاراکتر باشد"),
-  rating: z
-    .number()
-    .int()
-    .min(1, "امتیاز باید بین ۱ تا ۶ باشد")
-    .max(6, "امتیاز باید بین ۱ تا ۶ باشد")
-    .optional()
-    .nullable(),
   tag: z.enum(["work", "interview", "rumor", "other"]),
-  experienceDate: z.string().datetime().optional().nullable(),
   isAnonymous: z.boolean().optional().default(false),
-  criteriaRatings: criteriaRatingSchema.optional(),
+  criteriaRatings: criteriaRatingSchema,
+  // rating and experienceDate removed - single mandatory rating 1-5 handled via criteria
 });
 
 export const createCompanySchema = z.object({
@@ -87,7 +81,15 @@ export const changePasswordSchema = z
 export const moderateReviewSchema = z.object({
   reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
   action: z.enum(["approve", "reject", "revision_requested"]),
-  reason: z.string().trim().optional().nullable(),
+  reason: z.string().trim().optional(),
+}).refine((data) => {
+  if (data.action === "reject" || data.action === "revision_requested") {
+    return data.reason && data.reason.trim().length > 0;
+  }
+  return true;
+}, {
+  message: "دلیل رد یا درخواست اصلاح الزامی است",
+  path: ["reason"],
 });
 
 export const createConversationSchema = z.object({

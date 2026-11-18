@@ -33,6 +33,7 @@ model User {
 model Company {
   id          String   @id @default(cuid())
   name        String
+  nameEn      String?  // نام انگلیسی شرکت
   slug        String   @unique
   description String?
   address     String?
@@ -40,7 +41,7 @@ model Company {
   website     String?
   instagram   String?
   linkedin    String?
-  logoUrl     String?
+  logoUrl     String?  // URL لوگو
   latitude    Float?
   longitude   Float?
   isActive    Boolean  @default(true)
@@ -81,10 +82,9 @@ model Review {
   id              String   @id @default(cuid())
   content         String
   tag             String   // work, interview, rumor, other
-  rating          Int?     // legacy overall rating (1-5); kept for backward compatibility
-  experienceDate  DateTime?
   status          String   @default("pending") // pending, approved, rejected, revision_requested
   rejectionReason String?
+  revisionReason  String?  // دلیل درخواست اصلاح
   isAnonymous     Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

@@ -113,6 +113,12 @@ async function PendingReviewsSection() {
                 return moderateReview(formData);
               }} className="flex flex-wrap gap-3">
                 <input type="hidden" name="reviewId" value={review.id} />
+                <input
+                  type="text"
+                  name="reason"
+                  placeholder="دلیل rejet/ارزش‌دهی (اختیاری)"
+                  className="hidden sm:block w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                />
                 <button
                   type="submit"
                   name="action"
@@ -128,6 +134,9 @@ async function PendingReviewsSection() {
                   className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700 transition-colors"
                 >
                   رد
+                  {review.rejectionReason && (
+                    <span className="ml-2 text-xs text-gray-400">(دلیل قبلی: {review.rejectionReason})</span>
+                  )}
                 </button>
                 <button
                   type="submit"
@@ -136,6 +145,9 @@ async function PendingReviewsSection() {
                   className="bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-700 transition-colors"
                 >
                   درخواست اصلاح
+                  {review.rejectionReason && (
+                    <span className="ml-2 text-xs text-gray-400">(دلیل قبلی: {review.rejectionReason})</span>
+                  )}
                 </button>
               </form>
             </div>
