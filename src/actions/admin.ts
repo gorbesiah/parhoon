@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { moderateReviewSchema } from "@/lib/validations";
+import { calculateCompanyRatings } from "@/lib/company-rating";
 
 export async function moderateReview(formData: FormData) {
   const userId = await getSession();
@@ -65,8 +66,15 @@ export async function moderateReview(formData: FormData) {
     },
   });
 
+  // Recalculate company ratings if review was approved
+  if (action === "approve") {
+    await calculateCompanyRatings(review.companyId);
+  }
+
   revalidatePath("/admin");
   revalidatePath(`/company/${review.companyId}`);
+  revalidatePath("/ranking");
+  revalidatePath("/");
 }
 
 export async function getPendingReviews() {

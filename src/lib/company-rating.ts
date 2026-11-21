@@ -20,17 +20,6 @@ export async function calculateCompanyRatings(companyId: string) {
 
   // Collect all rating values for work criteria
   const workValues: number[] = [];
-  const workCriterionKeys = [
-    "technical-level",
-    "workflow-quality",
-    "management-leadership",
-    "workplace-environment",
-    "work-life-balance",
-    "shift-overtime",
-    "employee-benefits",
-    "professional-growth",
-    "compensation-payment",
-  ];
 
   for (const review of workReviews) {
     if (!review.ratings) continue;
@@ -58,20 +47,33 @@ export async function calculateCompanyRatings(companyId: string) {
   // Weighted average: (work_avg × 3 + interview_avg × 1) / 4
   const weightedAverage = (workAvg * 3 + interviewAvg * 1) / 4;
 
-  // Update or create CompanyRating
-  await prisma.companyRating.upsert({
-    where: { companyId },
-    update: {
-      averageValue: weightedAverage,
-      reviewCount: reviews.length,
-      updatedAt: new Date(),
-    },
-    create: {
-      companyId,
-      averageValue: weightedAverage,
-      reviewCount: reviews.length,
-      // Default reviewType - will be overridden if needed
-      reviewTypeId: "work",
-    },
+  // Get the reviewType for work to use as reference
+  const workReviewType = await prisma.reviewType.findUnique({
+    where: { key: "work" },
   });
+
+  // Update or create CompanyRating (using companyId + reviewTypeId as unique key)
+  if (workReviewType) {
+    await prisma.companyRating.upsert({
+      where: {
+        companyId_reviewTypeId: {
+          companyId,
+          reviewTypeId: workReviewType.id,
+        },
+      },
+      update: {
+        averageValue: weightedAverage,
+        reviewCount: reviews.length,
+        updatedAt: new Date(),
+      },
+      create: {
+        companyId,
+        reviewTypeId: workReviewType.id,
+        averageValue: weightedAverage,
+        reviewCount: reviews.length,
+      },
+    });
+  }
+
+  return { weightedAverage, workAvg, interviewAvg, reviewCount: reviews.length };
 }

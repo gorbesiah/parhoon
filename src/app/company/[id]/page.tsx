@@ -58,10 +58,18 @@ async function CompanyContent({ id }: { id: string }) {
   }
 
   const approvedReviews = company.reviews;
-  const ratings = approvedReviews.map((r) => r.rating).filter((r): r is number => r !== null);
+  // Calculate overall average from criteria ratings (since review.rating field was removed)
+  const allRatingValues: number[] = [];
+  for (const review of approvedReviews) {
+    for (const rating of review.ratings) {
+      if (rating.value !== null) {
+        allRatingValues.push(rating.value);
+      }
+    }
+  }
   const averageRating =
-    ratings.length > 0
-      ? (ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1)
+    allRatingValues.length > 0
+      ? (allRatingValues.reduce((sum, r) => sum + r, 0) / allRatingValues.length).toFixed(1)
       : null;
 
   // Calculate average criteria ratings across all reviews
@@ -90,7 +98,22 @@ async function CompanyContent({ id }: { id: string }) {
           <div className="flex-1">
             <h1 className="text-3xl font-extrabold text-gray-900 mb-2 font-vazirmatn">
               {company.name}
+              {company.nameEn && (
+                <span className="ml-3 text-lg font-normal text-gray-500 font-vazirmatn">
+                  ({company.nameEn})
+                </span>
+              )}
             </h1>
+            {company.logoUrl && (
+              <div className="mb-4">
+                <img
+                  src={company.logoUrl}
+                  alt={`${company.name} logo`}
+                  className="h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                />
+              </div>
+            )}
             {company.description && (
               <p className="text-gray-600 mb-4 font-vazirmatn">
                 {company.description}

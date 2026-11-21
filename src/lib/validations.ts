@@ -59,12 +59,14 @@ export const createReviewSchema = z.object({
 
 export const createCompanySchema = z.object({
   name: z.string().trim().min(2, "نام شرکت باید حداقل ۲ کاراکتر باشد"),
+  nameEn: z.string().trim().optional().nullable(),
   description: z.string().trim().optional().nullable(),
   address: z.string().trim().optional().nullable(),
   phone: z.string().trim().optional().nullable(),
   website: z.string().trim().url("وبسایت معتبر نیست").optional().nullable(),
   instagram: z.string().trim().optional().nullable(),
   linkedin: z.string().trim().optional().nullable(),
+  logoUrl: z.string().trim().url("لینک لوگو معتبر نیست").optional().nullable(),
 });
 
 export const changePasswordSchema = z

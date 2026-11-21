@@ -22,31 +22,34 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
       }
     : {};
 
+  // Get companies with their CompanyRating (weighted average)
   const [companies, total] = await Promise.all([
     prisma.company.findMany({
-      where,
+      where: { ...where, isActive: true },
       include: {
-        reviews: {
-          where: { status: "approved" },
+        companyRatings: {
+          where: {
+            reviewType: { key: "work" }, // Use work reviewType as reference for weighted rating
+          },
+        },
+        _count: {
+          select: { reviews: { where: { status: "approved" } } },
         },
       },
     }),
-    prisma.company.count({ where }),
+    prisma.company.count({ where: { ...where, isActive: true } }),
   ]);
 
   const ranked = companies
     .map((company) => {
-      const reviews = company.reviews;
-      const ratings = reviews.map((r) => r.rating).filter((r): r is number => r !== null);
-      const avg =
-        ratings.length > 0
-          ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length
-          : 0;
+      const companyRating = company.companyRatings[0];
+      const avg = companyRating?.averageValue ?? 0;
+      const reviewCount = company._count.reviews;
 
       return {
         ...company,
         averageRating: avg,
-        reviewCount: reviews.length,
+        reviewCount,
       };
     })
     .sort((a, b) => {
