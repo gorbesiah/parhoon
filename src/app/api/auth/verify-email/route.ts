@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { authRateLimitKey, getClientIp, rateLimit, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
+
+function tooManyRequests(retryAfterSeconds: number) {
+  return NextResponse.json(
+    { error: RATE_LIMIT_MESSAGE },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
+}
 
 export async function GET(request: Request) {
+  const rate = rateLimit(authRateLimitKey("verify-email", getClientIp(request.headers)));
+  if (!rate.ok) return tooManyRequests(rate.retryAfterSeconds);
+
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
 

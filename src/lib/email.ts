@@ -38,7 +38,7 @@ export function buildVerifyEmailUrl(token: string) {
 
 export function buildResetPasswordUrl(token: string) {
   const base = process.env.NEXTAUTH_URL || process.env.APP_URL || "http://localhost:3000";
-  return `${base}/auth/reset-password?token=${encodeURIComponent(token)}`;
+  return `${base}/reset-password?token=${encodeURIComponent(token)}`;
 }
 
 export function buildVerifyEmailHtml(url: string, displayName?: string) {

@@ -16,7 +16,8 @@ export async function createReview(formData: FormData) {
   const content = formData.get("content") as string;
   const tag = formData.get("tag") as string;
   const rating = Number(formData.get("rating"));
-  const isAnonymous = formData.get("isAnonymous") === "true";
+  const anonymousValue = formData.get("isAnonymous");
+  const isAnonymous = anonymousValue === "true" || anonymousValue === "on";
 
   // Parse criteria ratings from form data
   const criteriaRatings: Record<string, number | null> = {};

@@ -16,7 +16,14 @@ import {
 } from "@/lib/session";
 import { sendEmail, buildVerifyEmailUrl, buildVerifyEmailHtml } from "@/lib/email";
 import { registerSchema, loginSchema, updateProfileSchema, changePasswordSchema } from "@/lib/validations";
-import { cookies } from "next/headers";
+import {
+  authRateLimitKey,
+  getClientIp,
+  rateLimit,
+  RATE_LIMIT_MESSAGE,
+} from "@/lib/rate-limit";
+import { isRefreshTokenRevoked, revokeUserSessions } from "@/lib/session-revocation";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 type ActionResult =
@@ -24,6 +31,13 @@ type ActionResult =
   | { success: false; error: string };
 
 export async function register(formData: FormData): Promise<ActionResult> {
+  // محدودیت نرخ: ۱۰ درخواست در دقیقه برای هر IP روی ثبت‌نام
+  const requestHeaders = await headers();
+  const rate = rateLimit(authRateLimitKey("register", getClientIp(requestHeaders)));
+  if (!rate.ok) {
+    return { success: false, error: RATE_LIMIT_MESSAGE };
+  }
+
   const raw = {
     email: formData.get("email") as string,
     password: formData.get("password") as string,
@@ -91,6 +105,13 @@ export async function register(formData: FormData): Promise<ActionResult> {
 }
 
 export async function login(formData: FormData): Promise<ActionResult> {
+  // محدودیت نرخ: ۱۰ درخواست در دقیقه برای هر IP روی ورود
+  const requestHeaders = await headers();
+  const rate = rateLimit(authRateLimitKey("login", getClientIp(requestHeaders)));
+  if (!rate.ok) {
+    return { success: false, error: RATE_LIMIT_MESSAGE };
+  }
+
   const raw = {
     email: formData.get("email") as string,
     password: formData.get("password") as string,
@@ -195,6 +216,11 @@ export async function refreshSession(): Promise<ActionResult> {
     return { success: false, error: "جلسه منقضی شده است، لطفاً دوباره وارد شوید" };
   }
 
+  // ابطال نشست: توکن‌های صادرشده پیش از مهر ابطال (تغییر رمز و...) رد می‌شوند
+  if (await isRefreshTokenRevoked(refreshToken, userId)) {
+    return { success: false, error: "جلسه منقضی شده است، لطفاً دوباره وارد شوید" };
+  }
+
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) {
     return { success: false, error: "کاربر یافت نشد" };
@@ -289,14 +315,9 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
     data: { passwordHash },
   });
 
-  // Invalidate all sessions
-  await prisma.refreshTokenBlacklist.create({
-    data: {
-      userId,
-      token: `password-change-${Date.now()}`,
-      expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000),
-    },
-  });
+  // ابطال واقعی نشست‌ها: مهر ابطال ثبت می‌شود و همه توکن‌های قدیمی‌تر
+  // هنگام refresh رد خواهند شد (توکن‌ها stateless هستند).
+  await revokeUserSessions(userId);
 
   return { success: true, message: "رمز عبور با موفقیت تغییر کرد. لطفاً دوباره وارد شوید." };
 }

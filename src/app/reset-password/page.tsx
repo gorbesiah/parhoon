@@ -11,6 +11,7 @@ export default function ResetPasswordPage() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const [tokenValid, setTokenValid] = useState(true);
@@ -22,6 +23,38 @@ export default function ResetPasswordPage() {
       setMessage("توکن بازنشانی نامعتبر است");
     }
   }, [token]);
+
+  // دریافت توکن CSRF هنگام mount (double-submit cookie)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+        const data = await res.json();
+        if (active && typeof data.token === "string") setCsrfToken(data.token);
+      } catch {
+        // در صورت خطا، توکن هنگام ارسال دوباره گرفته می‌شود
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function ensureCsrfToken(): Promise<string | null> {
+    if (csrfToken) return csrfToken;
+    try {
+      const res = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+      const data = await res.json();
+      if (typeof data.token === "string") {
+        setCsrfToken(data.token);
+        return data.token;
+      }
+    } catch {
+      // خطا در ادامه مدیریت می‌شود
+    }
+    return null;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,10 +73,21 @@ export default function ResetPasswordPage() {
     setStatus("loading");
     setMessage("");
 
+    const csrf = await ensureCsrfToken();
+    if (!csrf) {
+      setStatus("error");
+      setMessage("دریافت توکن امنیتی ناموفق بود. لطفاً صفحه را تازه‌سازی کنید");
+      return;
+    }
+
     try {
       const res = await fetch("/api/auth/reset-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrf,
+        },
+        credentials: "same-origin",
         body: JSON.stringify({ token, password }),
       });
 

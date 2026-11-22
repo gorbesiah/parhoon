@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ProfileEditPage() {
@@ -14,11 +14,51 @@ export default function ProfileEditPage() {
   const [profileMessage, setProfileMessage] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [passwordMessage, setPasswordMessage] = useState("");
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
+
+  // دریافت توکن CSRF هنگام mount (double-submit cookie)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+        const data = await res.json();
+        if (active && typeof data.token === "string") setCsrfToken(data.token);
+      } catch {
+        // در صورت خطا، توکن هنگام ارسال دوباره گرفته می‌شود
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function ensureCsrfToken(): Promise<string | null> {
+    if (csrfToken) return csrfToken;
+    try {
+      const res = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+      const data = await res.json();
+      if (typeof data.token === "string") {
+        setCsrfToken(data.token);
+        return data.token;
+      }
+    } catch {
+      // خطا در ادامه مدیریت می‌شود
+    }
+    return null;
+  }
 
   async function handleProfileSubmit(e: React.FormEvent) {
     e.preventDefault();
     setProfileStatus("loading");
     setProfileMessage("");
+
+    const token = await ensureCsrfToken();
+    if (!token) {
+      setProfileStatus("error");
+      setProfileMessage("دریافت توکن امنیتی ناموفق بود. لطفاً صفحه را تازه‌سازی کنید");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("displayName", displayName);
@@ -27,6 +67,8 @@ export default function ProfileEditPage() {
     try {
       const res = await fetch("/api/profile/update", {
         method: "POST",
+        headers: { "x-csrf-token": token },
+        credentials: "same-origin",
         body: formData,
       });
 
@@ -61,6 +103,13 @@ export default function ProfileEditPage() {
     setPasswordStatus("loading");
     setPasswordMessage("");
 
+    const csrf = await ensureCsrfToken();
+    if (!csrf) {
+      setPasswordStatus("error");
+      setPasswordMessage("دریافت توکن امنیتی ناموفق بود. لطفاً صفحه را تازه‌سازی کنید");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("currentPassword", currentPassword);
     formData.append("newPassword", newPassword);
@@ -69,6 +118,8 @@ export default function ProfileEditPage() {
     try {
       const res = await fetch("/api/profile/change-password", {
         method: "POST",
+        headers: { "x-csrf-token": csrf },
+        credentials: "same-origin",
         body: formData,
       });
 

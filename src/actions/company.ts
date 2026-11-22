@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
 import { createCompanySchema } from "@/lib/validations";
 
 function generateSlug(name: string) {
@@ -15,6 +17,19 @@ function generateSlug(name: string) {
 }
 
 export async function createCompany(formData: FormData) {
+  const userId = await getSession();
+  if (!userId) {
+    redirect("/login?callbackUrl=/admin");
+  }
+
+  const actingUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  if (!actingUser || (actingUser.role !== "admin" && actingUser.role !== "moderator")) {
+    redirect("/");
+  }
+
   const raw = {
     name: formData.get("name") as string,
     nameEn: formData.get("nameEn") as string | null,

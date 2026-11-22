@@ -231,3 +231,9 @@ model RefreshTokenBlacklist {
   @@index([userId])
   @@index([expiresAt])
 }
+
+// ابطال نشست: هر توکنی که پیش از revokedAt صادر شده باشد هنگام refresh رد می‌شود
+model SessionRevocation {
+  userId    String   @id
+  revokedAt DateTime
+}
