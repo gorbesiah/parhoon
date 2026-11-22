@@ -20,8 +20,8 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "پرهون - نظرات شرکت‌ها",
-  description: "نظرات و تجربیات ناشناس درباره شرکت‌ها",
+  title: "چینه — لایه‌های تجربه",
+  description: "روایت‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها",
 };
 
 export default function RootLayout({

@@ -1,39 +1,183 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f0e8;
+  --foreground: #25231f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-vazirmatn);
   --font-mono: var(--font-geist-mono);
+}
+
+/* CHINEH design system — earthy poster / tactile tile */
+:root {
+  --orange: #c94e35;
+  --orange2: #d86a4e;
+  --ink: #25231f;
+  --paper: #f4f0e8;
+  --white: #fbf8f1;
+  --muted: #817668;
+  --line: rgba(37, 35, 31, 0.19);
+  --clay: #d9cbbb;
+  --earth: #98836c;
+  --olive: #71866a;
+  --accent: #d64b32;
+  --dark: #1d211d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ink: #eee8dc;
+    --paper: #1d211d;
+    --white: #282a24;
+    --muted: #b7ad9f;
+    --line: rgba(238, 232, 220, 0.18);
+    --background: #1d211d;
+    --foreground: #eee8dc;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
 }
 
 /* Fix form fields readability */
 input,
 textarea,
 select {
-  color: #111827 !important;
-  background-color: #ffffff !important;
+  color: var(--ink) !important;
+  background-color: var(--white) !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #9ca3af !important;
+  color: var(--muted) !important;
+}
+
+/* Utility classes matching the design */
+.orangetile {
+  background: #e7dfd2;
+  color: #28251f;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.orangetile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.35'/%3E%3C/svg%3E");
+  opacity: 0.48;
+  mix-blend-mode: multiply;
+  z-index: 0;
+}
+.orangetile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 0;
+}
+.orangetile:hover::after {
+  opacity: 0.96;
+}
+.orangetile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.searchbox {
+  background: #e8e1d6;
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+}
+.searchbox input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.searchbox button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 0 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.brandmark {
+  width: 25px;
+  height: 25px;
+  background: var(--ink);
+  border-radius: 1px;
+  position: relative;
+  display: inline-block;
+}
+.brandmark::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  left: 8px;
+  top: 8px;
+}
+
+.theme-toggle {
+  height: 40px;
+  width: 40px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 19px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.theme-toggle:hover {
+  background: rgba(37, 35, 31, 0.06);
+}
+
+.top-action {
+  background: var(--ink);
+  color: var(--white);
+  border: 0;
+  padding: 11px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.top-action:hover {
+  background: var(--accent);
+}
+
+body.dark .searchbox {
+  background: #34352e;
+  box-shadow: 6px 6px 0 #090a09;
+}
+body.dark .searchbox input {
+  color: var(--ink);
+}
+body.dark .orangetile {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #24221e;
+  color: var(--ink);
+}
+body.dark .orangetile::after {
+  background: var(--accent);
 }
