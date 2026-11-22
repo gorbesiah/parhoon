@@ -106,24 +106,40 @@ describe("verify email schema", () => {
 });
 
 describe("create review schema", () => {
-  it("accepts a valid work review with ratings", () => {
+  it("accepts a valid work review with criteria ratings", () => {
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
-      content: "محیط کار خوب بود وबंधان خوب بودند.",
-      rating: 4,
+      content: "محیط کار خوب بود و 동료ها خوب بودند.",
       tag: "work",
       isAnonymous: false,
+      criteriaRatings: {
+        "technical-level": 4,
+        "workflow-quality": 5,
+      },
     });
     expect(result.success).toBe(true);
   });
 
-  it("accepts a valid interview review", () => {
+  it("accepts a valid interview review with criteria ratings", () => {
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
       content: "مصاحبه منظم و حرفه‌ای بود.",
       tag: "interview",
+      criteriaRatings: {
+        "question-relevance": 4,
+        "boundary-respect": 5,
+      },
     });
     expect(result.success).toBe(true);
+  });
+
+  it("rejects a work review without criteria ratings", () => {
+    const result = createReviewSchema.safeParse({
+      companyId: "clx123abc",
+      content: "متن کافی طولانی برای بررسی است",
+      tag: "work",
+    });
+    expect(result.success).toBe(false);
   });
 
   it("rejects short content", () => {

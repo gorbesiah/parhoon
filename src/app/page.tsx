@@ -108,7 +108,7 @@ async function LatestReviews({ searchParams }: { searchParams: Promise<{ reviews
       where: { status: "approved" },
       include: {
         company: true,
-        user: { select: { displayName: true } },
+        user: { select: { displayName: true, publicId: true } },
         ratings: true,
       },
       orderBy: { createdAt: "desc" },
@@ -149,9 +149,7 @@ async function LatestReviews({ searchParams }: { searchParams: Promise<{ reviews
               >
                 <div className="flex items-start gap-3 text-sm text-gray-500 mb-3 font-vazirmatn">
                   <span className="font-medium text-gray-700">
-                    {review.isAnonymous
-                      ? "کاربر ناشناس"
-                      : review.user?.displayName || "کاربر"}
+                    {review.user?.publicId || (review.isAnonymous ? "کاربر ناشناس" : "کاربر")}
                   </span>
                   <span className="text-gray-300">•</span>
                   <span className="font-medium text-gray-800">{review.company.name}</span>

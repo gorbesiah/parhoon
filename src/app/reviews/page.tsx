@@ -29,7 +29,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
       where,
       include: {
         company: { select: { id: true, name: true } },
-        user: { select: { displayName: true } },
+        user: { select: { displayName: true, publicId: true } },
         ratings: {
           include: { criterion: true },
         },
@@ -116,7 +116,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
               >
                 <div className="flex flex-wrap items-start gap-3 mb-3 text-sm text-gray-500 font-vazirmatn">
                   <span className="font-medium text-gray-700">
-                    {review.isAnonymous ? "کاربر ناشناس" : review.user?.displayName || "کاربر"}
+                    {review.user?.publicId || (review.isAnonymous ? "کاربر ناشناس" : "کاربر")}
                   </span>
                   <span className="text-gray-300">•</span>
                   <Link

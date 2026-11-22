@@ -1,9 +1,15 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
+import crypto from "crypto";
+
 const prisma = new PrismaClient();
 
 const TEST_PASSWORD = "Parhoon123!";
+
+function makePublicId(): string {
+  return "usr_" + crypto.randomBytes(4).toString("hex");
+}
 
 async function main() {
   // Clear existing data in dependency order (children first, then parents)
@@ -32,6 +38,7 @@ async function main() {
       phone: "09120000000",
       passwordHash,
       displayName: "مدیر پرهون",
+      publicId: makePublicId(),
       role: "admin",
       emailVerified: true,
     },
@@ -43,6 +50,7 @@ async function main() {
       phone: "09120000001",
       passwordHash,
       displayName: "مدیر محتوای پرهون",
+      publicId: makePublicId(),
       role: "moderator",
       emailVerified: true,
     },
@@ -69,6 +77,7 @@ async function main() {
           passwordHash,
           displayName,
           anonymousName,
+          publicId: makePublicId(),
           isAnonymous,
           role: "user",
           emailVerified: true,
@@ -209,7 +218,6 @@ async function main() {
     {
       content: "فرایند مصاحبه منظم بود و سؤال‌ها دقیقاً با شرح شغل هماهنگ بود.",
       tag: "interview",
-      experienceDate: new Date("2025-08-12"),
       status: "approved",
       isAnonymous: false,
       userIndex: 2,
@@ -228,7 +236,6 @@ async function main() {
     {
       content: "همکاران محترم بودند و ساعت کاری در طول هفته قابل پیش‌بینی بود.",
       tag: "work",
-      experienceDate: new Date("2025-07-03"),
       status: "approved",
       isAnonymous: true,
       userIndex: 3,
@@ -248,7 +255,6 @@ async function main() {
     {
       content: "مزایا در حد انتظار بود، اما روند تأیید چند مرحله طول کشید.",
       tag: "work",
-      experienceDate: new Date("2025-05-19"),
       status: "approved",
       isAnonymous: false,
       userIndex: 4,
@@ -268,7 +274,6 @@ async function main() {
     {
       content: "در جلسه اولیه گفته شد امکان رشد و آموزش وجود دارد؛ جزئیات روشن نبود.",
       tag: "rumor",
-      experienceDate: new Date("2025-04-08"),
       status: "approved",
       isAnonymous: true,
       userIndex: 5,
@@ -278,7 +283,6 @@ async function main() {
     {
       content: "محیط تمیز و پرسنل خوش‌برخورد بود و کیفیت غذا هم خوب بود.",
       tag: "other",
-      experienceDate: new Date("2025-09-21"),
       status: "approved",
       isAnonymous: false,
       userIndex: 6,
@@ -288,7 +292,6 @@ async function main() {
     {
       content: "ساعت کاری منعطف بود و حجم کار در طول روز متعادل بود.",
       tag: "work",
-      experienceDate: new Date("2025-06-14"),
       status: "approved",
       isAnonymous: false,
       userIndex: 7,
@@ -308,7 +311,6 @@ async function main() {
     {
       content: "برای مصاحبه فنی، درباره طراحی سیستم و تجربه پروژه‌های واقعی پرسیدند.",
       tag: "interview",
-      experienceDate: new Date("2025-03-27"),
       status: "approved",
       isAnonymous: true,
       userIndex: 8,
@@ -327,7 +329,6 @@ async function main() {
     {
       content: "گفته می‌شد قراردادها منظم و به‌موقع پرداخت می‌شوند؛ تأیید مستقلی نداشتم.",
       tag: "rumor",
-      experienceDate: new Date("2025-02-11"),
       status: "approved",
       isAnonymous: false,
       userIndex: 9,
@@ -337,7 +338,6 @@ async function main() {
     {
       content: "برنامه‌ریزی شیفت‌ها دقیق بود و امکان درخواست شیفت اضافه وجود داشت.",
       tag: "work",
-      experienceDate: new Date("2025-10-05"),
       status: "approved",
       isAnonymous: false,
       userIndex: 2,
@@ -357,7 +357,6 @@ async function main() {
     {
       content: "بهداشت محل کار و آموزش اولیه ایمنی برای تازه‌کارها مناسب بود.",
       tag: "other",
-      experienceDate: new Date("2025-01-30"),
       status: "approved",
       isAnonymous: true,
       userIndex: 2,
@@ -367,7 +366,6 @@ async function main() {
     {
       content: "مصاحبه کوتاه بود و بیشتر روی تجربه فنی و نمونه‌کارها تمرکز داشت.",
       tag: "interview",
-      experienceDate: new Date("2025-11-06"),
       status: "pending",
       isAnonymous: false,
       userIndex: 3,
@@ -377,7 +375,6 @@ async function main() {
     {
       content: "برای شروع همکاری، زمان شروع و شرح دقیق مسئولیت‌ها هنوز نهایی نشده است.",
       tag: "work",
-      experienceDate: new Date("2025-10-18"),
       status: "pending",
       isAnonymous: false,
       userIndex: 4,
@@ -387,7 +384,6 @@ async function main() {
     {
       content: "یکی از مشکلات اصلی، تأخیر زیاد در پاسخ‌گویی به درخواست‌های شیفت بود.",
       tag: "work",
-      experienceDate: new Date("2025-09-02"),
       status: "rejected",
       rejectionReason:
         "نظر حاوی اطلاعات شخصی قابل‌شناسایی و لحن نامناسب است.",
@@ -404,8 +400,6 @@ async function main() {
       data: {
         content: r.content,
         tag: r.tag,
-        rating: null,
-        experienceDate: r.experienceDate,
         status: r.status,
         rejectionReason: (r as { rejectionReason?: string | null }).rejectionReason ?? null,
         isAnonymous: r.isAnonymous,
@@ -441,7 +435,6 @@ async function main() {
     data: {
       content: "برای مصاحبه فعلی، نفر دوم را هم با همین توضیحات دعوت کردند.",
       tag: "interview",
-      rating: null,
       status: "approved",
       isAnonymous: false,
       userId: allUsers[6].id,
@@ -454,7 +447,6 @@ async function main() {
     data: {
       content: "تجربه من هم تأیید می‌کند که پیگیری درخواست‌ها منظم انجام می‌شود.",
       tag: "work",
-      rating: null,
       status: "approved",
       isAnonymous: true,
       userId: allUsers[7].id,

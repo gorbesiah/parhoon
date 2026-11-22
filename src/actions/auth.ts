@@ -52,6 +52,7 @@ export async function register(formData: FormData): Promise<ActionResult> {
       phone: phone?.trim() || undefined,
       passwordHash,
       displayName: displayName?.trim() || null,
+      publicId: crypto.randomUUID(),
       role: "user",
       emailVerified: false,
     },

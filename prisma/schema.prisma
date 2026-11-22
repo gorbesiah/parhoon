@@ -15,6 +15,7 @@ model User {
   displayName   String?
   isAnonymous   Boolean  @default(false)
   anonymousName String?
+  publicId      String?  @unique // شناسه عمومی تصادفی برای نمایش در صفحات عمومی
   role          String   @default("user") // user, employer, moderator, admin
   emailVerified Boolean  @default(false)
   createdAt     DateTime @default(now())

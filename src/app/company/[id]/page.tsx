@@ -41,7 +41,7 @@ async function CompanyContent({ id }: { id: string }) {
         orderBy: { createdAt: "desc" },
         include: {
           user: {
-            select: { displayName: true },
+            select: { displayName: true, publicId: true },
           },
           ratings: {
             include: {
@@ -234,12 +234,8 @@ async function CompanyContent({ id }: { id: string }) {
               >
                 <div className="flex items-start gap-3 mb-2 text-sm text-gray-500">
                   <span className="font-medium text-gray-700">
-                    {review.isAnonymous
-                      ? "کاربر ناشناس"
-                      : review.user?.displayName || "کاربر"}
+                    {review.user?.publicId || (review.isAnonymous ? "کاربر ناشناس" : "کاربر")}
                   </span>
-                  <span className="text-gray-300">•</span>
-                  <span className="font-medium text-gray-900">امتیاز: {review.rating} از ۶</span>
                   <span className="text-gray-300">•</span>
                   <span>{getTagLabel(review.tag)}</span>
                 </div>

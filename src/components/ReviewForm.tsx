@@ -31,7 +31,7 @@ interface ReviewFormProps {
 }
 
 export default function ReviewForm({ companyId }: ReviewFormProps) {
-  const [tag, setTag] = useState<"work" | "interview" | "rumor" | "other">("");
+  const [tag, setTag] = useState<"work" | "interview" | "rumor" | "other" | null>(null);
   const [criteriaRatings, setCriteriaRatings] = useState<Record<string, number | null>>({});
   const [rating, setRating] = useState<number | null>(null);
 
@@ -46,8 +46,7 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
   }
 
   function handleSubmit(formData: FormData) {
-    // Add rating and criteria ratings to form data
-    formData.set("rating", rating!.toString());
+    // Note: the overall "rating" field was removed; criteria ratings are the score now
     for (const [key, value] of Object.entries(criteriaRatings)) {
       if (value !== null) {
         formData.append(`criteria_${key}`, value.toString());
@@ -88,7 +87,7 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         </label>
         <select
           name="tag"
-          value={tag}
+          value={tag ?? ""}
           onChange={(e) => {
             setTag(e.target.value as "work" | "interview" | "rumor" | "other");
             setCriteriaRatings({});

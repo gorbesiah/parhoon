@@ -99,8 +99,6 @@ async function ProfileContent() {
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-gray-500 font-vazirmatn">
                   <span className="font-medium text-gray-800">{review.company.name}</span>
                   <span>•</span>
-                  <span>امتیاز: {review.rating} از ۶</span>
-                  <span>•</span>
                   <span>{getTagLabel(review.tag)}</span>
                 </div>
                 <p className="text-gray-800 line-clamp-2 font-vazirmatn">{review.content}</p>
@@ -122,8 +120,6 @@ async function ProfileContent() {
               <li key={review.id} className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-gray-500 font-vazirmatn">
                   <span className="font-medium text-gray-800">{review.company.name}</span>
-                  <span>•</span>
-                  <span>امتیاز: {review.rating} از ۶</span>
                   <span>•</span>
                   <span>{getTagLabel(review.tag)}</span>
                 </div>

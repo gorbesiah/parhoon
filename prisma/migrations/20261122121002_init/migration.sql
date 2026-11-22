@@ -7,6 +7,7 @@ CREATE TABLE "User" (
     "displayName" TEXT,
     "isAnonymous" BOOLEAN NOT NULL DEFAULT false,
     "anonymousName" TEXT,
+    "publicId" TEXT,
     "role" TEXT NOT NULL DEFAULT 'user',
     "emailVerified" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -17,6 +18,7 @@ CREATE TABLE "User" (
 CREATE TABLE "Company" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,
+    "nameEn" TEXT,
     "slug" TEXT NOT NULL,
     "description" TEXT,
     "address" TEXT,
@@ -58,10 +60,9 @@ CREATE TABLE "Review" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "content" TEXT NOT NULL,
     "tag" TEXT NOT NULL,
-    "rating" INTEGER,
-    "experienceDate" DATETIME,
     "status" TEXT NOT NULL DEFAULT 'pending',
     "rejectionReason" TEXT,
+    "revisionReason" TEXT,
     "isAnonymous" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL,
@@ -175,11 +176,23 @@ CREATE TABLE "PasswordResetToken" (
     CONSTRAINT "PasswordResetToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+-- CreateTable
+CREATE TABLE "RefreshTokenBlacklist" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "expiresAt" DATETIME NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_publicId_key" ON "User"("publicId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Company_slug_key" ON "Company"("slug");
@@ -237,3 +250,12 @@ CREATE UNIQUE INDEX "PasswordResetToken_userId_key" ON "PasswordResetToken"("use
 
 -- CreateIndex
 CREATE UNIQUE INDEX "PasswordResetToken_token_key" ON "PasswordResetToken"("token");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "RefreshTokenBlacklist_token_key" ON "RefreshTokenBlacklist"("token");
+
+-- CreateIndex
+CREATE INDEX "RefreshTokenBlacklist_userId_idx" ON "RefreshTokenBlacklist"("userId");
+
+-- CreateIndex
+CREATE INDEX "RefreshTokenBlacklist_expiresAt_idx" ON "RefreshTokenBlacklist"("expiresAt");

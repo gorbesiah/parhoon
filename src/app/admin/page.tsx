@@ -98,7 +98,6 @@ async function PendingReviewsSection() {
                   <div className="flex items-center gap-3 text-sm text-gray-600 mt-1 font-vazirmatn">
                     <span>نویسنده: {review.user?.displayName || "کاربر"}</span>
                     <span>{review.user?.email}</span>
-                    <span>امتیاز: {review.rating} از ۶</span>
                     <span>{getTagLabel(review.tag)}</span>
                   </div>
                 </div>

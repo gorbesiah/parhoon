@@ -8,8 +8,7 @@ export async function calculateCompanyRatings(companyId: string) {
       status: "approved",
     },
     include: {
-      ratings: true,
-      tag: true,
+      ratings: { include: { criterion: true } },
     },
     orderBy: { createdAt: "desc" },
   });
