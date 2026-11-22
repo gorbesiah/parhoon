@@ -6,12 +6,14 @@ import {
   verifyPassword,
   createAccessToken,
   createRefreshToken,
-  setSessionCookies,
-  destroySession,
-  getSession,
-  getRefreshSession,
   verifyToken,
 } from "@/lib/auth";
+import {
+  getSession,
+  getRefreshSession,
+  setSessionCookies,
+  destroySession,
+} from "@/lib/session";
 import { sendEmail, buildVerifyEmailUrl, buildVerifyEmailHtml } from "@/lib/email";
 import { registerSchema, loginSchema, updateProfileSchema, changePasswordSchema } from "@/lib/validations";
 import { cookies } from "next/headers";

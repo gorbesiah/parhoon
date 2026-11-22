@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { createCompany } from "@/actions/company";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getPendingReviews, getConversations } from "@/actions/admin";
 import { getTagLabel } from "@/lib/utils";

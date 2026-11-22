@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import {
   createAccessToken,
   createRefreshToken,
-  setSessionCookies,
   verifyToken,
 } from "@/lib/auth";
+import { setSessionCookies } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { validateCSRFToken, getCSRFTokenFromRequest } from "@/lib/csrf";
 

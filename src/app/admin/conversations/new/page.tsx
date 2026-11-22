@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
 async function NewConversationPage() {
@@ -23,7 +23,7 @@ async function NewConversationPage() {
         <section className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
           <form action={async (formData: FormData) => {
             "use server";
-            const { getSession } = await import("@/lib/auth");
+            const { getSession } = await import("@/lib/session");
             const { prisma } = await import("@/lib/prisma");
             const { redirect } = await import("next/navigation");
 

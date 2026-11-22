@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTagLabel } from "@/lib/utils";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import Link from "next/link";
 import ReviewForm from "@/components/ReviewForm";
 
