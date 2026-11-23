@@ -94,7 +94,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">
                   {company.reviewCount > 0
-                    ? `امتیاز ${company.averageRating.toFixed(1)} از ۶ • ${company.reviewCount} نظر`
+                    ? `امتیاز ${company.averageRating.toFixed(1)} از ۵ • ${company.reviewCount} نظر`
                     : "هنوز نظری ثبت نشده"}
                 </p>
               </div>
@@ -105,7 +105,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
             <div className="flex items-center justify-center gap-2 mt-6">
               {pageNum > 1 && (
                 <Link
-                  href={`/ranking${q ? `?q=${encodeURIComponent(q)}` : ""}&page=${pageNum - 1}`}
+                  href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum - 1}`}
                   className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors font-vazirmatn"
                 >
                   قبلی
@@ -116,7 +116,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
               </span>
               {pageNum < totalPages && (
                 <Link
-                  href={`/ranking${q ? `?q=${encodeURIComponent(q)}` : ""}&page=${pageNum + 1}`}
+                  href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum + 1}`}
                   className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors font-vazirmatn"
                 >
                   بعدی

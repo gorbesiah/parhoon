@@ -15,7 +15,6 @@ export async function createReview(formData: FormData) {
   const companyId = formData.get("companyId") as string;
   const content = formData.get("content") as string;
   const tag = formData.get("tag") as string;
-  const rating = Number(formData.get("rating"));
   const anonymousValue = formData.get("isAnonymous");
   const isAnonymous = anonymousValue === "true" || anonymousValue === "on";
 
@@ -35,7 +34,6 @@ export async function createReview(formData: FormData) {
     companyId,
     content,
     tag,
-    rating,
     isAnonymous,
     criteriaRatings,
   };
@@ -48,16 +46,33 @@ export async function createReview(formData: FormData) {
 
   const { criteriaRatings: validatedCriteria, ...reviewData } = parsed.data;
 
-  // Get criterion IDs for the provided keys
-  let criterionIdMap: Record<string, string> = {};
-  if (validatedCriteria && Object.keys(validatedCriteria).length > 0) {
-    const criteria = await prisma.ratingCriterion.findMany({
-      where: {
-        key: { in: Object.keys(validatedCriteria) },
+  // فقط معیارهای فعالِ همان نوع تجربه پذیرفته می‌شوند؛
+  // کلید ناشناخته باعث ساخت امتیاز با criterionId نامعتبر می‌شد.
+  const reviewType = await prisma.reviewType.findUnique({
+    where: { key: reviewData.tag },
+    select: {
+      criteria: {
+        where: { isActive: true },
+        select: { id: true, key: true },
       },
-      select: { id: true, key: true },
-    });
-    criterionIdMap = Object.fromEntries(criteria.map((c) => [c.key, c.id]));
+    },
+  });
+  const allowedCriteria = new Map(
+    (reviewType?.criteria ?? []).map((criterion) => [criterion.key, criterion.id]),
+  );
+
+  const filteredRatings = Object.entries(validatedCriteria ?? {}).filter(([criterionKey]) =>
+    allowedCriteria.has(criterionKey),
+  );
+
+  if (
+    (reviewData.tag === "work" || reviewData.tag === "interview") &&
+    filteredRatings.length === 0
+  ) {
+    return {
+      success: false,
+      errors: { criteriaRatings: ["حداقل یک امتیاز تفصیلی لازم است"] },
+    };
   }
 
   const review = await prisma.review.create({
@@ -68,10 +83,10 @@ export async function createReview(formData: FormData) {
       status: "pending",
       userId,
       companyId,
-      ratings: validatedCriteria && Object.keys(validatedCriteria).length > 0
+      ratings: filteredRatings.length > 0
         ? {
-            create: Object.entries(validatedCriteria).map(([criterionKey, value]) => ({
-              criterionId: criterionIdMap[criterionKey],
+            create: filteredRatings.map(([criterionKey, value]) => ({
+              criterionId: allowedCriteria.get(criterionKey)!,
               value: value!,
             })),
           }

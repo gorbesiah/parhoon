@@ -121,12 +121,9 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                       : review.user?.publicId || "کاربر"}
                   </span>
                   <span className="text-gray-300">•</span>
-                  <Link
-                    href={`/company/${review.companyId}`}
-                    className="font-medium text-gray-800 hover:text-blue-600"
-                  >
+                  <span className="font-medium text-gray-800">
                     {review.company.name}
-                  </Link>
+                  </span>
                   <span className="text-gray-300">•</span>
                   <span className="font-medium text-gray-900">
                     {(() => {

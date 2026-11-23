@@ -207,39 +207,45 @@ async function AboutSection() {
 }
 
 export default async function Home({ searchParams }: HomePageProps) {
-  const { q } = await searchParams;
-
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      {q ? (
-        <div className="max-w-[1320px] mx-auto px-4 py-[86px] text-center">
-          <h2 className="font-black text-[34px] text-ink mb-[6px]">
-            نتایج جست‌وجو برای "{q}"
-          </h2>
-          <p className="text-muted text-[14px] mb-[10px]">
-            لطفاً به صفحه شرکت‌ها مراجعه کنید یا عبارت دیگری را امتحان کنید.
-          </p>
-          <Link
-            href="/ranking"
-            className="text-accent font-bold border-b border-current pb-[1px] underline decoration-accent"
-          >
-            مشاهده همه شرکت‌ها ↗
-          </Link>
-        </div>
-      ) : (
-        <>
-          <Suspense fallback={<div className="bg-paper h-[400px] flex items-center justify-center text-muted" />}>
-            <HeroSection />
-          </Suspense>
-          <Suspense fallback={<div className="bg-ink h-[300px] flex items-center justify-center text-white" />}>
-            <CompaniesSection />
-          </Suspense>
-          <Suspense fallback={<div className="bg-paper h-[300px] flex items-center justify-center text-muted" />}>
-            <LatestReviewsSection />
-          </Suspense>
-          <AboutSection />
-        </>
-      )}
+      <Suspense fallback={<div className="bg-paper min-h-[400px]" />}>
+        <HomeContent searchParams={searchParams} />
+      </Suspense>
     </main>
+  );
+}
+
+async function HomeContent({ searchParams }: HomePageProps) {
+  const { q } = await searchParams;
+
+  return q ? (
+    <div className="max-w-[1320px] mx-auto px-4 py-[86px] text-center">
+      <h2 className="font-black text-[34px] text-ink mb-[6px]">
+        نتایج جست‌وجو برای "{q}"
+      </h2>
+      <p className="text-muted text-[14px] mb-[10px]">
+        لطفاً به صفحه شرکت‌ها مراجعه کنید یا عبارت دیگری را امتحان کنید.
+      </p>
+      <Link
+        href="/ranking"
+        className="text-accent font-bold border-b border-current pb-[1px] underline decoration-accent"
+      >
+        مشاهده همه شرکت‌ها ↗
+      </Link>
+    </div>
+  ) : (
+    <>
+      <Suspense fallback={<div className="bg-paper h-[400px] flex items-center justify-center text-muted" />}>
+        <HeroSection />
+      </Suspense>
+      <Suspense fallback={<div className="bg-ink h-[300px] flex items-center justify-center text-white" />}>
+        <CompaniesSection />
+      </Suspense>
+      <Suspense fallback={<div className="bg-paper h-[300px] flex items-center justify-center text-muted" />}>
+        <LatestReviewsSection />
+      </Suspense>
+      <AboutSection />
+    </>
   );
 }

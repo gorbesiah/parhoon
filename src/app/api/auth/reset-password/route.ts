@@ -66,5 +66,9 @@ export async function POST(request: Request) {
     where: { id: record.id },
   });
 
-  return NextResponse.json({ success: true, message: "رمز عبور با موفقیت بازنشانی شد" });
+  // خروج فوری مرورگر فعلی؛ نشست‌های دیگر با مهر ابطال از refresh محروم می‌شوند.
+  const response = NextResponse.json({ success: true, message: "رمز عبور با موفقیت بازنشانی شد" });
+  response.cookies.delete("access_token");
+  response.cookies.delete("refresh_token");
+  return response;
 }

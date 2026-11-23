@@ -75,9 +75,11 @@ export default async function Header() {
         </nav>
         <div className="header-actions flex items-center gap-3">
           <ThemeToggle />
-          <form action={logoutAction} className="flex">
-            <button className="top-action">خروج</button>
-          </form>
+          {user && (
+            <form action={logoutAction} className="flex">
+              <button className="top-action">خروج</button>
+            </form>
+          )}
         </div>
       </div>
     </header>

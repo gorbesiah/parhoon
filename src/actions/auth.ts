@@ -19,10 +19,15 @@ import { registerSchema, loginSchema, updateProfileSchema, changePasswordSchema 
 import {
   authRateLimitKey,
   getClientIp,
+  loginRateLimitKey,
   rateLimit,
   RATE_LIMIT_MESSAGE,
 } from "@/lib/rate-limit";
-import { isRefreshTokenRevoked, revokeUserSessions } from "@/lib/session-revocation";
+import {
+  blacklistRefreshToken,
+  isRefreshTokenRevoked,
+  revokeUserSessions,
+} from "@/lib/session-revocation";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -53,8 +58,11 @@ export async function register(formData: FormData): Promise<ActionResult> {
 
   const { email, password, displayName, phone } = parsed.data;
 
+  // نرمال‌سازی یکسان با ذخیره‌سازی، تا «Admin@x» کاربر «admin@x» را تکراری نبینَد
+  const normalizedEmail = email.trim().toLowerCase();
+
   const existing = await prisma.user.findFirst({
-    where: { OR: [{ email }, ...(phone ? [{ phone }] : [])] },
+    where: { OR: [{ email: normalizedEmail }, ...(phone ? [{ phone }] : [])] },
   });
   if (existing) {
     return { success: false, error: "این ایمیل یا شماره موبایل قبلاً ثبت شده است" };
@@ -62,17 +70,26 @@ export async function register(formData: FormData): Promise<ActionResult> {
 
   const passwordHash = await hashPassword(password);
 
-  const user = await prisma.user.create({
-    data: {
-      email: email.trim().toLowerCase(),
-      phone: phone?.trim() || undefined,
-      passwordHash,
-      displayName: displayName?.trim() || null,
-      publicId: crypto.randomUUID(),
-      role: "user",
-      emailVerified: false,
-    },
-  });
+  let user;
+  try {
+    user = await prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        phone: phone?.trim() || undefined,
+        passwordHash,
+        displayName: displayName?.trim() || null,
+        publicId: crypto.randomUUID(),
+        role: "user",
+        emailVerified: false,
+      },
+    });
+  } catch (error) {
+    // P2002 = ثبت هم‌زمان همان ایمیل/شماره بین دو درخواست
+    if ((error as { code?: string }).code === "P2002") {
+      return { success: false, error: "این ایمیل یا شماره موبایل قبلاً ثبت شده است" };
+    }
+    throw error;
+  }
 
   // Create email verification token
   const token = crypto.randomUUID();
@@ -105,10 +122,19 @@ export async function register(formData: FormData): Promise<ActionResult> {
 }
 
 export async function login(formData: FormData): Promise<ActionResult> {
-  // محدودیت نرخ: ۱۰ درخواست در دقیقه برای هر IP روی ورود
+  // محدودیت نرخ: ۱۰ تلاش در دقیقه برای هر IP + حساب (بدون قفل‌کردن کاربران پشت IP مشترک)
   const requestHeaders = await headers();
-  const rate = rateLimit(authRateLimitKey("login", getClientIp(requestHeaders)));
+  const clientIp = getClientIp(requestHeaders);
+  const rate = rateLimit(
+    loginRateLimitKey(clientIp, String(formData.get("email") ?? "")),
+  );
   if (!rate.ok) {
+    return { success: false, error: RATE_LIMIT_MESSAGE };
+  }
+
+  // سقف مکمل برای هر IP: جلوگیری از امتحان‌کردن انبوه ایمیل‌های مختلف از یک مبدأ
+  const ipRate = rateLimit(authRateLimitKey("login-ip", clientIp), { limit: 30 });
+  if (!ipRate.ok) {
     return { success: false, error: RATE_LIMIT_MESSAGE };
   }
 
@@ -159,14 +185,7 @@ export async function logout(): Promise<ActionResult> {
   if (refreshToken) {
     const userId = await verifyToken(refreshToken, "refresh");
     if (userId) {
-      // Extract expiresAt from token (we'll use a safe fallback)
-      await prisma.refreshTokenBlacklist.create({
-        data: {
-          userId,
-          token: refreshToken,
-          expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000), // 24 hours from now
-        },
-      });
+      await blacklistRefreshToken(refreshToken, userId);
     }
   }
   await destroySession();
@@ -181,13 +200,7 @@ export async function logoutAction(_formData: FormData): Promise<void> {
   if (refreshToken) {
     const userId = await verifyToken(refreshToken, "refresh");
     if (userId) {
-      await prisma.refreshTokenBlacklist.create({
-        data: {
-          userId,
-          token: refreshToken,
-          expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000),
-        },
-      });
+      await blacklistRefreshToken(refreshToken, userId);
     }
   }
   await destroySession();
@@ -232,13 +245,7 @@ export async function refreshSession(): Promise<ActionResult> {
   ]);
 
   // Add old refresh token to blacklist (rotation)
-  await prisma.refreshTokenBlacklist.create({
-    data: {
-      userId,
-      token: refreshToken,
-      expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000), // 24 hours
-    },
-  });
+  await blacklistRefreshToken(refreshToken, userId);
 
   // Set new cookies
   await setSessionCookies(accessToken, newRefresh);
@@ -256,10 +263,11 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
     return { success: false, error: "احراز هویت نامعتبر است" };
   }
 
-  const raw = {
-    displayName: (formData.get("displayName") as string) || undefined,
-    phone: (formData.get("phone") as string) || undefined,
-  };
+  const raw: { displayName?: string; phone?: string } = {};
+  const displayNameValue = formData.get("displayName");
+  const phoneValue = formData.get("phone");
+  if (typeof displayNameValue === "string") raw.displayName = displayNameValue;
+  if (typeof phoneValue === "string") raw.phone = phoneValue;
 
   const parsed = updateProfileSchema.safeParse(raw);
   if (!parsed.success) {
@@ -268,12 +276,22 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
 
   const { displayName, phone } = parsed.data;
 
+  // فقط فیلدهای ارسال‌شده به‌روزرسانی می‌شوند تا ذخیرهٔ ناقص، نام نمایشی را پاک نکند.
+  const data: { displayName?: string; phone?: string | null } = {};
+  if (typeof displayName === "string" && displayName.trim().length > 0) {
+    data.displayName = displayName.trim();
+  }
+  if (typeof phone === "string") {
+    data.phone = phone.trim() || null;
+  }
+
+  if (Object.keys(data).length === 0) {
+    return { success: false, error: "تغییری برای ذخیره وجود ندارد" };
+  }
+
   await prisma.user.update({
     where: { id: userId },
-    data: {
-      displayName: displayName?.trim() || null,
-      phone: phone?.trim() || null,
-    },
+    data,
   });
 
   return { success: true, message: "پروفایل با موفقیت به‌روزرسانی شد" };
@@ -318,6 +336,9 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
   // ابطال واقعی نشست‌ها: مهر ابطال ثبت می‌شود و همه توکن‌های قدیمی‌تر
   // هنگام refresh رد خواهند شد (توکن‌ها stateless هستند).
   await revokeUserSessions(userId);
+
+  // خروج فوری همین مرورگر؛ access token حداکثر ۱۵ دقیقه بی‌اثر می‌ماند.
+  await destroySession();
 
   return { success: true, message: "رمز عبور با موفقیت تغییر کرد. لطفاً دوباره وارد شوید." };
 }

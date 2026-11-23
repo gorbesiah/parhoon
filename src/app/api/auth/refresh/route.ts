@@ -8,7 +8,7 @@ import {
 import { setSessionCookies } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { validateCSRFRequest } from "@/lib/csrf";
-import { isRefreshTokenRevoked } from "@/lib/session-revocation";
+import { blacklistRefreshToken, isRefreshTokenRevoked } from "@/lib/session-revocation";
 import {
   authRateLimitKey,
   getClientIp,
@@ -69,13 +69,7 @@ export async function POST(request: Request) {
   ]);
 
   // Rotation: توکن قدیمی به لیست مسدودسازی می‌رود
-  await prisma.refreshTokenBlacklist.create({
-    data: {
-      userId,
-      token: refreshToken,
-      expiresAt: new Date(Date.now() + 60 * 60 * 24 * 1000), // 24 hours
-    },
-  });
+  await blacklistRefreshToken(refreshToken, userId);
 
   // Set new cookies
   await setSessionCookies(accessToken, newRefresh);

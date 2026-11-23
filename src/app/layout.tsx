@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import SessionKeeper from "@/components/SessionKeeper";
 import { Suspense } from "react";
 
 const geistSans = Geist({
@@ -38,6 +39,7 @@ export default function RootLayout({
         <Suspense fallback={<div className="h-16" />}>
           {children}
         </Suspense>
+        <SessionKeeper />
       </body>
     </html>
   );

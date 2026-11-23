@@ -41,10 +41,20 @@ export function buildResetPasswordUrl(token: string) {
   return `${base}/reset-password?token=${encodeURIComponent(token)}`;
 }
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function buildVerifyEmailHtml(url: string, displayName?: string) {
+  const safeName = displayName ? ` ${escapeHtml(displayName)}` : "";
   return `
     <div dir="rtl" style="font-family: Vazirmatn, Tahoma, sans-serif; line-height: 1.6; color: #222;">
-      <h2 style="color: #1f2933;">سلام${displayName ? ` ${displayName}` : ""}</h2>
+      <h2 style="color: #1f2933;">سلام${safeName}</h2>
       <p>برای تایید آدرس ایمیل خود در پرهون، روی دکمه زیر کلیک کنید:</p>
       <p style="margin: 24px 0;">
         <a href="${url}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;">
@@ -61,9 +71,10 @@ export function buildVerifyEmailHtml(url: string, displayName?: string) {
 }
 
 export function buildResetPasswordHtml(url: string, displayName?: string) {
+  const safeName = displayName ? ` ${escapeHtml(displayName)}` : "";
   return `
     <div dir="rtl" style="font-family: Vazirmatn, Tahoma, sans-serif; line-height: 1.6; color: #222;">
-      <h2 style="color: #1f2933;">سلام${displayName ? ` ${displayName}` : ""}</h2>
+      <h2 style="color: #1f2933;">سلام${safeName}</h2>
       <p>درخواست بازنشانی رمز عبور برای حساب پرهون شما دریافت شد.</p>
       <p style="margin: 24px 0;">
         <a href="${url}" style="background:#dc2626;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;">

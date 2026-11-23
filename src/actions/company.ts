@@ -6,14 +6,26 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { createCompanySchema } from "@/lib/validations";
 
-function generateSlug(name: string) {
-  return name
+/** اسلاگ یکتا: در صورت تکرار، پسوند -2، -3 ... می‌گیرد */
+async function generateUniqueSlug(name: string) {
+  const base = name
     .trim()
     .toLowerCase()
     .replace(/[^\w\s-]/gi, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/-+$/, "") || "company";
+
+  let candidate = base;
+  for (let suffix = 2; suffix <= 50; suffix += 1) {
+    const exists = await prisma.company.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!exists) return candidate;
+    candidate = `${base}-${suffix}`;
+  }
+  return `${base}-${Date.now()}`;
 }
 
 export async function createCompany(formData: FormData) {
@@ -49,7 +61,7 @@ export async function createCompany(formData: FormData) {
 
   const { name, nameEn, description, address, phone, website, instagram, linkedin, logoUrl } = parsed.data;
 
-  const slug = generateSlug(name);
+  const slug = await generateUniqueSlug(name);
 
   await prisma.company.create({
     data: {

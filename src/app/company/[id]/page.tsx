@@ -5,6 +5,7 @@ import { getTagLabel } from "@/lib/utils";
 import { getSession } from "@/lib/session";
 import Link from "next/link";
 import ReviewForm from "@/components/ReviewForm";
+import CompanyLogo from "@/components/CompanyLogo";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -77,14 +78,12 @@ async function CompanyContent({ id }: { id: string }) {
   for (const review of approvedReviews) {
     for (const rating of review.ratings) {
       const key = rating.criterion?.key || "";
-      if (!key) continue;
+      if (!key || rating.value === null) continue;
       if (!criteriaAverages[key]) {
         criteriaAverages[key] = { avg: 0, count: 0, label: rating.criterion?.label || key };
       }
-      if (rating.value !== null) {
-        criteriaAverages[key].avg += rating.value;
-        criteriaAverages[key].count += 1;
-      }
+      criteriaAverages[key].avg += rating.value;
+      criteriaAverages[key].count += 1;
     }
   }
   for (const key of Object.keys(criteriaAverages)) {
@@ -106,12 +105,7 @@ async function CompanyContent({ id }: { id: string }) {
             </h1>
             {company.logoUrl && (
               <div className="mb-4">
-                <img
-                  src={company.logoUrl}
-                  alt={`${company.name} logo`}
-                  className="h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200"
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
+                <CompanyLogo src={company.logoUrl} name={company.name} />
               </div>
             )}
             {company.description && (
@@ -123,7 +117,7 @@ async function CompanyContent({ id }: { id: string }) {
               <div className="flex items-center gap-1">
                 <span className="font-medium">امتیاز میانگین:</span>
                 <span>
-                  {averageRating ? `${averageRating} از ۶` : "هنوز امتیازی ثبت نشده"}
+                  {averageRating ? `${averageRating} از ۵` : "هنوز امتیازی ثبت نشده"}
                 </span>
               </div>
               <div className="flex items-center gap-1">

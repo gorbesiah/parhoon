@@ -23,7 +23,8 @@ export async function calculateCompanyRatings(companyId: string) {
   for (const review of workReviews) {
     if (!review.ratings) continue;
     for (const rr of review.ratings) {
-      workValues.push(rr.value ?? 0);
+      // فقط امتیازهای واقعی؛ null یعنی «قابل ارزیابی نبود»
+      if (rr.value !== null) workValues.push(rr.value);
     }
   }
 
@@ -32,19 +33,29 @@ export async function calculateCompanyRatings(companyId: string) {
   for (const review of interviewReviews) {
     if (!review.ratings) continue;
     for (const rr of review.ratings) {
-      interviewValues.push(rr.value ?? 0);
+      if (rr.value !== null) interviewValues.push(rr.value);
     }
   }
 
-  const workAvg = workValues.length > 0
-    ? workValues.reduce((a, b) => a + b, 0) / workValues.length
-    : 0;
-  const interviewAvg = interviewValues.length > 0
-    ? interviewValues.reduce((a, b) => a + b, 0) / interviewValues.length
-    : 0;
+  const workAvg =
+    workValues.length > 0
+      ? workValues.reduce((a, b) => a + b, 0) / workValues.length
+      : null;
+  const interviewAvg =
+    interviewValues.length > 0
+      ? interviewValues.reduce((a, b) => a + b, 0) / interviewValues.length
+      : null;
 
-  // Weighted average: (work_avg × 3 + interview_avg × 1) / 4
-  const weightedAverage = (workAvg * 3 + interviewAvg * 1) / 4;
+  // میانگین وزنی (کار ۳، مصاحبه ۱). اگر یکی از دو دسته داده نداشته باشد،
+  // وزنش حذف می‌شود تا میانگین به سمت صفر کشیده نشود.
+  let weightedAverage = 0;
+  if (workAvg !== null && interviewAvg !== null) {
+    weightedAverage = (workAvg * 3 + interviewAvg * 1) / 4;
+  } else if (workAvg !== null) {
+    weightedAverage = workAvg;
+  } else if (interviewAvg !== null) {
+    weightedAverage = interviewAvg;
+  }
 
   // Get the reviewType for work to use as reference
   const workReviewType = await prisma.reviewType.findUnique({

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createReview } from "@/actions/review";
 
 const workCriteria = [
@@ -31,9 +32,11 @@ interface ReviewFormProps {
 }
 
 export default function ReviewForm({ companyId }: ReviewFormProps) {
+  const router = useRouter();
   const [tag, setTag] = useState<"work" | "interview" | "rumor" | "other" | null>(null);
   const [criteriaRatings, setCriteriaRatings] = useState<Record<string, number | null>>({});
-  const [rating, setRating] = useState<number | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [message, setMessage] = useState("");
 
   const currentCriteria = tag === "work" ? workCriteria : tag === "interview" ? interviewCriteria : [];
 
@@ -41,45 +44,49 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
     setCriteriaRatings((prev) => ({ ...prev, [criterionKey]: value }));
   }
 
-  function handleRatingChange(value: number | null) {
-    setRating(value);
-  }
+  async function handleSubmit(formData: FormData) {
+    setMessage("");
 
-  function handleSubmit(formData: FormData) {
-    // Note: the overall "rating" field was removed; criteria ratings are the score now
+    if ((tag === "work" || tag === "interview")) {
+      const answered = currentCriteria.some(
+        (criterion) => criteriaRatings[criterion.key] != null,
+      );
+      if (!answered) {
+        setStatus("error");
+        setMessage("حداقل یکی از امتیازهای تفصیلی را انتخاب کنید.");
+        return;
+      }
+    }
+
     for (const [key, value] of Object.entries(criteriaRatings)) {
       if (value !== null) {
         formData.append(`criteria_${key}`, value.toString());
       }
     }
-    // The action will handle the rest
-    createReview(formData);
+
+    setStatus("loading");
+    const result = await createReview(formData);
+
+    if (result && result.success) {
+      setStatus("success");
+      setMessage("نظر شما ثبت شد و پس از تأیید نمایش داده می‌شود.");
+      setCriteriaRatings({});
+      setTag(null);
+      router.refresh();
+      return;
+    }
+
+    const firstError =
+      result && "errors" in result
+        ? Object.values(result.errors ?? {}).flat().find(Boolean)
+        : null;
+    setStatus("error");
+    setMessage(firstError || "ثبت نظر ناموفق بود. ورودی‌ها را بررسی کنید.");
   }
 
   return (
     <form action={handleSubmit} className="space-y-5">
       <input type="hidden" name="companyId" value={companyId} />
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          امتیاز (از ۱ تا ۵) *
-        </label>
-        <select
-          name="rating"
-          required
-          className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
-          onChange={(e) => handleRatingChange(Number(e.target.value) || null)}
-        >
-          <option value="" disabled>
-            انتخاب امتیاز
-          </option>
-          <option value="1">۱ - very poor</option>
-          <option value="2">۲ - poor</option>
-          <option value="3">۳ - average</option>
-          <option value="4">۴ - good</option>
-          <option value="5">۵ - excellent</option>
-        </select>
-      </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -91,11 +98,11 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
           onChange={(e) => {
             setTag(e.target.value as "work" | "interview" | "rumor" | "other");
             setCriteriaRatings({});
-            setRating(null);
+            setStatus("idle");
+            setMessage("");
           }}
           required
           className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
-          defaultValue=""
         >
           <option value="" disabled>
             انتخاب تگ
@@ -119,6 +126,7 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
                   {criterion.label}
                 </label>
                 <select
+                  value={criteriaRatings[criterion.key]?.toString() ?? ""}
                   onChange={(e) => handleCriteriaChange(criterion.key, e.target.value ? Number(e.target.value) : null)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                 >
@@ -163,11 +171,24 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         </label>
       </div>
 
+      {status === "error" && message && (
+        <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+          {message}
+        </div>
+      )}
+
+      {status === "success" && message && (
+        <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
+          {message}
+        </div>
+      )}
+
       <button
         type="submit"
-        className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+        disabled={status === "loading"}
+        className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
       >
-        ارسال نظر (در انتظار تأیید)
+        {status === "loading" ? "در حال ارسال..." : "ارسال نظر (در انتظار تأیید)"}
       </button>
     </form>
   );

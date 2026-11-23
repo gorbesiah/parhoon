@@ -78,7 +78,21 @@ export function getClientIp(headers: Headers): string {
   return realIp || "unknown";
 }
 
+import { createHash } from "crypto";
+
 /** کلید سطل: مسیر احراز هویت + IP */
 export function authRateLimitKey(route: string, ip: string): string {
   return `auth:${route}:${ip}`;
+}
+
+/**
+ * کلید ورود: IP + هش ایمیل.
+ * محدودکردن بر اساس حساب، کاربران پشت یک IP مشترک (NAT) را قفل نمی‌کند.
+ */
+export function loginRateLimitKey(ip: string, email: string): string {
+  const digest = createHash("sha256")
+    .update(email.trim().toLowerCase())
+    .digest("hex")
+    .slice(0, 16);
+  return `auth:login:${ip}:${digest}`;
 }

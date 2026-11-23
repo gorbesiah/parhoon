@@ -67,3 +67,22 @@ export async function isRefreshTokenRevoked(
   if (!revokedAt) return false;
   return isSessionRevoked(getTokenIssuedAt(token), revokedAt);
 }
+
+/** ابطال یک refresh token در لیست سیاه (ثبت تکراری خطا نیست) */
+export async function blacklistRefreshToken(
+  token: string,
+  userId: string,
+): Promise<void> {
+  try {
+    await prisma.refreshTokenBlacklist.create({
+      data: {
+        userId,
+        token,
+        expiresAt: new Date(Date.now() + REFRESH_TTL * 1000),
+      },
+    });
+  } catch (error) {
+    // P2002 = ثبت تکراری؛ مثلاً دو تب که هم‌زمان refresh می‌کنند.
+    if ((error as { code?: string }).code !== "P2002") throw error;
+  }
+}
