@@ -163,7 +163,7 @@ export async function getConversationWithMessages(conversationId: string) {
       participants: {
         include: {
           user: {
-            select: { displayName: true, email: true, role: true },
+            select: { displayName: true, publicId: true, role: true },
           },
         },
       },
