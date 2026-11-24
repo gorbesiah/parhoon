@@ -20,10 +20,6 @@
 # production
 /build
 
-# local databases (never commit real user data)
-prisma/*.db
-prisma/*.db-journal
-
 # misc
 .DS_Store
 *.pem
