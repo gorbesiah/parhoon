@@ -10,6 +10,19 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-vazirmatn);
   --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-orange: var(--orange);
+  --color-white: var(--white);
+  --color-clay: var(--clay);
+  --color-earth: var(--earth);
+  --color-olive: var(--olive);
+  --color-inkbg: var(--ink-bg);
+  --color-on-dark: var(--on-dark);
+  --color-surface-2: var(--surface-2);
 }
 
 /* CHINEH design system — earthy poster / tactile tile */
@@ -19,25 +32,67 @@
   --ink: #25231f;
   --paper: #f4f0e8;
   --white: #fbf8f1;
-  --muted: #817668;
+  --muted: #57544e;
   --line: rgba(37, 35, 31, 0.19);
   --clay: #d9cbbb;
   --earth: #98836c;
   --olive: #71866a;
   --accent: #d64b32;
   --dark: #1d211d;
+  /* Background used by dark poster sections (independent from text colour) */
+  --ink-bg: #25231f;
+  /* Text colour that sits on dark sections in both themes */
+  --on-dark: #fbf8f1;
+  /* Secondary light surface used by the lower sections */
+  --surface-2: #e4dccf;
+}
+
+/* Dark palette. Applied when the user explicitly picks dark, or when the OS
+   asks for dark and the user has not made an explicit choice. */
+html[data-theme="dark"],
+:root:not([data-theme]) {
+  --background: #1d211d;
+  --foreground: #eee8dc;
+}
+
+html[data-theme="dark"] {
+  --ink: #eee8dc;
+  --paper: #1d211d;
+  --white: #282a24;
+  --muted: #c9c0b7;
+  --line: rgba(238, 232, 220, 0.18);
+  --ink-bg: #141714;
+  --on-dark: #f6f1e6;
+  --surface-2: #242720;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  html:not([data-theme]) {
     --ink: #eee8dc;
     --paper: #1d211d;
     --white: #282a24;
-    --muted: #b7ad9f;
+    --muted: #c9c0b7;
     --line: rgba(238, 232, 220, 0.18);
+    --ink-bg: #141714;
+    --on-dark: #f6f1e6;
+    --surface-2: #242720;
     --background: #1d211d;
     --foreground: #eee8dc;
   }
+}
+
+/* Light palette with sufficient contrast for small text. */
+html[data-theme="light"] {
+  --ink: #25231f;
+  --paper: #f4f0e8;
+  --white: #fbf8f1;
+  --muted: #57544e;
+  --line: rgba(37, 35, 31, 0.19);
+  --ink-bg: #25231f;
+  --on-dark: #fbf8f1;
+  --surface-2: #e4dccf;
+  --background: #f4f0e8;
+  --foreground: #25231f;
 }
 
 body {
@@ -138,6 +193,40 @@ textarea::placeholder {
   top: 8px;
 }
 
+/* Company tile: monochrome logo and hover overlay */
+.mono-logo {
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.72;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+.group:hover .mono-logo {
+  filter: grayscale(1) contrast(1.05) brightness(1.6);
+  opacity: 1;
+}
+
+.tile-overlay {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.group:hover .tile-overlay,
+.group:focus-visible .tile-overlay {
+  opacity: 1;
+}
+
+/* Landing review filter: active state */
+.filter-active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* Highlight for the review opened from the landing page */
+.review-target {
+  scroll-margin-top: 110px;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(214, 75, 50, 0.25);
+}
+
 .theme-toggle {
   height: 40px;
   width: 40px;
@@ -166,18 +255,21 @@ textarea::placeholder {
   background: var(--accent);
 }
 
-body.dark .searchbox {
+html[data-theme="dark"] .searchbox {
   background: #34352e;
   box-shadow: 6px 6px 0 #090a09;
 }
-body.dark .searchbox input {
+html[data-theme="dark"] .searchbox input {
   color: var(--ink);
 }
-body.dark .orangetile {
+html[data-theme="dark"] .orangetile {
   border-color: rgba(255, 255, 255, 0.12);
   background: #24221e;
   color: var(--ink);
 }
-body.dark .orangetile::after {
+html[data-theme="dark"] .orangetile::after {
   background: var(--accent);
+}
+html[data-theme="dark"] .theme-toggle:hover {
+  background: rgba(238, 232, 220, 0.08);
 }

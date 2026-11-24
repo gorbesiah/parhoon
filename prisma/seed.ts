@@ -427,6 +427,22 @@ async function main() {
       }
     }
 
+    // Calculate and set overallRating (1-5 integer, or null for rumor/other)
+    let overallRating: number | null = null;
+    if (r.tag === "interview" || r.tag === "work") {
+      const ratedValues = Object.values(r.ratings ?? {}).filter((v) => v !== null);
+      if (ratedValues.length > 0) {
+        const avg = ratedValues.reduce((a, b) => a + b, 0) / ratedValues.length;
+        overallRating = Math.floor(avg);
+      }
+    }
+
+    // Update the review with overallRating
+    await prisma.review.update({
+      where: { id: review.id },
+      data: { overallRating },
+    });
+
     reviews.push(review);
   }
 

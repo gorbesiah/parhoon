@@ -48,12 +48,26 @@ const criteriaRatingSchema = z.record(
   // null treated as Not Applicable, required for work/interview tags
 );
 
+/**
+ * overallRating schema: required 1-5 integer for work/interview,
+ * optional (null allowed) for rumor/other.
+ */
+const overallRatingSchema = z
+  .object({
+    overallRating: z.number().int().min(1).max(5).optional(),
+  })
+  .refine((data) => data.overallRating !== undefined, {
+    message: "overallRating الزامی است",
+    path: ["overallRating"],
+  });
+
 export const createReviewSchema = z.object({
   companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
   content: z.string().trim().min(10, "متن نظر باید حداقل ۱۰ کاراکتر باشد"),
   tag: z.enum(["work", "interview", "rumor", "other"]),
   isAnonymous: z.boolean().optional().default(false),
   criteriaRatings: criteriaRatingSchema,
+  overallRating: z.number().int().min(1).max(5).optional(),
   // rating and experienceDate removed - single mandatory rating 1-5 handled via criteria
 });
 

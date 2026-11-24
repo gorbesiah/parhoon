@@ -28,7 +28,7 @@ async function ProfileEditContent() {
 
 export default function ProfileEditPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
       <ProfileEditContent />
     </Suspense>
   );

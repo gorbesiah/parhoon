@@ -18,14 +18,23 @@ export async function createReview(formData: FormData) {
   const anonymousValue = formData.get("isAnonymous");
   const isAnonymous = anonymousValue === "true" || anonymousValue === "on";
 
-  // Parse criteria ratings from form data
+  // Parse criteria ratings and overallRating from form data
   const criteriaRatings: Record<string, number | null> = {};
+  let overallRating: number | null = null;
+
   for (const [key, value] of formData.entries()) {
     if (key.startsWith("criteria_")) {
       const criterionKey = key.replace("criteria_", "");
       const numValue = value === "" || value === "null" ? null : Number(value);
       if (numValue !== null && !isNaN(numValue)) {
         criteriaRatings[criterionKey] = numValue;
+      }
+    }
+    // Collect overallRating (new single rating field)
+    if (key === "overallRating") {
+      const numValue = value === "" || value === "null" ? null : Number(value);
+      if (numValue !== null && !isNaN(numValue) && numValue >= 1 && numValue <= 5) {
+        overallRating = numValue;
       }
     }
   }
@@ -36,6 +45,7 @@ export async function createReview(formData: FormData) {
     tag,
     isAnonymous,
     criteriaRatings,
+    overallRating,
   };
 
   const parsed = createReviewSchema.safeParse(raw);
@@ -44,7 +54,7 @@ export async function createReview(formData: FormData) {
     return { success: false, errors: parsed.error.flatten().fieldErrors };
   }
 
-  const { criteriaRatings: validatedCriteria, ...reviewData } = parsed.data;
+  const { criteriaRatings: validatedCriteria, overallRating: validatedOverallRating, ...reviewData } = parsed.data;
 
   // فقط معیارهای فعالِ همان نوع تجربه پذیرفته می‌شوند؛
   // کلید ناشناخته باعث ساخت امتیاز با criterionId نامعتبر می‌شد.
@@ -64,6 +74,17 @@ export async function createReview(formData: FormData) {
   const filteredRatings = Object.entries(validatedCriteria ?? {}).filter(([criterionKey]) =>
     allowedCriteria.has(criterionKey),
   );
+
+  // overallRating الزامی است برای work و interview، برای rumor/other می‌تواند null باشد
+  if (
+    (reviewData.tag === "work" || reviewData.tag === "interview") &&
+    (validatedOverallRating == null || validatedOverallRating < 1 || validatedOverallRating > 5)
+  ) {
+    return {
+      success: false,
+      errors: { overallRating: ["برای تجربه کار و مصاحبه، امتیاز از ۱ تا ۵ الزامی است"] },
+    };
+  }
 
   if (
     (reviewData.tag === "work" || reviewData.tag === "interview") &&
@@ -91,6 +112,7 @@ export async function createReview(formData: FormData) {
             })),
           }
         : undefined,
+      overallRating: validatedOverallRating,
     },
   });
 

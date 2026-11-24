@@ -7,43 +7,23 @@ export async function calculateCompanyRatings(companyId: string) {
       companyId,
       status: "approved",
     },
-    include: {
-      ratings: { include: { criterion: true } },
-    },
     orderBy: { createdAt: "desc" },
   });
 
   // Separate work and interview reviews
-  const workReviews = reviews.filter((r) => r.tag === "work");
-  const interviewReviews = reviews.filter((r) => r.tag === "interview");
+  const workReviews = reviews.filter((r) => r.tag === "work" && r.overallRating != null);
+  const interviewReviews = reviews.filter((r) => r.tag === "interview" && r.overallRating != null);
 
-  // Collect all rating values for work criteria
-  const workValues: number[] = [];
-
-  for (const review of workReviews) {
-    if (!review.ratings) continue;
-    for (const rr of review.ratings) {
-      // فقط امتیازهای واقعی؛ null یعنی «قابل ارزیابی نبود»
-      if (rr.value !== null) workValues.push(rr.value);
-    }
-  }
-
-  // Collect all rating values for interview criteria
-  const interviewValues: number[] = [];
-  for (const review of interviewReviews) {
-    if (!review.ratings) continue;
-    for (const rr of review.ratings) {
-      if (rr.value !== null) interviewValues.push(rr.value);
-    }
-  }
-
+  // Calculate average overallRating for work reviews
   const workAvg =
-    workValues.length > 0
-      ? workValues.reduce((a, b) => a + b, 0) / workValues.length
+    workReviews.length > 0
+      ? workReviews.reduce((acc, r) => acc + (r.overallRating ?? 0), 0) / workReviews.length
       : null;
+
+  // Calculate average overallRating for interview reviews
   const interviewAvg =
-    interviewValues.length > 0
-      ? interviewValues.reduce((a, b) => a + b, 0) / interviewValues.length
+    interviewReviews.length > 0
+      ? interviewReviews.reduce((acc, r) => acc + (r.overallRating ?? 0), 0) / interviewReviews.length
       : null;
 
   // میانگین وزنی (کار ۳، مصاحبه ۱). اگر یکی از دو دسته داده نداشته باشد،

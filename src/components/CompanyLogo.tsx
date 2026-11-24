@@ -3,26 +3,41 @@
 import { useState } from "react";
 
 interface CompanyLogoProps {
-  src: string;
+  /**logo URLOptional; falls back to a generic emblem when omitted */
+  src?: string;
   name: string;
+  /**Optional className to extend the default styling */
+  className?: string;
+  /**When true, renders a monochrome/grayscale version */
+  mono?: boolean;
 }
 
 /**
- * لوگوی شرکت. هندلر `onError` فقط در Client Component مجاز است
- * (در Server Component خطا می‌داد) و اگر تصویر بارگذاری نشود، پنهان می‌شود.
+ * لوگوی شرکت. wenn `src` ارائه نشده یا بارگذاری نشود، emblem پیش‌فرض نمایش داده می‌شود.
+ *prop `mono` تصویر بهintervals سیاه‑لבן تغییر می‌دهد.
  */
-export default function CompanyLogo({ src, name }: CompanyLogoProps) {
+export default function CompanyLogo({
+  src,
+  name,
+  className,
+  mono,
+}: CompanyLogoProps) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
 
+  const baseClassName = "h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200";
+  const classes = mono
+    ? `${baseClassName} grayscale-100 opacity-90`
+    : baseClassName;
+
   return (
     <img
-      src={src}
+      src={src ?? "/images/generic-emblem.svg"}
       alt={`${name} logo`}
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200"
+      className={classes}
     />
   );
 }

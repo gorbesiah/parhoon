@@ -102,6 +102,7 @@ model Review {
   replies         Review[] @relation("ReviewReplies")
 
   ratings         ReviewRating[]
+  overallRating   Int?     // 1-5 average rating, null for rumor/other
   likes           ReviewLike[]
   moderationLogs  ModerationLog[] @relation("ReviewLogs")
 

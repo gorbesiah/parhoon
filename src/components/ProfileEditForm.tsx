@@ -151,39 +151,39 @@ export default function ProfileEditForm({
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 font-vazirmatn">
+    <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="max-w-3xl mx-auto px-4 py-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-2">ویرایش پروفایل</h1>
-          <p className="text-gray-600">تنظیمات حساب کاربری خود را مدیریت کنید</p>
+          <h1 className="text-3xl font-extrabold text-ink mb-2">ویرایش پروفایل</h1>
+          <p className="text-muted">تنظیمات حساب کاربری خود را مدیریت کنید</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
-          <section className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">اطلاعات پروفایل</h2>
+          <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-ink mb-6">اطلاعات پروفایل</h2>
             <form onSubmit={handleProfileSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                   نام نمایشی
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="نام نمایشی"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                   شماره موبایل
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="0912xxxxxxx"
                 />
               </div>
@@ -203,18 +203,18 @@ export default function ProfileEditForm({
               <button
                 type="submit"
                 disabled={profileStatus === "loading"}
-                className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
               >
                 {profileStatus === "loading" ? "ذخیره..." : "ذخیره تغییرات"}
               </button>
             </form>
           </section>
 
-          <section className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">تغییر رمز عبور</h2>
+          <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-ink mb-6">تغییر رمز عبور</h2>
             <form onSubmit={handlePasswordSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                   رمز عبور فعلی *
                 </label>
                 <input
@@ -223,13 +223,13 @@ export default function ProfileEditForm({
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="رمز عبور فعلی"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                   رمز عبور جدید *
                 </label>
                 <input
@@ -239,13 +239,13 @@ export default function ProfileEditForm({
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
                   minLength={6}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="حداقل ۶ کاراکتر"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5">
                   تایید رمز عبور جدید *
                 </label>
                 <input
@@ -255,7 +255,7 @@ export default function ProfileEditForm({
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
                   minLength={6}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="تکرار رمز عبور جدید"
                 />
               </div>
@@ -275,7 +275,7 @@ export default function ProfileEditForm({
               <button
                 type="submit"
                 disabled={passwordStatus === "loading" || passwordStatus === "success"}
-                className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
               >
                 {passwordStatus === "loading" ? "تغییر رمز..." : passwordStatus === "success" ? "تغییر کرد - هدایت می‌شوید" : "تغییر رمز عبور"}
               </button>
@@ -284,7 +284,7 @@ export default function ProfileEditForm({
         </div>
 
         <div className="mt-6 text-center">
-          <a href="/profile" className="text-blue-600 hover:underline font-vazirmatn">
+          <a href="/profile" className="text-accent hover:underline font-vazirmatn">
             ← بازگشت به پروفایل
           </a>
         </div>
