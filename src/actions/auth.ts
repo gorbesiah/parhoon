@@ -332,6 +332,9 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
     data: { passwordHash },
   });
 
+  // با تغییر رمز، توکن‌های بازنشانی باقی‌مانده نیز بی‌اثر می‌شوند
+  await prisma.passwordResetToken.deleteMany({ where: { userId } });
+
   // ابطال واقعی نشست‌ها: مهر ابطال ثبت می‌شود و همه توکن‌های قدیمی‌تر
   // هنگام refresh رد خواهند شد (توکن‌ها stateless هستند).
   await revokeUserSessions(userId);

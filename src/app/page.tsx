@@ -86,7 +86,7 @@ async function CompaniesSection() {
                 href={`/company/${company.id}`}
                 className={`group relative overflow-hidden aspect-[2/3] min-h-[210px] flex items-center justify-center font-black text-center tracking-[-1.5px] transition-all duration-300 orangetile ${bg}`}
               >
-                <div className="relative z-[1] flex flex-col items-center justify-center gap-2 px-3">
+                <div className="relative z-[1] flex flex-col items-center justify-center gap-1 px-3">
                   <CompanyTileLogo
                     src={company.logoUrl}
                     name={company.name}
@@ -95,18 +95,17 @@ async function CompaniesSection() {
                   <span className="text-[12px] font-bold leading-tight text-ink">
                     {company.name}
                   </span>
-                  <span className="text-[10px] font-medium text-muted">
+                  <span className="text-[11px] font-medium text-ink">
                     امتیاز کلی: {formatScore(overallScore)}
                   </span>
-                </div>
-                <div className="tile-overlay absolute inset-0 z-[2] bg-inkbg/95 flex flex-col items-center justify-center gap-2 text-on-dark text-[11px] font-bold">
-                  <span>امتیاز مصاحبه: {formatScore(interviewScore)}</span>
-                  <span>امتیاز همکاری: {formatScore(workScore)}</span>
-                  <span className="text-[10px] font-medium opacity-70">
+                  <span className="text-[11px] font-medium text-ink">
+                    مصاحبه: {formatScore(interviewScore)} · همکاری: {formatScore(workScore)}
+                  </span>
+                  <span className="text-[11px] font-medium text-ink">
                     بر اساس {toPersianDigits(rated.length)} نظر امتیازدار
                   </span>
                 </div>
-                <small className="absolute bottom-[10px] right-[12px] z-[1] text-[9px] opacity-[0.62] text-ink group-hover:opacity-80">
+                <small className="absolute bottom-[10px] right-[12px] z-[1] text-[11px] text-ink">
                   {company.isActive ? "فعال" : "غیرفعال"}
                 </small>
               </Link>
@@ -154,7 +153,7 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
       <div className="max-w-[1320px] mx-auto px-4">
         <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">
           <div>
-            <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent">
+            <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
               02 / از دل تجربه‌ها
             </div>
             <h2 className="font-black text-[clamp(34px,5vw,66px)] leading-[1.05] tracking[-.06em] mt-[10px] text-ink">
@@ -195,7 +194,7 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
                 href={`/reviews?company=${review.company.id}&review=${review.id}#review-${review.id}`}
                 className="review grid grid-cols-[44px_1fr] md:grid-cols-[70px_1fr_150px] gap-[14px] md:gap-[22px] py-[25px] border-b border-line items-start hover:bg-surface-2 transition-colors"
               >
-                <div className="review-num font-black text-[13px] text-accent">
+                <div className="review-num font-black text-[13px] text-accent-deep">
                   {toPersianNumber(idx + 1, 2)}
                 </div>
                 <div>
@@ -215,7 +214,7 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
                       </span>
                     ))}
                     {review.overallRating !== null && review.overallRating !== undefined && (
-                      <span className="tag border border-line px-[8px] py-[4px] text-[9px] font-bold text-accent">
+                      <span className="tag border border-line px-[8px] py-[4px] text-[9px] font-bold text-accent-deep">
                         امتیاز کلی: {toPersianDigits(review.overallRating)} از ۵
                       </span>
                     )}
@@ -245,7 +244,7 @@ async function AboutSection() {
       <div className="max-w-[1320px] mx-auto px-4">
         <div className="about-grid grid grid-cols-[1fr_1fr] gap-[40px] items-center">
           <div>
-            <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent">
+            <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
               03 / درباره روایت
             </div>
             <div className="about-big font-black text-[clamp(40px,7vw,88px)] leading-[.98] tracking-[-.08em] text-ink mt-[4px]">
@@ -300,7 +299,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
       </p>
       <Link
         href="/ranking"
-        className="text-accent font-bold border-b border-current pb-[1px] underline decoration-accent"
+        className="text-accent-deep font-bold border-b border-current pb-[1px] underline decoration-accent-deep"
       >
         مشاهده همه شرکت‌ها ↗
       </Link>

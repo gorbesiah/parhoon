@@ -39,7 +39,7 @@ export default function VerifyEmailPage() {
       <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center">
         {displayStatus === "loading" && (
           <>
-            <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-6" />
+            <div className="w-16 h-16 border-4 border-[#25231f] border-t-transparent rounded-full animate-spin mx-auto mb-6" />
             <p className="text-gray-600 text-lg">در حال تایید ایمیل...</p>
           </>
         )}
@@ -52,7 +52,7 @@ export default function VerifyEmailPage() {
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-3">ایمیل تایید شد</h1>
             <p className="text-gray-600 mb-6">{message}</p>
-            <Link href="/login" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+            <Link href="/login" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
               ورود به حساب
             </Link>
           </>
@@ -67,7 +67,7 @@ export default function VerifyEmailPage() {
             <h1 className="text-2xl font-bold text-gray-900 mb-3">خطا در تایید</h1>
             <p className="text-gray-600 mb-6">{displayMessage}</p>
             <div className="space-y-3">
-              <Link href="/login" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+              <Link href="/login" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
                 ورود
               </Link>
               <Link href="/forgot-password" className="inline-block bg-gray-100 text-gray-700 px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">

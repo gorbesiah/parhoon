@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-3">لینک نامعتبر</h1>
           <p className="text-gray-600 mb-6">توکن بازنشانی نامعتبر است</p>
-          <Link href="/forgot-password" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+          <Link href="/forgot-password" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
             درخواست لینک جدید
           </Link>
         </div>
@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
               required
               disabled={status === "loading" || status === "success"}
               minLength={6}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
               placeholder="حداقل ۶ کاراکتر"
             />
           </div>
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
               required
               disabled={status === "loading" || status === "success"}
               minLength={6}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
               placeholder="تکرار رمز عبور"
             />
           </div>
@@ -172,7 +172,7 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {status === "loading" ? "در حال بازنشانی..." : status === "success" ? "بازنشانی شد" : "بازنشانی رمز عبور"}
           </button>
@@ -180,14 +180,14 @@ export default function ResetPasswordPage() {
 
         {status === "success" && (
           <div className="mt-6 text-center">
-            <Link href="/login" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+            <Link href="/login" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
               ورود با رمز جدید
             </Link>
           </div>
         )}
 
         <div className="mt-6 text-center">
-          <Link href="/login" className="text-blue-600 hover:underline font-vazirmatn">
+          <Link href="/login" className="text-[#c03f28] hover:underline font-vazirmatn">
             ← بازگشت به ورود
           </Link>
         </div>

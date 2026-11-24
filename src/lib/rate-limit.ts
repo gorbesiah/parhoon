@@ -86,13 +86,12 @@ export function authRateLimitKey(route: string, ip: string): string {
 }
 
 /**
- * کلید ورود: IP + هش ایمیل.
+ * کلید ورود: IP + هش کامل (64 هگز) ایمیل.
  * محدودکردن بر اساس حساب، کاربران پشت یک IP مشترک (NAT) را قفل نمی‌کند.
  */
 export function loginRateLimitKey(ip: string, email: string): string {
   const digest = createHash("sha256")
     .update(email.trim().toLowerCase())
-    .digest("hex")
-    .slice(0, 16);
+    .digest("hex");
   return `auth:login:${ip}:${digest}`;
 }

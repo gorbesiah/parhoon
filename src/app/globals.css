@@ -15,6 +15,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
   --color-orange: var(--orange);
   --color-white: var(--white);
   --color-clay: var(--clay);
@@ -38,6 +39,8 @@
   --earth: #98836c;
   --olive: #71866a;
   --accent: #d64b32;
+  /* Darker terracotta for small text on light backgrounds (4.5:1 on --paper) */
+  --accent-deep: #c03f28;
   --dark: #1d211d;
   /* Background used by dark poster sections (independent from text colour) */
   --ink-bg: #25231f;
@@ -64,6 +67,8 @@ html[data-theme="dark"] {
   --ink-bg: #141714;
   --on-dark: #f6f1e6;
   --surface-2: #242720;
+  /* Lighter terracotta for small text on dark backgrounds (4.5:1 on --paper) */
+  --accent-deep: #ea5c41;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -76,6 +81,7 @@ html[data-theme="dark"] {
     --ink-bg: #141714;
     --on-dark: #f6f1e6;
     --surface-2: #242720;
+    --accent-deep: #ea5c41;
     --background: #1d211d;
     --foreground: #eee8dc;
   }
@@ -201,15 +207,6 @@ textarea::placeholder {
 }
 .group:hover .mono-logo {
   filter: grayscale(1) contrast(1.05) brightness(1.6);
-  opacity: 1;
-}
-
-.tile-overlay {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.group:hover .tile-overlay,
-.group:focus-visible .tile-overlay {
   opacity: 1;
 }
 

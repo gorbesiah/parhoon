@@ -8,6 +8,16 @@ export function getTagLabel(tag: string) {
   return tags[tag] || tag;
 }
 
+export function getRoleLabel(role: string) {
+  const roles: Record<string, string> = {
+    user: "کاربر",
+    employer: "کارفرما",
+    moderator: "ناظر",
+    admin: "مدیر",
+  };
+  return roles[role] || role;
+}
+
 export function formatDate(date: Date | string | null) {
   if (!date) return null;
   const value = new Date(date);

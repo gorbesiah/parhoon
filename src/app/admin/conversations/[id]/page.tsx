@@ -49,7 +49,7 @@ async function ConversationDetail({ id }: { id: string }) {
         </div>
         <a
           href="/admin"
-          className="text-sm text-blue-600 hover:underline font-vazirmatn"
+          className="text-sm text-[#c03f28] hover:underline font-vazirmatn"
         >
           ← بازگشت به پنل مدیریت
         </a>
@@ -64,14 +64,14 @@ async function ConversationDetail({ id }: { id: string }) {
             <div
               className={`max-w-[70%] px-4 py-2 rounded-2xl ${
                 message.senderId === adminId
-                  ? "bg-blue-600 text-white rounded-tr-sm"
+                  ? "bg-[#25231f] text-white rounded-tr-sm"
                   : "bg-gray-100 text-gray-900 rounded-tl-sm"
               }`}
             >
               <div className="text-sm font-vazirmatn">
                 {message.content}
               </div>
-              <div className={`text-xs mt-1 ${message.senderId === adminId ? "text-blue-100" : "text-gray-500"}`}>
+              <div className={`text-xs mt-1 ${message.senderId === adminId ? "text-[#bdbdb7]" : "text-gray-500"}`}>
                 {message.sender?.displayName || "کاربر"} •
                 {new Date(message.createdAt).toLocaleString("fa-IR")}
               </div>
@@ -91,12 +91,12 @@ async function ConversationDetail({ id }: { id: string }) {
             name="content"
             required
             rows={3}
-            className="flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+            className="flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
             placeholder="پاسخ خود را بنویسید..."
           />
           <button
             type="submit"
-            className="bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors self-end"
+            className="bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors self-end"
           >
             ارسال پاسخ
           </button>

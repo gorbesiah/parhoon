@@ -76,10 +76,11 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
       <div className="bg-white border border-line rounded-xl p-6">
         <form method="GET" className="flex flex-wrap gap-4 items-end">
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
+            <label htmlFor="filter-company" className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
               فیلتر بر اساس شرکت
             </label>
             <select
+              id="filter-company"
               name="company"
               defaultValue={company ?? ""}
               className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
@@ -93,10 +94,11 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
             </select>
           </div>
           <div className="flex-1 min-w-[180px]">
-            <label className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
+            <label htmlFor="filter-tag" className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
               فیلتر بر اساس تگ
             </label>
             <select
+              id="filter-tag"
               name="tag"
               defaultValue={tag ?? ""}
               className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"

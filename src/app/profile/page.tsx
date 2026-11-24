@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { getTagLabel, toPersianDigits } from "@/lib/utils";
+import { getRoleLabel, getTagLabel, toPersianDigits } from "@/lib/utils";
 
 async function ProfileContent() {
   const userId = await getSession();
@@ -52,11 +52,11 @@ async function ProfileContent() {
           <h2 className="text-xl font-bold text-ink">تنظیمات حساب</h2>
           <div className="flex items-center gap-3">
             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-              user.emailVerified ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
+              user.emailVerified ? "bg-olive/15 text-[#4e6142]" : "bg-earth/15 text-[#77644c]"
             }`}>
               {user.emailVerified ? "ایمیل تأیید شده" : "ایمیل تأیید نشده"}
             </span>
-            <a href="/profile/edit" className="text-sm text-accent hover:underline font-vazirmatn">
+            <a href="/profile/edit" className="text-sm text-accent-deep hover:underline font-vazirmatn">
               ویرایش
             </a>
           </div>
@@ -76,7 +76,7 @@ async function ProfileContent() {
           </div>
           <div>
             <dt className="text-muted">نقش</dt>
-            <dd className="font-medium text-ink">{user.role}</dd>
+            <dd className="font-medium text-ink">{getRoleLabel(user.role)}</dd>
           </div>
           <div>
             <dt className="text-muted">تاریخ عضویت</dt>
@@ -118,7 +118,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {pendingReviews.map((review) => (
-              <li key={review.id} className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <li key={review.id} className="bg-clay/20 border border-clay rounded-lg p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>
@@ -140,7 +140,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {rejectedReviews.map((review) => (
-              <li key={review.id} className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <li key={review.id} className="bg-accent/10 border border-accent/30 rounded-lg p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>
@@ -150,7 +150,7 @@ async function ProfileContent() {
                 </div>
                 <p className="text-ink line-clamp-2 font-vazirmatn">{review.content}</p>
                 {review.rejectionReason && (
-                  <p className="text-sm text-red-700 mt-2 font-vazirmatn">
+                  <p className="text-sm text-accent-deep mt-2 font-vazirmatn">
                     دلیل: {review.rejectionReason}
                   </p>
                 )}

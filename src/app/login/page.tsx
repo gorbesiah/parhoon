@@ -72,69 +72,75 @@ function LoginForm() {
         <form action={handleSubmit} className="space-y-4">
           {mode === "register" && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="login-displayName" className="block text-sm font-medium text-gray-700 mb-1.5">
                 نام نمایشی
               </label>
               <input
+                id="login-displayName"
                 type="text"
                 name="displayName"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="نامی که در نظرات نمایش داده می‌شود"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">
               ایمیل *
             </label>
             <input
+              id="login-email"
               type="email"
               name="email"
               required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
               placeholder="email@example.com"
             />
           </div>
 
           {mode === "register" && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="login-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
                 شماره موبایل (اختیاری)
               </label>
               <input
+                id="login-phone"
                 type="tel"
                 name="phone"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="0912xxxxxxx"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">
               رمز عبور *
             </label>
             <input
+              id="login-password"
               type="password"
               name="password"
               required
               minLength={6}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
               placeholder="حداقل ۶ کاراکتر"
             />
           </div>
 
-          {error && (
-            <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-              {error}
-            </div>
-          )}
+          <div aria-live="polite">
+            {error && (
+              <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                {error}
+              </div>
+            )}
+          </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? "لطفا صبر کنید..." : mode === "login" ? "ورود" : "ثبت‌نام"}
           </button>

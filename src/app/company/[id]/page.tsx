@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import Link from "next/link";
 import ReviewForm from "@/components/ReviewForm";
 import CompanyLogo from "@/components/CompanyLogo";
+import { getTagLabel, toPersianDigits } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -89,18 +90,18 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
               <div className="flex items-center gap-1">
                 <span className="font-medium">امتیاز مصاحبه:</span>
                 <span>
-                  {interviewAvg !== null ? `${Math.round(interviewAvg)} از ۵` : "هنوز امتیازی ثبت نشده"}
+                  {interviewAvg !== null ? `${toPersianDigits(Math.round(interviewAvg))} از ۵` : "هنوز امتیازی ثبت نشده"}
                 </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="font-medium">امتیاز همکاری:</span>
                 <span>
-                  {workAvg !== null ? `${Math.round(workAvg)} از ۵` : "هنوز امتیازی ثبت نشده"}
+                  {workAvg !== null ? `${toPersianDigits(Math.round(workAvg))} از ۵` : "هنوز امتیازی ثبت نشده"}
                 </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="font-medium">تعداد نظرات:</span>
-                <span>{company.reviews.length}</span>
+                <span>{toPersianDigits(company.reviews.length)}</span>
               </div>
             </div>
           </div>
@@ -128,7 +129,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
                   href={company.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-accent hover:underline"
+                  className="text-accent-deep hover:underline"
                 >
                   {company.website}
                 </a>
@@ -169,12 +170,12 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
                       : review.user?.publicId || "کاربر"}
                   </span>
                   <span className="text-muted">•</span>
-                  <span>{review.tag}</span>
+                  <span>{getTagLabel(review.tag)}</span>
                 </div>
                 {review.overallRating !== null && (
                   <div className="mb-2">
                     <span className="font-medium text-ink">
-                      امتیاز کل: {review.overallRating} از ۵
+                      امتیاز کل: {toPersianDigits(review.overallRating)} از ۵
                     </span>
                   </div>
                 )}

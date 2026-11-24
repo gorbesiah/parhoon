@@ -31,7 +31,7 @@ export default function UserNav({ user }: UserNavProps) {
     return (
       <Link
         href="/login"
-        className="text-blue-600 hover:text-blue-700 font-medium text-sm"
+        className="text-accent-deep hover:underline font-medium text-sm"
       >
         ورود / ثبت‌نام
       </Link>

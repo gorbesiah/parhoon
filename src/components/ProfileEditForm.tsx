@@ -284,7 +284,7 @@ export default function ProfileEditForm({
         </div>
 
         <div className="mt-6 text-center">
-          <a href="/profile" className="text-accent hover:underline font-vazirmatn">
+          <a href="/profile" className="text-accent-deep hover:underline font-vazirmatn">
             ← بازگشت به پروفایل
           </a>
         </div>

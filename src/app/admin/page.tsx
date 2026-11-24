@@ -58,7 +58,7 @@ async function CompaniesList() {
               </div>
               <a
                 href={`/company/${company.id}`}
-                className="mt-2 inline-block text-sm text-accent hover:underline font-medium font-vazirmatn"
+                className="mt-2 inline-block text-sm text-accent-deep hover:underline font-medium font-vazirmatn"
               >
                 مشاهده صفحه شرکت
               </a>
@@ -97,7 +97,7 @@ async function PendingReviewsSection() {
                   </div>
                   <div className="flex items-center gap-3 text-sm text-muted mt-1 font-vazirmatn">
                     <span>نویسنده: {review.user?.displayName || "کاربر"}</span>
-                    <span>{review.user?.email}</span>
+                    <span>{review.user?.publicId}</span>
                     <span>{getTagLabel(review.tag)}</span>
                   </div>
                 </div>
@@ -186,7 +186,7 @@ async function ConversationsSection() {
                       {user?.displayName || "کاربر"}
                     </div>
                     <div className="text-sm text-muted font-vazirmatn">
-                      {user?.email}
+                      {user?.publicId}
                     </div>
                     {conv.messages[0] && (
                       <p className="text-muted text-sm mt-1 line-clamp-1 font-vazirmatn">
@@ -196,7 +196,7 @@ async function ConversationsSection() {
                   </div>
                   <a
                     href={`/admin/conversations/${conv.id}`}
-                    className="text-sm text-accent hover:underline font-medium font-vazirmatn whitespace-nowrap"
+                    className="text-sm text-accent-deep hover:underline font-medium font-vazirmatn whitespace-nowrap"
                   >
                     مشاهده و پاسخ
                   </a>

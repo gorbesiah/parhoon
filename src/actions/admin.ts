@@ -89,11 +89,11 @@ export async function getPendingReviews() {
     return [];
   }
 
-  return prisma.review.findMany({
+  const reviews = await prisma.review.findMany({
     where: { status: "pending" },
     include: {
       user: {
-        select: { displayName: true, email: true },
+        select: { displayName: true, email: true, publicId: true },
       },
       company: {
         select: { name: true },
@@ -101,6 +101,16 @@ export async function getPendingReviews() {
     },
     orderBy: { createdAt: "desc" },
   });
+
+  // برای نظرات ناشناس، هویت نویسنده برای ادمین/ناظر آشکار نمی‌شود
+  return reviews.map((review) =>
+    review.isAnonymous
+      ? {
+          ...review,
+          user: { displayName: "کاربر ناشناس", email: null, publicId: null },
+        }
+      : review,
+  );
 }
 
 export async function getConversations() {
@@ -121,7 +131,7 @@ export async function getConversations() {
         where: { user: { role: "user" } },
         include: {
           user: {
-            select: { displayName: true, email: true },
+            select: { displayName: true, email: true, publicId: true },
           },
         },
       },

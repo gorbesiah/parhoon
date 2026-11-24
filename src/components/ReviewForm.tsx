@@ -61,10 +61,11 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
       <input type="hidden" name="companyId" value={companyId} />
 
       <div>
-        <label className="block text-sm font-medium text-ink mb-1.5">
+        <label htmlFor="review-tag" className="block text-sm font-medium text-ink mb-1.5">
           نوع تجربه *
         </label>
         <select
+          id="review-tag"
           name="tag"
           value={selectedExperience ?? ""}
           onChange={(e) => {
@@ -90,15 +91,16 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
       {(selectedExperience === "work" || selectedExperience === "interview") && overallRating !== null && (
         <div className="bg-surface-2 border border-line rounded-xl p-4">
           <h3 className="text-sm font-medium text-ink mb-3 font-vazirmatn">
-            امتیاز geral {selectedExperience === "work" ? "تجربه کاری" : "تجربه مصاحبه"}
+            امتیاز کلی {selectedExperience === "work" ? "تجربه کاری" : "تجربه مصاحبه"}
           </h3>
           <div className="grid md:grid-cols-2 gap-4">
             {[1, 2, 3, 4, 5].map((rating) => (
               <div key={rating} className="space-y-1">
-                <label className="text-sm font-medium text-ink font-vazirmatn">
+                <label htmlFor="`review-rating-${rating}`" className="text-sm font-medium text-ink font-vazirmatn">
                   {rating}
                 </label>
                 <select
+                  id={`review-rating-${rating}`}
                   value={overallRating === rating ? rating.toString() : ""}
                   onChange={(e) => handleRatingChange(e.target.value ? Number(e.target.value) : null)}
                   className="w-full border border-line rounded-lg px-3 py-2 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
@@ -111,16 +113,17 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
           </div>
           {/* Required notice */}
           <p className="text-xs text-red-600 mt-2 font-vazirmatn">
-            امتیاز geral الزامی است
+            امتیاز کلی الزامی است
           </p>
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-ink mb-1.5">
+        <label htmlFor="review-content" className="block text-sm font-medium text-ink mb-1.5">
           متن نظر *
         </label>
         <textarea
+          id="review-content"
           name="content"
           required
           rows={5}

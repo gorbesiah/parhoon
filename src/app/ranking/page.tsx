@@ -129,7 +129,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                 </h3>
                 <p className="text-sm text-muted mt-1">
                   {company.weightedAvg !== null
-                    ? `${toPersianDigits(company.weightedAvg.toFixed(1))} weighting (${toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, ${toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)`
+                    ? `${toPersianDigits(company.weightedAvg.toFixed(1))} میانگین وزنی (${toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, ${toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)`
                     : `${toPersianDigits(company.reviewCount)} نظر بدون امتیاز`}
                 </p>
               </div>
@@ -170,7 +170,7 @@ export async function generateMetadata({ searchParams }: RankingPageProps): Prom
   return {
     title: q ? `جستجو: ${q} - رتبه‌بندی شرکت‌ها` : "رتبه‌بندی شرکت‌ها",
     description:
-      "رتبه‌بندی شرکت‌ها بر اساس平均 overallRating کاربران (مصاحبه و協力)",
+      "رتبه‌بندی شرکت‌ها بر اساس امتیاز کلی کاربران (مصاحبه و همکاری)",
   };
 }
 
@@ -183,7 +183,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
             رتبه‌بندی شرکت‌ها
           </h1>
           <p className="text-lg text-muted">
-            مرتب‌شده بر اساسOverallRating کاربران (مصاحبه و همکاری)
+            مرتب‌شده بر اساس امتیاز کلی کاربران (مصاحبه و همکاری)
           </p>
         </div>
 

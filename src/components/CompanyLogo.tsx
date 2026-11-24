@@ -3,16 +3,16 @@
 import { useState } from "react";
 
 interface CompanyLogoProps {
-  /**logo URLOptional; falls back to a generic emblem when omitted */
+  /** Optional logo URL; falls back to a generic emblem when omitted */
   src?: string;
   name: string;
-  /**When true, renders a monochrome/grayscale version */
+  /** When true, renders a monochrome/grayscale version */
   mono?: boolean;
 }
 
 /**
- * لوگوی شرکت. wenn `src` ارائه نشده یا بارگذاری نشود، emblem پیش‌فرض نمایش داده می‌شود.
- *prop `mono` تصویر بهintervals سیاه‑لבן تغییر می‌دهد.
+ * لوگوی شرکت. اگر `src` ارائه نشده یا بارگذاری نشود، emblem پیش‌فرض نمایش داده می‌شود.
+ * prop `mono` تصویر را سیاه‌وسفید (مونوکروم) نمایش می‌دهد.
  */
 export default function CompanyLogo({
   src,
@@ -24,7 +24,7 @@ export default function CompanyLogo({
 
   const baseClassName = "h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200";
   const classes = mono
-    ? `${baseClassName} grayscale-100 opacity-90`
+    ? `${baseClassName} grayscale opacity-90`
     : baseClassName;
 
   return (

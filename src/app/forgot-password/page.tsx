@@ -98,7 +98,7 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               disabled={status === "loading"}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
               placeholder="email@example.com"
             />
           </div>
@@ -118,14 +118,14 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {status === "loading" ? "در حال ارسال..." : "ارسال لینک بازنشانی"}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/login" className="text-blue-600 hover:underline font-vazirmatn">
+          <Link href="/login" className="text-[#c03f28] hover:underline font-vazirmatn">
             ← بازگشت به ورود
           </Link>
         </div>

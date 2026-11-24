@@ -60,7 +60,7 @@ async function NewConversationPage() {
               <input
                 type="text"
                 name="title"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="مثال: سوال درباره نظرات، گزارش تخلف، پیشنهاد..."
               />
             </div>
@@ -73,14 +73,14 @@ async function NewConversationPage() {
                 name="content"
                 required
                 rows={6}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="پیام خود را اینجا بنویسید..."
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+              className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors"
             >
               ارسال پیام
             </button>
@@ -88,7 +88,7 @@ async function NewConversationPage() {
         </section>
 
         <div className="mt-6 text-center">
-          <a href="/profile" className="text-blue-600 hover:underline font-vazirmatn">
+          <a href="/profile" className="text-[#c03f28] hover:underline font-vazirmatn">
             ← بازگشت به پروفایل
           </a>
         </div>

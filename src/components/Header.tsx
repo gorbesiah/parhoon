@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { logoutAction } from "@/actions/auth";
 import ThemeToggle from "./ThemeToggle";
+import MobileNav from "./MobileNav";
 
 async function getUserData() {
   const userId = await getSession();
@@ -16,6 +17,18 @@ async function getUserData() {
 export default async function Header() {
   const user = await getUserData();
 
+  const navLinks = [
+    { href: "/", label: "خانه" },
+    { href: "/ranking", label: "شرکت‌ها" },
+    { href: "/reviews", label: "تجربه‌ها" },
+    ...(user
+      ? [
+          { href: "/profile", label: "پروفایل" },
+          ...(user.role === "admin" ? [{ href: "/admin", label: "ادمین" }] : []),
+        ]
+      : [{ href: "/login", label: "ورود / ثبت‌نام" }]),
+  ];
+
   return (
     <header className="border-b border-line sticky top-0 z-50 bg-paper">
       <div className="max-w-[1320px] mx-auto px-4 h-20 flex items-center justify-between">
@@ -28,7 +41,7 @@ export default async function Header() {
             چینه
           </Link>
         </div>
-        <nav className="flex items-center gap-8 text-[13px] font-semibold font-vazirmatn">
+        <nav className="hidden md:flex items-center gap-8 text-[13px] font-semibold font-vazirmatn" aria-label="ناوبری اصلی">
           <Link
             href="/"
             className="text-muted opacity-72 hover:opacity-100 transition-colors"
@@ -73,6 +86,7 @@ export default async function Header() {
             </Link>
           )}
         </nav>
+        <MobileNav links={navLinks} />
         <div className="header-actions flex items-center gap-3">
           <ThemeToggle />
           {user && (
