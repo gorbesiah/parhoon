@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 interface MobileNavLink {
   href: string;
@@ -12,40 +15,32 @@ interface MobileNavProps {
   links: MobileNavLink[];
 }
 
-/** ناوبری جمع‌شده برای موبایل (زیر نقطهٔ md) */
+/** ناوبری موبایل (زیر نقطهٔ md) در Sheet */
 export default function MobileNav({ links }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="relative md:hidden">
-      <button
-        type="button"
-        aria-label={open ? "بستن منو" : "باز کردن منو"}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] text-ink"
-      >
-        <span className="block h-[2px] w-5 bg-current" />
-        <span className="block h-[2px] w-5 bg-current" />
-        <span className="block h-[2px] w-5 bg-current" />
-      </button>
-      {open && (
-        <nav
-          className="absolute right-0 top-12 z-50 flex flex-col gap-1 rounded-lg border border-line bg-white p-2 shadow-lg font-vazirmatn"
-          aria-label="ناوبری موبایل"
-        >
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="md:hidden text-ink" aria-label="باز کردن منو">
+          <Menu className="h-5 w-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="right" className="bg-paper text-ink font-vazirmatn w-[78vw] max-w-[320px]">
+        <SheetTitle className="text-ink font-black">ناوبری</SheetTitle>
+        <nav aria-label="ناوبری موبایل" className="mt-6 flex flex-col gap-1 px-4">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="px-3 py-2 text-[13px] font-semibold text-ink hover:bg-paper"
+              className="px-3 py-3 text-[14px] font-semibold text-ink hover:bg-surface-2"
             >
               {link.label}
             </Link>
           ))}
         </nav>
-      )}
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

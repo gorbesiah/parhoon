@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { BlurFade } from "@/components/ui/blur-fade";
 
 export default function HeroSection() {
   const router = useRouter();
@@ -24,18 +25,20 @@ export default function HeroSection() {
           }}
         />
       </div>
-      <div className="relative z-10 max-w-[1320px] mx-auto px-4">
+      <div className="relative z-10 page-container">
         <div className="flex items-center gap-12 mb-[28px] mt-[22px]">
           <span className="eyebrow flex items-center gap-3 font-black text-[12px] tracking-[2px] uppercase text-ink">
             <span className="h-[2px] w-[34px] bg-accent block" />
             پلتفرم تجربه‌های کاری · نسخه ۰۱
           </span>
         </div>
-        <h1 className="hero-title font-black text-[clamp(62px,10.5vw,148px)] leading-[.91] tracking-[-.09em] mb-[22px] max-w-[1100px] leading-tight">
-          <span className="block">پشتِ</span>
-          <span className="block">نامِ شرکت‌ها</span>
-          <span className="block text-accent">چه می‌گذرد؟</span>
-        </h1>
+        <BlurFade duration={0.45}>
+          <h1 className="hero-title font-black text-[clamp(62px,10.5vw,148px)] leading-[.91] tracking-[-.09em] mb-[22px] max-w-[1100px] leading-tight">
+            <span className="block">پشتِ</span>
+            <span className="block">نامِ شرکت‌ها</span>
+            <span className="block text-accent">چه می‌گذرد؟</span>
+          </h1>
+        </BlurFade>
         <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-[40px] items-end mt-[40px]">
           <div>
             <p className="hero-copy font-medium text-[18px] leading-[1.9] max-w-[540px] mb-[24px]">

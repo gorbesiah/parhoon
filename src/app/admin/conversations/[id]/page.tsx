@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -96,7 +98,7 @@ async function ConversationDetail({ id }: { id: string }) {
           />
           <button
             type="submit"
-            className="bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors self-end"
+            className={cn(buttonVariants(), "px-6 py-2.5 hover:bg-accent self-end")}
           >
             ارسال پاسخ
           </button>

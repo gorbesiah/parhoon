@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { getSession } from "@/lib/session";
 import Link from "next/link";
 import ReviewForm from "@/components/ReviewForm";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import CompanyLogo from "@/components/CompanyLogo";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 
@@ -109,7 +112,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+        <Card className="p-6 shadow-sm">
           <h2 className="text-lg font-bold text-ink mb-4 font-vazirmatn">
             اطلاعات تماس
           </h2>
@@ -144,10 +147,10 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
               {company.linkedin || "-"}
             </li>
           </ul>
-        </section>
+        </Card>
       </div>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Card className="p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
           نظرات تأییدشده
         </h2>
@@ -184,23 +187,36 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </div>
         )} 
-      </section>
+      </Card>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
-          ثبت نظر جدید
-        </h2>
+      <Card className="p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-xl font-bold text-ink font-vazirmatn">
+            ثبت نظر جدید
+          </h2>
+          {isAuthenticated && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="hover:bg-accent">ثبت تجربه</Button>
+              </DialogTrigger>
+              <DialogContent className="bg-paper text-ink font-vazirmatn max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle className="text-ink">ثبت نظر جدید</DialogTitle>
+                </DialogHeader>
+                <ReviewForm companyId={company.id} />
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
 
-        {isAuthenticated ? (
-          <ReviewForm companyId={company.id} />
-        ) : (
+        {!isAuthenticated && (
           <div className="bg-surface-2 border border-line rounded-xl p-6 text-center">
             <p className="text-ink mb-4 font-vazirmatn">
               برای ثبت نظر باید <Link href={`/login?callbackUrl=/company/${company.id}`} className="font-medium underline hover:text-accent">ورود کنید</Link> یا <Link href={`/login?callbackUrl=/company/${company.id}&mode=register`} className="font-medium underline hover:text-accent">ثبت‌نام کنید</Link>.
             </p>
           </div>
         )}
-      </section>
+      </Card>
     </>
   );
 }
@@ -208,7 +224,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
 export default function CompanyPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-5xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <Suspense fallback={<div className="text-muted">در حال بارگذاری اطلاعات شرکت...</div>}>
           <CompanyContent params={params} />
         </Suspense>

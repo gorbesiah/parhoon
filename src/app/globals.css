@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   --background: #f4f0e8;
@@ -10,6 +13,25 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-vazirmatn);
   --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent-strong: var(--accent-strong);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -24,6 +46,36 @@
   --color-inkbg: var(--ink-bg);
   --color-on-dark: var(--on-dark);
   --color-surface-2: var(--surface-2);
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-shine: shine var(--duration) infinite linear;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes shine {
+  0% {
+    background-position: 0% 0%;
+    }
+  50% {
+    background-position: 100% 100%;
+    }
+  to {
+    background-position: 0% 0%;
+    }
+  }
 }
 
 /* CHINEH design system — earthy poster / tactile tile */
@@ -48,6 +100,24 @@
   --on-dark: #fbf8f1;
   /* Secondary light surface used by the lower sections */
   --surface-2: #e4dccf;
+  /* shadcn semantic tokens, mapped onto the CHINEH palette */
+  --radius: 2px;
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--clay);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --destructive: var(--accent);
+  --destructive-foreground: #fbf8f1;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+  /* Terracotta for small text on light backgrounds (contrast ≥4.5) */
+  --accent-strong: #b93b25;
 }
 
 /* Dark palette. Applied when the user explicitly picks dark, or when the OS
@@ -69,6 +139,8 @@ html[data-theme="dark"] {
   --surface-2: #242720;
   /* Lighter terracotta for small text on dark backgrounds (4.5:1 on --paper) */
   --accent-deep: #ea5c41;
+  --secondary: #3a372f;
+  --accent-strong: #ea5c41;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,6 +154,8 @@ html[data-theme="dark"] {
     --on-dark: #f6f1e6;
     --surface-2: #242720;
     --accent-deep: #ea5c41;
+    --secondary: #3a372f;
+    --accent-strong: #ea5c41;
     --background: #1d211d;
     --foreground: #eee8dc;
   }
@@ -105,6 +179,31 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Vazirmatn", Tahoma, sans-serif;
+}
+
+/* Shared page containers: landing/header use the wide 1320px grid, content pages 5xl (64rem) */
+.page-container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.page-container-content {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Fix form fields readability */

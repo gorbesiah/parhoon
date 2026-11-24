@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import SessionKeeper from "@/components/SessionKeeper";
+import MotionProvider from "@/components/motion/MotionProvider";
+import { Toaster } from "@/components/ui/sonner";
 import { Suspense } from "react";
 
 const geistSans = Geist({
@@ -43,12 +45,15 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} antialiased`}
         suppressHydrationWarning
       >
-        <Suspense fallback={<header className="h-16 bg-white border-b border-gray-200 sticky top-0 z-50" />}>
-          <Header />
-        </Suspense>
-        <Suspense fallback={<div className="h-16" />}>
-          {children}
-        </Suspense>
+        <MotionProvider>
+          <Suspense fallback={<header className="h-16 bg-paper border-b border-line sticky top-0 z-50" />}>
+            <Header />
+          </Suspense>
+          <Suspense fallback={<div className="h-16" />}>
+            {children}
+          </Suspense>
+          <Toaster />
+        </MotionProvider>
         <SessionKeeper />
       </body>
     </html>

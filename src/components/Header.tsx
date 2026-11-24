@@ -31,7 +31,7 @@ export default async function Header() {
 
   return (
     <header className="border-b border-line sticky top-0 z-50 bg-paper">
-      <div className="max-w-[1320px] mx-auto px-4 h-20 flex items-center justify-between">
+      <div className="page-container h-20 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="brandmark" aria-hidden="true" />
           <Link

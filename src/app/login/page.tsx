@@ -1,5 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { login, register } from "@/actions/auth";
@@ -72,10 +76,10 @@ function LoginForm() {
         <form action={handleSubmit} className="space-y-4">
           {mode === "register" && (
             <div>
-              <label htmlFor="login-displayName" className="block text-sm font-medium text-gray-700 mb-1.5">
+              <Label htmlFor="login-displayName" className="block text-sm font-medium text-gray-700 mb-1.5">
                 نام نمایشی
-              </label>
-              <input
+              </Label>
+              <Input
                 id="login-displayName"
                 type="text"
                 name="displayName"
@@ -86,10 +90,10 @@ function LoginForm() {
           )}
 
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <Label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">
               ایمیل *
-            </label>
-            <input
+            </Label>
+            <Input
               id="login-email"
               type="email"
               name="email"
@@ -101,10 +105,10 @@ function LoginForm() {
 
           {mode === "register" && (
             <div>
-              <label htmlFor="login-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
+              <Label htmlFor="login-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
                 شماره موبایل (اختیاری)
-              </label>
-              <input
+              </Label>
+              <Input
                 id="login-phone"
                 type="tel"
                 name="phone"
@@ -115,10 +119,10 @@ function LoginForm() {
           )}
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <Label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">
               رمز عبور *
-            </label>
-            <input
+            </Label>
+            <Input
               id="login-password"
               type="password"
               name="password"
@@ -140,7 +144,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed")}
           >
             {loading ? "لطفا صبر کنید..." : mode === "login" ? "ورود" : "ثبت‌نام"}
           </button>

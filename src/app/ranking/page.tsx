@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -137,27 +138,39 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
           ))}
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-6">
-              {pageNum > 1 && (
-                <Link
-                  href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum - 1}`}
-                  className="px-4 py-2 border border-line rounded-lg text-sm text-ink hover:bg-paper transition-colors font-vazirmatn"
-                >
-                  قبلی
-                </Link>
-              )}
-              <span className="px-4 py-2 text-sm text-muted font-vazirmatn">
-                صفحه {toPersianDigits(pageNum)} از {toPersianDigits(totalPages)}
-              </span>
-              {pageNum < totalPages && (
-                <Link
-                  href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum + 1}`}
-                  className="px-4 py-2 border border-line rounded-lg text-sm text-ink hover:bg-paper transition-colors font-vazirmatn"
-                >
-                  بعدی
-                </Link>
-              )}
-            </div>
+            <Pagination className="mt-6">
+              <PaginationContent>
+                <PaginationItem>
+                  {pageNum > 1 && (
+                    <PaginationLink
+                      href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum - 1}`}
+                      size="default"
+                      aria-label="صفحه قبلی"
+                      className="px-4 font-vazirmatn"
+                    >
+                      قبلی
+                    </PaginationLink>
+                  )}
+                </PaginationItem>
+                <PaginationItem>
+                  <span className="px-4 text-sm text-muted font-vazirmatn">
+                    صفحه {toPersianDigits(pageNum)} از {toPersianDigits(totalPages)}
+                  </span>
+                </PaginationItem>
+                <PaginationItem>
+                  {pageNum < totalPages && (
+                    <PaginationLink
+                      href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum + 1}`}
+                      size="default"
+                      aria-label="صفحه بعدی"
+                      className="px-4 font-vazirmatn"
+                    >
+                      بعدی
+                    </PaginationLink>
+                  )}
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           )}
         </>
       )}
@@ -177,7 +190,7 @@ export async function generateMetadata({ searchParams }: RankingPageProps): Prom
 export default async function RankingPage({ searchParams }: RankingPageProps) {
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-5xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <div className="mb-10">
           <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
             رتبه‌بندی شرکت‌ها

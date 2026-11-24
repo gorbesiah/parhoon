@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -80,7 +82,7 @@ async function NewConversationPage() {
 
             <button
               type="submit"
-              className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors"
+              className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent")}
             >
               ارسال پیام
             </button>

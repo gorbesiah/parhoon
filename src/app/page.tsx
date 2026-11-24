@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { formatDate, getTagLabel, toPersianDigits, toPersianNumber } from "@/lib/utils";
 import HeroSection from "@/components/HeroSection";
 import CompanyTileLogo from "@/components/CompanyTileLogo";
+import Reveal from "@/components/motion/Reveal";
 
 interface HomePageProps {
   searchParams: Promise<{ q?: string; tag?: string }>;
@@ -46,7 +47,7 @@ async function CompaniesSection() {
   return (
     <section id="companies" className="bg-inkbg text-on-dark relative overflow-hidden py-[76px] pb-[82px]">
       <div className="absolute inset-0 opacity-[0.18] pointer-events-none" aria-hidden="true" />
-      <div className="relative z-10 max-w-[1320px] mx-auto px-4">
+      <div className="relative z-10 page-container">
         <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">
           <div>
             <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-orange">
@@ -61,7 +62,7 @@ async function CompaniesSection() {
             </p>
           </div>
         </div>
-        <div className="company-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[10px]">
+        <Reveal className="company-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[10px]">
           {companies.map((company, idx) => {
             const bg = idx % 3 === 0 ? "#e7dfd2" : idx % 3 === 1 ? "#d4c8b8" : "#b8aa96";
             const rated = company.reviews.filter(
@@ -111,7 +112,7 @@ async function CompaniesSection() {
               </Link>
             );
           })}
-        </div>
+        </Reveal>
         <div className="section-foot flex justify-between items-center mt-[25px] text-[11px] text-[#bdb4a6]">
           <span>نمونه اولیه چینه · نام شرکت‌ها برای نمایش چیدمان‌اند</span>
           <Link
@@ -150,7 +151,7 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
 
   return (
     <section id="latest" className="bg-paper py-[78px]">
-      <div className="max-w-[1320px] mx-auto px-4">
+      <div className="page-container">
         <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">
           <div>
             <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
@@ -241,7 +242,7 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
 async function AboutSection() {
   return (
     <section id="about" className="about bg-surface-2 py-[70px]">
-      <div className="max-w-[1320px] mx-auto px-4">
+      <div className="page-container">
         <div className="about-grid grid grid-cols-[1fr_1fr] gap-[40px] items-center">
           <div>
             <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
@@ -290,7 +291,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
   const { q, tag } = await searchParams;
 
   return q ? (
-    <div className="max-w-[1320px] mx-auto px-4 py-[86px] text-center">
+    <div className="page-container py-[86px] text-center">
       <h2 className="font-black text-[34px] text-ink mb-[6px]">
         نتایج جست‌وجو برای &quot;{q}&quot;
       </h2>

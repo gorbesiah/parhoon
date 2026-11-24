@@ -215,7 +215,7 @@ export default async function AdminPage() {
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-5xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <div className="mb-10">
           <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
             پنل مدیریت

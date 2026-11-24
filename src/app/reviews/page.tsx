@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
@@ -161,27 +162,39 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-6">
-              {pageNum > 1 && (
-                <Link
-                  href={`/reviews?page=${pageNum - 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
-                  className="px-4 py-2 border border-line rounded-lg text-sm text-ink hover:bg-paper transition-colors font-vazirmatn"
-                >
-                  قبلی
-                </Link>
-              )}
-              <span className="px-4 py-2 text-sm text-muted font-vazirmatn">
-                صفحه {toPersianDigits(pageNum)} از {toPersianDigits(totalPages)}
-              </span>
-              {pageNum < totalPages && (
-                <Link
-                  href={`/reviews?page=${pageNum + 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
-                  className="px-4 py-2 border border-line rounded-lg text-sm text-ink hover:bg-paper transition-colors font-vazirmatn"
-                >
-                  بعدی
-                </Link>
-              )}
-            </div>
+            <Pagination className="mt-6">
+              <PaginationContent>
+                <PaginationItem>
+                  {pageNum > 1 && (
+                    <PaginationLink
+                      href={`/reviews?page=${pageNum - 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
+                      size="default"
+                      aria-label="صفحه قبلی"
+                      className="px-4 font-vazirmatn"
+                    >
+                      قبلی
+                    </PaginationLink>
+                  )}
+                </PaginationItem>
+                <PaginationItem>
+                  <span className="px-4 text-sm text-muted font-vazirmatn">
+                    صفحه {toPersianDigits(pageNum)} از {toPersianDigits(totalPages)}
+                  </span>
+                </PaginationItem>
+                <PaginationItem>
+                  {pageNum < totalPages && (
+                    <PaginationLink
+                      href={`/reviews?page=${pageNum + 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
+                      size="default"
+                      aria-label="صفحه بعدی"
+                      className="px-4 font-vazirmatn"
+                    >
+                      بعدی
+                    </PaginationLink>
+                  )}
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           )}
         </div>
       )}
@@ -192,7 +205,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
 export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-5xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <div className="mb-10">
           <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
             همه نظرات

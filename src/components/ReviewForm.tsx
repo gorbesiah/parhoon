@@ -2,35 +2,48 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { createReview } from "@/actions/review";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toPersianDigits } from "@/lib/utils";
 
 interface ReviewFormProps {
   companyId: string;
 }
 
+const TAG_OPTIONS = [
+  { value: "work", label: "تجربه کاری" },
+  { value: "interview", label: "تجربه مصاحبه" },
+  { value: "rumor", label: "شنیده‌ها" },
+  { value: "other", label: "سایر" },
+];
+
+const RATING_OPTIONS = [1, 2, 3, 4, 5];
+
 export default function ReviewForm({ companyId }: ReviewFormProps) {
   const router = useRouter();
-  const [selectedExperience, setSelectedExperience] = useState<"interview" | "work" | null>(null);
-  const [overallRating, setOverallRating] = useState<number | null>(null);
+  const [tag, setTag] = useState("");
+  const [overallRating, setOverallRating] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  function handleRatingChange(value: number | null) {
-    setOverallRating(value);
-  }
+  const needsRating = tag === "work" || tag === "interview";
+  const tagLabel = TAG_OPTIONS.find((option) => option.value === tag)?.label ?? "";
 
   async function handleSubmit(formData: FormData) {
     setMessage("");
 
-    // Validate: must select an experience type
-    if (!selectedExperience) {
+    if (!tag) {
       setStatus("error");
       setMessage("لطفاً نوع تجربه را انتخاب کنید.");
       return;
     }
 
-    // Validate: work/interview must have overall rating 1-5
-    if ((selectedExperience === "work" || selectedExperience === "interview") && overallRating == null) {
+    if (needsRating && !overallRating) {
       setStatus("error");
       setMessage("برای تجربه کار و مصاحبه، امتیاز از ۱ تا ۵ الزامی است.");
       return;
@@ -40,10 +53,12 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
     const result = await createReview(formData);
 
     if (result && result.success) {
+      const successMessage = "نظر شما ثبت شد و پس از تأیید نمایش داده می‌شود.";
       setStatus("success");
-      setMessage("نظر شما ثبت شد و پس از تأیید نمایش داده می‌شود.");
-      setOverallRating(null);
-      setSelectedExperience(null);
+      setMessage(successMessage);
+      toast.success(successMessage);
+      setTag("");
+      setOverallRating("");
       router.refresh();
       return;
     }
@@ -53,94 +68,73 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         ? Object.values(result.errors ?? {}).flat().find(Boolean)
         : null;
     setStatus("error");
-    setMessage(firstError || " ثبت نظر ناموفق بود. ورودی‌ها را بررسی کنید.");
+    setMessage(firstError || "ثبت نظر ناموفق بود. ورودی‌ها را بررسی کنید.");
   }
 
   return (
     <form action={handleSubmit} className="space-y-5">
       <input type="hidden" name="companyId" value={companyId} />
 
-      <div>
-        <label htmlFor="review-tag" className="block text-sm font-medium text-ink mb-1.5">
-          نوع تجربه *
-        </label>
-        <select
-          id="review-tag"
+      <div className="space-y-1.5">
+        <Label htmlFor="review-tag">نوع تجربه *</Label>
+        <Select
           name="tag"
-          value={selectedExperience ?? ""}
-          onChange={(e) => {
-            const value = e.target.value as "work" | "interview" | "rumor" | "other";
-            setSelectedExperience(value === "work" || value === "interview" ? value : null);
-            setOverallRating(null);
+          value={tag}
+          required
+          onValueChange={(value) => {
+            setTag(value);
+            setOverallRating("");
             setStatus("idle");
             setMessage("");
           }}
-          required
-          className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
         >
-          <option value="" disabled>
-            انتخاب نوع تجربه
-          </option>
-          <option value="work">تجربه کاری</option>
-          <option value="interview">تجربه مصاحبه</option>
-          <option value="rumor">شنیده‌ها</option>
-          <option value="other">سایر</option>
-        </select>
+          <SelectTrigger id="review-tag" className="w-full">
+            <SelectValue placeholder="انتخاب نوع تجربه" />
+          </SelectTrigger>
+          <SelectContent>
+            {TAG_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {(selectedExperience === "work" || selectedExperience === "interview") && overallRating !== null && (
-        <div className="bg-surface-2 border border-line rounded-xl p-4">
-          <h3 className="text-sm font-medium text-ink mb-3 font-vazirmatn">
-            امتیاز کلی {selectedExperience === "work" ? "تجربه کاری" : "تجربه مصاحبه"}
-          </h3>
-          <div className="grid md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4, 5].map((rating) => (
-              <div key={rating} className="space-y-1">
-                <label htmlFor="`review-rating-${rating}`" className="text-sm font-medium text-ink font-vazirmatn">
-                  {rating}
-                </label>
-                <select
-                  id={`review-rating-${rating}`}
-                  value={overallRating === rating ? rating.toString() : ""}
-                  onChange={(e) => handleRatingChange(e.target.value ? Number(e.target.value) : null)}
-                  className="w-full border border-line rounded-lg px-3 py-2 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-                >
-                  <option value="">-- انتخاب نکردم --</option>
-                  <option value={rating}>{rating}</option>
-                </select>
-              </div>
-            ))}
-          </div>
-          {/* Required notice */}
-          <p className="text-xs text-red-600 mt-2 font-vazirmatn">
-            امتیاز کلی الزامی است
-          </p>
+      {needsRating && (
+        <div className="space-y-1.5">
+          <Label htmlFor="review-rating">امتیاز کلی {tagLabel} *</Label>
+          <Select name="overallRating" value={overallRating} required onValueChange={setOverallRating}>
+            <SelectTrigger id="review-rating" className="w-full">
+              <SelectValue placeholder="انتخاب امتیاز از ۱ تا ۵" />
+            </SelectTrigger>
+            <SelectContent>
+              {RATING_OPTIONS.map((rating) => (
+                <SelectItem key={rating} value={String(rating)}>
+                  {toPersianDigits(rating)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
 
-      <div>
-        <label htmlFor="review-content" className="block text-sm font-medium text-ink mb-1.5">
-          متن نظر *
-        </label>
-        <textarea
+      <div className="space-y-1.5">
+        <Label htmlFor="review-content">متن نظر *</Label>
+        <Textarea
           id="review-content"
           name="content"
           required
           rows={5}
-          className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
           placeholder="تجربه خود را بنویسید (حداقل ۱۰ کاراکتر)"
         />
       </div>
 
-      <div>
-        <label className="flex items-center gap-2 text-sm text-ink font-vazirmatn cursor-pointer">
-          <input
-            type="checkbox"
-            name="isAnonymous"
-            className="w-4 h-4 text-accent border-line rounded focus:ring-accent"
-          />
+      <div className="flex items-center gap-2">
+        <Checkbox id="review-anonymous" name="isAnonymous" />
+        <Label htmlFor="review-anonymous" className="font-normal">
           به صورت ناشناس ارسال شود
-        </label>
+        </Label>
       </div>
 
       {status === "error" && message && (
@@ -155,13 +149,9 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-      >
+      <Button type="submit" disabled={status === "loading"} className="w-full hover:bg-accent">
         {status === "loading" ? "در حال ارسال..." : "ارسال نظر (در انتظار تأیید)"}
-      </button>
+      </Button>
     </form>
   );
 }

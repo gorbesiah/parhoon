@@ -1,5 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -108,7 +112,7 @@ export default function ResetPasswordPage() {
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-3">لینک نامعتبر</h1>
           <p className="text-gray-600 mb-6">توکن بازنشانی نامعتبر است</p>
-          <Link href="/forgot-password" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
+          <Link href="/forgot-password" className={cn(buttonVariants(), "inline-block px-6 py-2.5 hover:bg-accent")}>
             درخواست لینک جدید
           </Link>
         </div>
@@ -126,10 +130,10 @@ export default function ResetPasswordPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <Label className="block text-sm font-medium text-gray-700 mb-1.5">
               رمز عبور جدید *
-            </label>
-            <input
+            </Label>
+            <Input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -142,10 +146,10 @@ export default function ResetPasswordPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <Label className="block text-sm font-medium text-gray-700 mb-1.5">
               تایید رمز عبور جدید *
-            </label>
-            <input
+            </Label>
+            <Input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -172,7 +176,7 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed")}
           >
             {status === "loading" ? "در حال بازنشانی..." : status === "success" ? "بازنشانی شد" : "بازنشانی رمز عبور"}
           </button>
@@ -180,7 +184,7 @@ export default function ResetPasswordPage() {
 
         {status === "success" && (
           <div className="mt-6 text-center">
-            <Link href="/login" className="inline-block bg-[#25231f] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] transition-colors">
+            <Link href="/login" className={cn(buttonVariants(), "inline-block px-6 py-2.5 hover:bg-accent")}>
               ورود با رمز جدید
             </Link>
           </div>

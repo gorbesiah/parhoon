@@ -1,5 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -89,10 +93,10 @@ export default function ForgotPasswordPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <Label className="block text-sm font-medium text-gray-700 mb-1.5">
               ایمیل *
-            </label>
-            <input
+            </Label>
+            <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -118,7 +122,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="w-full bg-[#25231f] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#d64b32] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed")}
           >
             {status === "loading" ? "در حال ارسال..." : "ارسال لینک بازنشانی"}
           </button>
