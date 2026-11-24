@@ -10,12 +10,12 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = useState("");
 
+  // A missing token is known at render time, so derive the error UI instead of syncing state in an effect.
+  const displayStatus = !token ? "error" : status;
+  const displayMessage = !token ? "توکن تایید نامعتبر است" : message;
+
   useEffect(() => {
-    if (!token) {
-      setStatus("error");
-      setMessage("توکن تایید نامعتبر است");
-      return;
-    }
+    if (!token) return;
 
     fetch(`/api/auth/verify-email?token=${token}`)
       .then((res) => res.json())
@@ -37,13 +37,13 @@ export default function VerifyEmailPage() {
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-vazirmatn">
       <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center">
-        {status === "loading" && (
+        {displayStatus === "loading" && (
           <>
             <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-6" />
             <p className="text-gray-600 text-lg">در حال تایید ایمیل...</p>
           </>
         )}
-        {status === "success" && (
+        {displayStatus === "success" && (
           <>
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ export default function VerifyEmailPage() {
             </Link>
           </>
         )}
-        {status === "error" && (
+        {displayStatus === "error" && (
           <>
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,7 +65,7 @@ export default function VerifyEmailPage() {
               </svg>
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-3">خطا در تایید</h1>
-            <p className="text-gray-600 mb-6">{message}</p>
+            <p className="text-gray-600 mb-6">{displayMessage}</p>
             <div className="space-y-3">
               <Link href="/login" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
                 ورود

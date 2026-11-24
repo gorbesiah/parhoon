@@ -6,8 +6,6 @@ interface CompanyLogoProps {
   /**logo URLOptional; falls back to a generic emblem when omitted */
   src?: string;
   name: string;
-  /**Optional className to extend the default styling */
-  className?: string;
   /**When true, renders a monochrome/grayscale version */
   mono?: boolean;
 }
@@ -19,7 +17,6 @@ interface CompanyLogoProps {
 export default function CompanyLogo({
   src,
   name,
-  className,
   mono,
 }: CompanyLogoProps) {
   const [failed, setFailed] = useState(false);
@@ -31,6 +28,7 @@ export default function CompanyLogo({
     : baseClassName;
 
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- src is a user-supplied remote URL (any host, sometimes SVG), which next/image cannot safely optimize without config changes
     <img
       src={src ?? "/images/generic-emblem.svg"}
       alt={`${name} logo`}

@@ -293,7 +293,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
   return q ? (
     <div className="max-w-[1320px] mx-auto px-4 py-[86px] text-center">
       <h2 className="font-black text-[34px] text-ink mb-[6px]">
-        نتایج جست‌وجو برای "{q}"
+        نتایج جست‌وجو برای &quot;{q}&quot;
       </h2>
       <p className="text-muted text-[14px] mb-[10px]">
         لطفاً به صفحه شرکت‌ها مراجعه کنید یا عبارت دیگری را امتحان کنید.

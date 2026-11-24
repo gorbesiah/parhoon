@@ -7,30 +7,32 @@ import ReviewForm from "@/components/ReviewForm";
 import CompanyLogo from "@/components/CompanyLogo";
 
 type Props = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
-async function CompanyContent({ params }: { params: { id: string } }) {
-  const id = params.id;
+async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const userId = await getSession();
   const isAuthenticated = Boolean(userId);
-  // Note: overallRating column exists in DB (migration applied); types stale due to DLL lock.
-  const company = (await prisma.company.findUnique({
+  const company = await prisma.company.findUnique({
     where: { id },
     include: {
       reviews: {
         where: { status: "approved" },
         orderBy: { createdAt: "desc" },
-        include: {
+        select: {
+          id: true,
+          content: true,
+          tag: true,
+          isAnonymous: true,
+          overallRating: true,
           user: {
             select: { displayName: true, publicId: true },
           },
-          // @ts-ignore: overallRating added to schema; types not regenerated
-          overallRating: true,
         },
       },
     },
-  }) as any);
+  });
 
   if (!company) {
     notFound();
@@ -40,23 +42,23 @@ async function CompanyContent({ params }: { params: { id: string } }) {
 
   // Calculate average overallRating for work and interview separately
   const workReviews = approvedReviews.filter(
-    (r: any) => r.tag === "work" && r.overallRating != null,
-  ) as any[];
+    (r) => r.tag === "work" && r.overallRating != null,
+  );
   const interviewReviews = approvedReviews.filter(
-    (r: any) => r.tag === "interview" && r.overallRating != null,
-  ) as any[];
+    (r) => r.tag === "interview" && r.overallRating != null,
+  );
 
   const workAvg =
     workReviews.length > 0
       ? workReviews.reduce(
-          (acc: number, r: any) => acc + (r.overallRating ?? 0),
+          (acc: number, r) => acc + (r.overallRating ?? 0),
           0,
         ) / workReviews.length
       : (null as number | null);
   const interviewAvg =
     interviewReviews.length > 0
       ? interviewReviews.reduce(
-          (acc: number, r: any) => acc + (r.overallRating ?? 0),
+          (acc: number, r) => acc + (r.overallRating ?? 0),
           0,
         ) / interviewReviews.length
       : (null as number | null);
@@ -76,7 +78,6 @@ async function CompanyContent({ params }: { params: { id: string } }) {
             </h1>
             <CompanyLogo
               name={company.name}
-              className="mb-4"
               mono
             />
             {company.description && (
@@ -156,33 +157,30 @@ async function CompanyContent({ params }: { params: { id: string } }) {
           </p>
         ) : (
           <div className="space-y-4">
-            {approvedReviews.map((review: any) => {
-              const r = review as any;
-              return (
-                <div
-                  key={r.id}
-                  className="bg-paper border rounded-lg p-4 font-vazirmatn"
-                >
-                  <div className="flex items-start gap-3 mb-2 text-sm text-muted">
-                    <span className="font-medium text-ink">
-                      {r.isAnonymous
-                        ? "کاربر ناشناس"
-                        : r.user?.publicId || "کاربر"}
-                    </span>
-                    <span className="text-muted">•</span>
-                    <span>{r.tag}</span>
-                  </div>
-                  {r.overallRating !== null && (
-                    <div className="mb-2">
-                      <span className="font-medium text-ink">
-                        امتیاز کل: {r.overallRating} از ۵
-                      </span>
-                    </div>
-                  )}
-                  <p className="text-ink text-base">{r.content}</p>
+            {approvedReviews.map((review) => (
+              <div
+                key={review.id}
+                className="bg-paper border rounded-lg p-4 font-vazirmatn"
+              >
+                <div className="flex items-start gap-3 mb-2 text-sm text-muted">
+                  <span className="font-medium text-ink">
+                    {review.isAnonymous
+                      ? "کاربر ناشناس"
+                      : review.user?.publicId || "کاربر"}
+                  </span>
+                  <span className="text-muted">•</span>
+                  <span>{review.tag}</span>
                 </div>
-              );
-            })}
+                {review.overallRating !== null && (
+                  <div className="mb-2">
+                    <span className="font-medium text-ink">
+                      امتیاز کل: {review.overallRating} از ۵
+                    </span>
+                  </div>
+                )}
+                <p className="text-ink text-base">{review.content}</p>
+              </div>
+            ))}
           </div>
         )} 
       </section>
@@ -206,7 +204,6 @@ async function CompanyContent({ params }: { params: { id: string } }) {
   );
 }
 
-// @ts-ignore: Next.js type mismatch due to stale Prisma types
 export default function CompanyPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">

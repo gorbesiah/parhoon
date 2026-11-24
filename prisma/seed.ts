@@ -88,7 +88,8 @@ async function main() {
   const allUsers = [admin, moderator, ...users];
 
   // ---- Review Types ----
-  const [typeWork, typeInterview, typeRumor, typeOther] = await Promise.all([
+  // Only work/interview types are needed below; rumor/other rows are still created.
+  const [typeWork, typeInterview] = await Promise.all([
     prisma.reviewType.create({
       data: { key: "work", label: "تجربه کار", affectsRating: true },
     }),

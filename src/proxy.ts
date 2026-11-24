@@ -9,7 +9,7 @@ const GUEST_PATHS = ["/login", "/register"];
 // Company paths that require auth (only creating reviews)
 const COMPANY_AUTH_PATHS = ["/company/create-review"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Edge-compatible: read cookies from request headers

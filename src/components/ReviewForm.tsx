@@ -4,11 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createReview } from "@/actions/review";
 
-const experienceOptions = [
-  { key: "interview", label: "تجربه مصاحبه", description: "سوال‌ها،organizasyon و نتیجه‌گیری مصاحبه" },
-  { key: "work", label: "تجربه کاری", description: "گونه کار، محیط و همکاران" },
-];
-
 interface ReviewFormProps {
   companyId: string;
 }

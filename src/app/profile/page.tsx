@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 
 async function ProfileContent() {
@@ -166,12 +167,12 @@ async function ProfileContent() {
         <p className="text-muted text-sm mb-4">
           اگر سوالی، پیشنهاد یا گزارش دارید می‌توانید از اینجا با تیم مدیریت در ارتباط باشید.
         </p>
-        <a
+        <Link
           href="/admin/conversations/new"
           className="inline-block bg-accent text-white px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-colors"
         >
           ارسال پیام جدید
-        </a>
+        </Link>
       </section>
     </div>
   );

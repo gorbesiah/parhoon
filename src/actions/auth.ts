@@ -10,7 +10,6 @@ import {
 } from "@/lib/auth";
 import {
   getSession,
-  getRefreshSession,
   setSessionCookies,
   destroySession,
 } from "@/lib/session";
@@ -193,7 +192,7 @@ export async function logout(): Promise<ActionResult> {
 }
 
 // Logout action for use in forms (doesn't redirect, returns void)
-export async function logoutAction(_formData: FormData): Promise<void> {
+export async function logoutAction(): Promise<void> {
   // Add refresh token to blacklist before destroying session
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get("refresh_token")?.value;

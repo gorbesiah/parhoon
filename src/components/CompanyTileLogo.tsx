@@ -26,6 +26,7 @@ export default function CompanyTileLogo({ src, name, nameEn }: CompanyTileLogoPr
   }
 
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- src is a user-supplied remote URL (any host, sometimes SVG), which next/image cannot safely optimize without config changes
     <img
       src={src}
       alt={`لوگوی ${name}`}

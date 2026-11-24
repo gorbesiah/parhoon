@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const token = searchParams.get("token");
 
   const [password, setPassword] = useState("");
@@ -14,15 +13,6 @@ export default function ResetPasswordPage() {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
-  const [tokenValid, setTokenValid] = useState(true);
-
-  useEffect(() => {
-    if (!token) {
-      setTokenValid(false);
-      setStatus("error");
-      setMessage("توکن بازنشانی نامعتبر است");
-    }
-  }, [token]);
 
   // دریافت توکن CSRF هنگام mount (double-submit cookie)
   useEffect(() => {
@@ -106,7 +96,8 @@ export default function ResetPasswordPage() {
     }
   }
 
-  if (!tokenValid) {
+  // A missing token is known at render time, so the invalid-link UI is derived directly.
+  if (!token) {
     return (
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-vazirmatn">
         <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center">
@@ -116,7 +107,7 @@ export default function ResetPasswordPage() {
             </svg>
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-3">لینک نامعتبر</h1>
-          <p className="text-gray-600 mb-6">{message}</p>
+          <p className="text-gray-600 mb-6">توکن بازنشانی نامعتبر است</p>
           <Link href="/forgot-password" className="inline-block bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
             درخواست لینک جدید
           </Link>

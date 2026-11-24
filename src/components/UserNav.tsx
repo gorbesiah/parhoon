@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logoutAction } from "@/actions/auth";
 
@@ -13,14 +14,14 @@ interface UserNavProps {
 }
 
 export default function UserNav({ user }: UserNavProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleLogout() {
     setLoading(true);
-    const formData = new FormData();
     try {
-      await logoutAction(formData);
-      window.location.href = "/login";
+      await logoutAction();
+      router.push("/login");
     } catch {
       setLoading(false);
     }

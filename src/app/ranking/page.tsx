@@ -14,56 +14,56 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
   const perPage = 10;
   const skip = (pageNum - 1) * perPage;
 
+  // Note: Prisma's SQLite connector has no `mode: "insensitive"` filter;
+  // `contains` (LIKE) is already case-insensitive for ASCII, so no mode is used.
   const where = q
     ? {
         OR: [
-          { name: { contains: q, mode: "insensitive" as const } },
-          { description: { contains: q, mode: "insensitive" as const } },
+          { name: { contains: q } },
+          { description: { contains: q } },
         ],
       }
     : {};
 
-  // Note: overallRating column exists in DB; types stale due to DLL lock.
   const [companies, total] = await Promise.all([
     prisma.company.findMany({
       where: { ...where, isActive: true },
       include: {
         reviews: {
           where: { status: "approved" },
-          // @ts-ignore: overallRating added to schema; types not regenerated
-          overallRating: true,
+          select: { tag: true, overallRating: true },
         },
         _count: {
           select: { reviews: { where: { status: "approved" } } },
         },
       },
-    }) as any,
+    }),
     prisma.company.count({ where: { ...where, isActive: true } }),
-  ] as any[]);
+  ]);
 
   const ranked = companies
-    .map((company: any) => {
+    .map((company) => {
       const reviewCount = company._count.reviews;
 
       // Calculate average overallRating for work and interview separately
       const workReviews = company.reviews.filter(
-        (r: any) => r.tag === "work" && r.overallRating != null,
+        (r) => r.tag === "work" && r.overallRating != null,
       );
       const interviewReviews = company.reviews.filter(
-        (r: any) => r.tag === "interview" && r.overallRating != null,
+        (r) => r.tag === "interview" && r.overallRating != null,
       );
 
       const workAvg =
         workReviews.length > 0
           ? workReviews.reduce(
-              (acc: number, r: any) => acc + (r.overallRating ?? 0),
+              (acc: number, r) => acc + (r.overallRating ?? 0),
               0,
             ) / workReviews.length
           : (null as number | null);
       const interviewAvg =
         interviewReviews.length > 0
           ? interviewReviews.reduce(
-              (acc: number, r: any) => acc + (r.overallRating ?? 0),
+              (acc: number, r) => acc + (r.overallRating ?? 0),
               0,
             ) / interviewReviews.length
           : (null as number | null);
@@ -85,7 +85,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
         reviewCount,
       };
     })
-    .sort((a: any, b: any) => {
+    .sort((a, b) => {
       const aScore = a.weightedAvg ?? 0;
       const bScore = b.weightedAvg ?? 0;
       if (bScore !== aScore) {
@@ -102,7 +102,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
       {q && (
         <div className="bg-surface-2 border border-line rounded-xl p-4 mb-6">
           <p className="text-ink font-vazirmatn">
-            نتایج جستجو برای: <span className="font-medium">"{q}"</span>
+            نتایج جستجو برای: <span className="font-medium">&quot;{q}&quot;</span>
             {total > 0 && <span className="ml-2">({toPersianDigits(total)} نتیجه)</span>}
           </p>
         </div>
@@ -114,7 +114,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
         </div>
       ) : (
         <>
-          {paginated.map((company: any, index: number) => (
+          {paginated.map((company, index) => (
             <Link
               key={company.id}
               href={`/company/${company.id}`}
