@@ -7,7 +7,6 @@ import ReviewForm from "@/components/ReviewForm";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import Reveal from "@/components/motion/Reveal";
 import CompanyLogo from "@/components/CompanyLogo";
 import CompanyTile from "@/components/CompanyTile";
@@ -16,7 +15,7 @@ import LikeButton from "@/components/LikeButton";
 import ReviewThread from "@/components/ReviewThread";
 import ReviewChipFilter from "@/components/ReviewChipFilter";
 import { RatingBarDisplay } from "@/components/RatingBar";
-import { getTagLabel } from "@/lib/utils";
+import { getTagLabel, toPersianDigits } from "@/lib/utils";
 import { getReviewOrderBy } from "@/lib/review-filters";
 
 type Props = {
@@ -175,6 +174,12 @@ async function CompanyContent({
   const workAvg = average(workReviews.map((r) => r.overallRating as number));
   const interviewAvg = average(interviewReviews.map((r) => r.overallRating as number));
 
+  // امتیاز کل: همان وزن‌دهی موجود در src/lib/company-rating.ts (همکاری ۳، مصاحبه ۱)
+  const overallScore =
+    workAvg !== null && interviewAvg !== null
+      ? (workAvg * 3 + interviewAvg) / 4
+      : workAvg ?? interviewAvg;
+
   const contactItems = [
     company.address
       ? { kind: "address" as const, label: "آدرس", value: company.address, href: null }
@@ -214,6 +219,19 @@ async function CompanyContent({
     <>
       {/* اسکرول + هایلایت نظر وقتی با #review-<id> وارد صفحه شده‌ایم */}
       <ReviewScroller />
+
+      <nav aria-label="مسیر صفحه" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <Link href="/" className="transition-colors hover:text-accent-deep">
+          خانه
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/ranking" className="transition-colors hover:text-accent-deep">
+          شرکت‌ها
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-ink">{company.name}</span>
+      </nav>
+
       <Reveal>
       <div className="bg-white border border-line rounded-[2px] p-6 mb-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-start gap-4">
@@ -234,75 +252,59 @@ async function CompanyContent({
                 </span>
               )}
             </h1>
-            {company.description && (
-              <p className="text-muted mb-4 font-vazirmatn">
-                {company.description}
-              </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm text-muted font-vazirmatn">
-              {interviewAvg !== null && (
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium text-ink">امتیاز مصاحبه</span>
-                  <RatingBarDisplay value={interviewAvg} decimalPlaces={1} />
-                </div>
-              )}
-              {workAvg !== null && (
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium text-ink">امتیاز همکاری</span>
-                  <RatingBarDisplay value={workAvg} decimalPlaces={1} />
-                </div>
-              )}
-              <div className="flex flex-col gap-1">
-                <span className="font-medium text-ink">تعداد دیدگاه‌ها</span>
-                <span>
-                  <NumberTicker
-                    value={approvedReviews.length}
-                    delay={0.16}
-                    className="text-inherit font-medium"
-                  />
-                </span>
-              </div>
-            </div>
+            <p className="text-sm text-muted">
+              {toPersianDigits(approvedReviews.length)} دیدگاه تأییدشده
+            </p>
           </div>
         </div>
+
+        {(overallScore !== null || interviewAvg !== null || workAvg !== null) && (
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {overallScore !== null && (
+              <div className="rounded-[2px] border border-line bg-paper p-4">
+                <span className="block text-[11px] font-medium text-muted">امتیاز کل</span>
+                <span className="mt-1 block font-black text-2xl text-ink">
+                  {toPersianDigits(overallScore.toFixed(1))}
+                </span>
+                <RatingBarDisplay value={overallScore} decimalPlaces={1} className="mt-2" />
+              </div>
+            )}
+            {interviewAvg !== null && (
+              <div className="rounded-[2px] border border-line bg-paper p-4">
+                <span className="block text-[11px] font-medium text-muted">امتیاز مصاحبه</span>
+                <span className="mt-1 block font-black text-2xl text-ink">
+                  {toPersianDigits(interviewAvg.toFixed(1))}
+                </span>
+                <RatingBarDisplay value={interviewAvg} decimalPlaces={1} className="mt-2" />
+              </div>
+            )}
+            {workAvg !== null && (
+              <div className="rounded-[2px] border border-line bg-paper p-4">
+                <span className="block text-[11px] font-medium text-muted">امتیاز همکاری</span>
+                <span className="mt-1 block font-black text-2xl text-ink">
+                  {toPersianDigits(workAvg.toFixed(1))}
+                </span>
+                <RatingBarDisplay value={workAvg} decimalPlaces={1} className="mt-2" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       </Reveal>
 
       <Reveal>
-      <Card className="p-6 shadow-sm mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-bold text-ink font-vazirmatn">
-            ثبت نظر
+      <div className="grid gap-6 mb-8 md:grid-cols-3">
+        <Card className={`p-6 shadow-sm ${contactItems.length > 0 ? "md:col-span-2" : "md:col-span-3"}`}>
+          <h2 className="text-lg font-bold text-ink mb-3 font-vazirmatn">
+            دربارهٔ {company.name}
           </h2>
-          {isAuthenticated && (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button className="hover:bg-accent">ثبت تجربه</Button>
-              </DialogTrigger>
-              <DialogContent className="bg-paper text-ink font-vazirmatn max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                <DialogHeader>
-                  <DialogTitle className="text-ink">ثبت نظر</DialogTitle>
-                </DialogHeader>
-                <ReviewForm companyId={company.id} />
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
+          <p className="text-sm leading-7 text-muted font-vazirmatn">
+            {company.description ||
+              "هنوز توضیحی برای این شرکت ثبت نشده است. اگر تجربه‌ای از این مجموعه داری، روایتت را بنویس تا دیگران هم آگاهانه انتخاب کنند."}
+          </p>
+        </Card>
 
-        {!isAuthenticated && (
-          <div className="bg-surface-2 border border-line rounded-[2px] p-6 text-center">
-            <p className="text-ink mb-4 font-vazirmatn">
-              برای ثبت نظر باید <Link href={loginHref} className="font-medium underline hover:text-accent">ورود کنید</Link> یا <Link href={`/login?callbackUrl=/company/${company.id}&mode=register`} className="font-medium underline hover:text-accent">ثبت‌نام کنید</Link>.
-            </p>
-          </div>
-        )}
-      </Card>
-      </Reveal>
-
-      {contactItems.length > 0 && (
-        <Reveal>
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
+        {contactItems.length > 0 && (
           <Card className="p-6 shadow-sm">
             <h2 className="text-lg font-bold text-ink mb-4 font-vazirmatn">
               اطلاعات تماس
@@ -328,12 +330,46 @@ async function CompanyContent({
               ))}
             </ul>
           </Card>
-        </div>
-        </Reveal>
-      )}
+        )}
+      </div>
+      </Reveal>
 
-      {relatedCompanies.length > 0 && (
-        <Reveal>
+      <Reveal>
+      <Card id="ثبت-نظر" className="p-6 shadow-sm mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-xl font-bold text-ink font-vazirmatn">
+            ثبت نظر
+          </h2>
+          {isAuthenticated && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="hover:bg-accent">ثبت تجربه</Button>
+              </DialogTrigger>
+              <DialogContent className="bg-paper text-ink font-vazirmatn max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle className="text-ink">ثبت نظر</DialogTitle>
+                </DialogHeader>
+                <ReviewForm companyId={company.id} />
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
+
+        {!isAuthenticated && (
+          <div className="mt-4 flex flex-col items-start gap-4 rounded-[2px] border border-line bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm leading-7 text-ink font-vazirmatn">
+              تجربهٔ واقعی‌ات از {company.name} برای نفر بعدی ارزشمند است. با یک حساب
+              رایگان بنویس و ناشناس بمان.
+            </p>
+            <Button asChild className="hover:bg-accent">
+              <Link href={loginHref}>ورود / ثبت‌نام</Link>
+            </Button>
+          </div>
+        )}
+      </Card>
+      </Reveal>
+
+      <Reveal>
           <section className="mb-8" aria-labelledby="other-companies-title">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
@@ -376,10 +412,21 @@ async function CompanyContent({
                   />
                 );
               })}
+              {relatedCompanies.length < 3 && (
+                <div
+                  className={`flex flex-col items-center justify-center gap-2 rounded-[2px] border border-dashed border-line bg-surface-2 p-4 text-center ${
+                    relatedCompanies.length === 0 ? "md:col-span-3" : "aspect-[1/3]"
+                  }`}
+                >
+                  <span className="text-xs font-bold text-ink">هنوز شرکت جدیدی ثبت نشده</span>
+                  <span className="text-[11px] leading-5 text-muted">
+                    با ثبت اولین تجربه، اینجا پرتر می‌شود.
+                  </span>
+                </div>
+              )}
             </div>
           </section>
         </Reveal>
-      )}
 
       <Reveal>
       <Card className="p-6 shadow-sm mb-8">
@@ -395,9 +442,21 @@ async function CompanyContent({
         </div>
 
         {approvedReviews.length === 0 ? (
-          <p className="text-muted text-sm font-vazirmatn">
-            هنوز نظری برای این شرکت ثبت نشده است.
-          </p>
+          <div className="rounded-[2px] border border-line bg-paper p-8 text-center">
+            <p className="text-lg font-bold text-ink">هنوز دیدگاهی برای این شرکت ثبت نشده</p>
+            <p className="mt-2 text-sm text-muted">
+              اگر تجربه‌ای داری، اولین روایت را بنویس تا دیگران آگاهانه انتخاب کنند.
+            </p>
+            {isAuthenticated ? (
+              <Button asChild className="mt-5 hover:bg-accent">
+                <Link href="#ثبت-نظر">اولین دیدگاه را ثبت کن</Link>
+              </Button>
+            ) : (
+              <Button asChild className="mt-5 hover:bg-accent">
+                <Link href={loginHref}>اولین دیدگاه را ثبت کن</Link>
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="space-y-4">
             {approvedReviews.map((review) => (
@@ -410,7 +469,7 @@ async function CompanyContent({
                   <span className="font-medium text-ink">
                     {review.isAnonymous
                       ? "کاربر ناشناس"
-                      : review.user?.publicId || "کاربر"}
+                      : review.user?.displayName || review.user?.publicId || "کاربر"}
                   </span>
                   <span className="text-muted">•</span>
                   <span>{getTagLabel(review.tag)}</span>

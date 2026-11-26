@@ -9,6 +9,8 @@ import { BentoGrid } from "@/components/ui/bento-grid";
 import { Marquee } from "@/components/ui/marquee";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { RatingBarDisplay } from "@/components/RatingBar";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { Button } from "@/components/ui/button";
 import LikeButton from "@/components/LikeButton";
 import ReviewThread from "@/components/ReviewThread";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
@@ -264,11 +266,34 @@ async function LatestReviewsSection() {
 }
 
 async function AboutSection() {
+  const [companyCount, reviewCount, firstCompany] = await Promise.all([
+    prisma.company.count({ where: { isActive: true } }),
+    prisma.review.count({ where: { status: "approved", parentId: null } }),
+    prisma.company.findFirst({
+      where: {
+        isActive: true,
+        reviews: { some: { status: "approved", parentId: null } },
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    }),
+  ]);
+
+  const steps = [
+    { title: "تجربه‌ات را بنویس", hint: "مصاحبه، همکاری یا هر نکته‌ای که مهم بوده" },
+    { title: "ناشناس بمان", hint: "هویتت در فضای عمومی دیده نمی‌شود" },
+    { title: "ما بررسی می‌کنیم", hint: "هر روایت پیش از انتشار خوانده می‌شود" },
+    { title: "به رتبه‌بندی کمک می‌کنی", hint: "امتیازها از همین تجربه‌های واقعی می‌آیند" },
+  ];
+
+  const reviewHref = firstCompany ? `/company/${firstCompany.id}` : "/login";
+
   return (
     <section id="about" className="about bg-surface-2 py-[70px]">
       <div className="page-container">
         <Reveal>
           <BentoGrid className="grid-cols-1 md:grid-cols-3 auto-rows-[minmax(180px,auto)] gap-[14px]">
+            {/* ۱ — داستان برند */}
             <div className="group relative overflow-hidden rounded-[2px] border border-line bg-white p-[26px] md:col-span-2">
               <ShineBorder
                 shineColor="var(--accent)"
@@ -277,68 +302,89 @@ async function AboutSection() {
                 className="opacity-0 group-hover:opacity-30 transition-opacity duration-300"
               />
               <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
-                03 / درباره روایت
+                ۰۳ / دربارهٔ چینه
               </div>
-              <div className="about-big font-black text-[clamp(40px,7vw,88px)] leading-[.98] tracking-[-.08em] text-ink mt-[4px]">
-                شفاف‌تر<br />
-                انتخاب کن.
+              <div className="about-big font-black text-[clamp(32px,5vw,56px)] leading-[1.05] tracking-[-.05em] text-ink mt-[10px]">
+                شفاف‌تر انتخاب کن.
               </div>
-            </div>
-
-            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-white p-[26px]">
-              <ShineBorder
-                shineColor="var(--accent)"
-                borderWidth={1}
-                duration={14}
-                className="opacity-0 group-hover:opacity-30 transition-opacity duration-300"
-              />
-              <p className="about-copy text-[14px] leading-[2.2] text-ink">
-                روایت فضایی برای ثبت و خواندن تجربه‌های کاری است؛ از اولین مصاحبه تا
-                روزهای همکاری. هر تجربه با موضوع و تاریخ وقوع مشخص می‌شود تا بتوانی
-                روایت‌ها را بهتر کنار هم ببینی. هویت نویسنده در فضای عمومی نمایش داده
-                نمی‌شود.
+              <p className="mt-4 max-w-xl text-[14px] leading-[2.1] text-muted">
+                پشت نام شرکت‌ها چه می‌گذرد؟ قبل از مصاحبه یا شروع کار، تجربهٔ کسی را
+                بخوان که قبلاً آنجا بوده. بی‌نام، امن، واقعی.
               </p>
             </div>
 
-            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-inkbg text-on-dark p-[26px]">
-              <ShineBorder
-                shineColor="var(--accent)"
-                borderWidth={1}
-                duration={14}
-                className="opacity-0 group-hover:opacity-30 transition-opacity duration-300"
-              />
-              <strong className="block font-black text-[34px]">۰۱</strong>
-              <span className="text-[11px] text-on-dark/70">تجربه، یک دید تازه</span>
+            {/* ۲ — چطور کار می‌کند */}
+            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-white p-[26px]">
+              <h3 className="font-black text-[16px] text-ink">چطور کار می‌کند</h3>
+              <ol className="mt-4 space-y-3">
+                {steps.map((step, index) => (
+                  <li
+                    key={step.title}
+                    className={`flex gap-3 ${
+                      index < steps.length - 1 ? "border-b border-line pb-3" : ""
+                    }`}
+                  >
+                    <span className="font-black text-[15px] text-accent-deep">
+                      {toPersianDigits(index + 1)}
+                    </span>
+                    <span>
+                      <span className="block text-[13px] font-bold text-ink">{step.title}</span>
+                      <span className="mt-1 block text-[13px] leading-6 text-muted">{step.hint}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-inkbg text-on-dark p-[26px]">
-              <ShineBorder
-                shineColor="var(--accent)"
-                borderWidth={1}
-                duration={14}
-                className="opacity-0 group-hover:opacity-30 transition-opacity duration-300"
-              />
-              <strong className="block font-black text-[34px]">۱۰۰٪</strong>
-              <span className="text-[11px] text-on-dark/70">تمرکز بر تجربه آدم‌ها</span>
+            {/* ۳ — آمار زندهٔ شرکت‌ها */}
+            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-ink text-paper p-[26px]">
+              <strong className="block font-black text-[40px] leading-none">
+                <NumberTicker value={companyCount} />
+              </strong>
+              <span className="mt-2 block text-[12px] text-paper/70">شرکت ثبت‌شده</span>
             </div>
 
-            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-white p-[26px] flex flex-col justify-between gap-[16px]">
+            {/* ۴ — آمار زندهٔ دیدگاه‌ها */}
+            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-ink text-paper p-[26px]">
+              <strong className="block font-black text-[40px] leading-none">
+                <NumberTicker value={reviewCount} delay={0.12} />
+              </strong>
+              <span className="mt-2 block text-[12px] text-paper/70">دیدگاه تأییدشده</span>
+            </div>
+
+            {/* ۵ — CTA دوگانه */}
+            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-white p-[26px] md:col-span-2 flex flex-col justify-between gap-[16px]">
               <ShineBorder
                 shineColor="var(--accent)"
                 borderWidth={1}
                 duration={14}
                 className="opacity-0 group-hover:opacity-30 transition-opacity duration-300"
               />
-              <div className="font-black text-[18px] leading-[1.6] text-ink">
-                ناشناس بمان. <br />
-                تجربه‌ات را ثبت کن.
+              <div className="font-black text-[20px] leading-[1.5] text-ink">
+                تجربه‌ای داری؟ ثبتش کن.
               </div>
-              <Link
-                href="/reviews"
-                className="text-accent-deep font-bold text-[13px] border-b border-current pb-[1px] hover:opacity-80"
-              >
-                ثبت تجربه ↗
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button asChild className="bg-accent text-white hover:bg-accent-deep">
+                  <Link href={reviewHref}>ثبت تجربه</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-line bg-transparent text-ink hover:border-accent hover:text-accent-deep"
+                >
+                  <Link href="/reviews">مشاهدهٔ دیدگاه‌ها</Link>
+                </Button>
+              </div>
+            </div>
+
+            {/* ۶ — ارزش ناشناسی */}
+            <div className="group relative overflow-hidden rounded-[2px] border border-line bg-surface-2 p-[26px] flex flex-col justify-center gap-3">
+              <span className="font-black text-[16px] leading-[1.7] text-ink">
+                هویت نویسنده هرگز در فضای عمومی نمایش داده نمی‌شود.
+              </span>
+              <span className="text-[13px] leading-6 text-muted">
+                بنویس، امن بمان و به انتخاب آگاهانهٔ نفر بعدی کمک کن.
+              </span>
             </div>
           </BentoGrid>
         </Reveal>

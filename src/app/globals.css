@@ -29,6 +29,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-accent-strong: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -128,6 +129,8 @@
   --ring: var(--accent);
   /* Terracotta for small text on light backgrounds (contrast ≥4.5) */
   --accent-strong: #b93b25;
+  /* Hover fill for brand surfaces; white text stays ≥4.5:1 on it */
+  --accent-hover: #b93b25;
 }
 
 /* Dark palette. Applied when the user explicitly picks dark, or when the OS
@@ -155,6 +158,7 @@ html[data-theme="dark"] {
   --earth-deep: #c9b39a;
   --secondary: #3a372f;
   --accent-strong: #ea5c41;
+  --accent-hover: #bd3f27;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -172,6 +176,7 @@ html[data-theme="dark"] {
     --earth-deep: #c9b39a;
     --secondary: #3a372f;
     --accent-strong: #ea5c41;
+    --accent-hover: #bd3f27;
     --background: #1d211d;
     --foreground: #eee8dc;
   }

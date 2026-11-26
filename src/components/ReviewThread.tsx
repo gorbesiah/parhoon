@@ -21,7 +21,7 @@ interface ReviewThreadProps {
 
 function replyAuthor(reply: PublicReply): string {
   if (reply.isAnonymous) return "کاربر ناشناس";
-  return reply.user?.publicId || reply.user?.displayName || "کاربر";
+  return reply.user?.displayName || reply.user?.publicId || "کاربر";
 }
 
 /**
