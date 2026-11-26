@@ -6,6 +6,7 @@ export async function calculateCompanyRatings(companyId: string) {
     where: {
       companyId,
       status: "approved",
+      parentId: null,
     },
     orderBy: { createdAt: "desc" },
   });

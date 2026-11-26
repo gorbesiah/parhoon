@@ -50,7 +50,7 @@ export default function CompanyLogoUpload({
     <div className="mt-3 flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- لوگوی آپلودشده کاربر، خارج از دامنه */}
       <img
-        src={currentLogo ?? "/uploads/companies/placeholder.png"}
+        src={currentLogo ?? "/uploads/companies/placeholder.svg"}
         alt={`لوگوی فعلی`}
         className="h-10 w-10 rounded-[2px] border border-line bg-paper object-contain p-1"
       />

@@ -1,7 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Suspense } from "react";
-import { formatDate, getTagLabel, toPersianDigits, toPersianNumber } from "@/lib/utils";
+import { formatDate, getTagLabel, toPersianDigits } from "@/lib/utils";
 import HeroSection from "@/components/HeroSection";
 import CompanyTile from "@/components/CompanyTile";
 import Reveal from "@/components/motion/Reveal";
@@ -9,13 +9,13 @@ import { BentoGrid } from "@/components/ui/bento-grid";
 import { Marquee } from "@/components/ui/marquee";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { RatingBarDisplay } from "@/components/RatingBar";
-import ReviewChipFilter from "@/components/ReviewChipFilter";
 import LikeButton from "@/components/LikeButton";
+import ReviewThread from "@/components/ReviewThread";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
 
 interface HomePageProps {
-  searchParams: Promise<{ q?: string; tag?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string }>;
 }
 
 function average(values: number[]): number | null {
@@ -25,7 +25,7 @@ function average(values: number[]): number | null {
 
 async function ReviewTickerSection() {
   const reviews = await prisma.review.findMany({
-    where: { status: "approved", overallRating: { not: null } },
+    where: { status: "approved", parentId: null, overallRating: { not: null } },
     include: { company: { select: { id: true, name: true } } },
     orderBy: { createdAt: "desc" },
     take: 10,
@@ -139,14 +139,8 @@ async function CompaniesSection() {
   );
 }
 
-async function LatestReviewsSection({
-  activeTag,
-  sort,
-}: {
-  activeTag?: string;
-  sort?: string;
-}) {
-  const where = getReviewWhere({ tag: activeTag });
+async function LatestReviewsSection() {
+  const where = getReviewWhere({});
   const userId = await getSession();
 
   const [reviews, total, likedRows] = await Promise.all([
@@ -154,9 +148,20 @@ async function LatestReviewsSection({
       where,
       include: {
         company: { select: { id: true, name: true } },
+        user: { select: { publicId: true } },
+        replies: {
+          where: { status: "approved" },
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            content: true,
+            isAnonymous: true,
+            user: { select: { publicId: true } },
+          },
+        },
         _count: { select: { likes: true } },
       },
-      orderBy: getReviewOrderBy(sort),
+      orderBy: getReviewOrderBy(),
       take: 12,
     }),
     prisma.review.count({ where }),
@@ -184,11 +189,8 @@ async function LatestReviewsSection({
               </h2>
             </div>
           </div>
-          <div className="mb-[25px]">
-            <ReviewChipFilter tag={activeTag} sort={sort} />
-          </div>
           <div className="review-list border-t-[2px] border-ink">
-            {reviews.map((review, idx) => {
+            {reviews.map((review) => {
               const tags =
                 review.tag === "work"
                   ? ["تجربه همکاری"]
@@ -198,18 +200,18 @@ async function LatestReviewsSection({
                   ? ["شنیده‌ها"]
                   : ["سایر"];
               return (
-                <Link
+                <article
                   key={review.id}
-                  href={`/company/${review.company.id}#review-${review.id}`}
-                  className="review grid grid-cols-[44px_1fr] md:grid-cols-[70px_1fr_150px] gap-[14px] md:gap-[22px] py-[25px] border-b border-line items-start hover:bg-surface-2 transition-colors"
+                  id={`review-${review.id}`}
+                  className="review grid grid-cols-1 md:grid-cols-[1fr_150px] gap-[14px] md:gap-[22px] py-[25px] border-b border-line items-start hover:bg-surface-2 transition-colors scroll-mt-28"
                 >
-                  <div className="review-num font-black text-[13px] text-accent-deep">
-                    {toPersianNumber(idx + 1, 2)}
-                  </div>
                   <div>
-                    <div className="review-company font-bold text-[11px] mb-[8px] text-ink">
+                    <Link
+                      href={`/company/${review.company.id}#review-${review.id}`}
+                      className="review-company font-bold text-[11px] mb-[8px] text-ink hover:text-accent-deep"
+                    >
                       {review.company.name}
-                    </div>
+                    </Link>
                     <h3 className="review-title font-black text-[22px] leading-none tracking[-0.8px] mb-[7px] text-ink">
                       {review.content.slice(0, 60)}{review.content.length > 60 ? "…" : ""}
                     </h3>
@@ -226,8 +228,16 @@ async function LatestReviewsSection({
                         <RatingBarDisplay value={review.overallRating} className="mt-[2px]" />
                       )}
                     </div>
+                    <ReviewThread
+                      parentId={review.id}
+                      replies={review.replies}
+                      isAuthenticated={Boolean(userId)}
+                      loginHref={`/login?callbackUrl=${encodeURIComponent(
+                        `/company/${review.company.id}#review-${review.id}`,
+                      )}`}
+                    />
                   </div>
-                  <div className="review-meta col-start-2 md:col-start-auto text-start text-[10px] text-muted leading-[2]">
+                  <div className="review-meta text-start text-[10px] text-muted leading-[2]">
                     ثبت: {formatDate(review.createdAt) ?? "—"}<br />
                     {getTagLabel(review.tag)}
                     <div className="mt-[8px]">
@@ -238,7 +248,7 @@ async function LatestReviewsSection({
                       />
                     </div>
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
@@ -348,7 +358,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 }
 
 async function HomeContent({ searchParams }: HomePageProps) {
-  const { q, tag, sort } = await searchParams;
+  const { q } = await searchParams;
 
   return q ? (
     <div className="page-container py-[86px] text-center">
@@ -377,7 +387,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
         <CompaniesSection />
       </Suspense>
       <Suspense fallback={<div className="bg-paper h-[300px] flex items-center justify-center text-muted" />}>
-        <LatestReviewsSection activeTag={tag} sort={sort} />
+        <LatestReviewsSection />
       </Suspense>
       <AboutSection />
     </>

@@ -9,21 +9,20 @@ interface CompanyTileLogoProps {
 }
 
 /**
- * لوگوی کاشی شرکت در صفحهٔ اصلی.
- * لوگو به‌صورت مونو (سیاه‌وسفید) نمایش داده می‌شود و اگر تصویری نبود
- * یا بارگذاری نشد، نشان خنثی جای لوگو نمایش داده می‌شود.
+ * لوگوی مربعی کاشی شرکت. لوگوها همیشه با نسبت اصلی و داخل قاب مربعی
+ * نمایش داده می‌شوند؛ در نبود لوگو یا خطای بارگذاری، نشان معماری جایگزین می‌شود.
  */
 export default function CompanyTileLogo({ src, name }: CompanyTileLogoProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- local placeholder keeps the tile fallback independent of image optimizer configuration
+      // eslint-disable-next-line @next/next/no-img-element -- local SVG placeholder keeps the tile fallback independent of image optimizer configuration
       <img
-        src="/uploads/companies/placeholder.png"
+        src="/uploads/companies/placeholder.svg"
         alt={`نشان جای لوگوی ${name}`}
         loading="lazy"
-        className="logo mono-logo h-16 w-16 object-contain"
+        className="company-tile-logo logo h-full w-full object-contain"
       />
     );
   }
@@ -36,7 +35,7 @@ export default function CompanyTileLogo({ src, name }: CompanyTileLogoProps) {
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="logo mono-logo h-16 w-16 object-contain"
+      className="company-tile-logo logo h-full w-full object-contain"
     />
   );
 }

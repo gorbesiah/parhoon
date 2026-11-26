@@ -36,16 +36,18 @@ export default function CompanyTile({
       className="company-tile snow-noise group relative block overflow-hidden text-center font-black tracking-[-1.5px]"
       data-background={background}
     >
-      <div className="company-tile-content flex h-full flex-col items-center justify-end px-3 py-5">
+      <div className="company-tile-content relative h-full w-full">
         <div className="company-tile-logo-slot absolute inset-0 flex items-center justify-center">
-          <CompanyTileLogo
-            src={company.logoUrl}
-            name={company.name}
-            nameEn={company.nameEn}
-          />
+          <span className="company-tile-logo-frame">
+            <CompanyTileLogo
+              src={company.logoUrl}
+              name={company.name}
+              nameEn={company.nameEn}
+            />
+          </span>
         </div>
 
-        <div className="company-tile-details flex w-full flex-col items-center gap-2 pb-3">
+        <div className="company-tile-details absolute inset-x-0 bottom-0 flex h-1/2 flex-col items-center justify-center gap-2 px-3 pb-3">
           <span className="max-w-full text-[13px] font-bold leading-tight text-ink">
             {company.name}
           </span>
@@ -54,12 +56,21 @@ export default function CompanyTile({
             decimalPlaces={1}
             className="company-tile-rating justify-center"
           />
-          <span className="text-[11px] font-medium leading-relaxed text-ink">
-            مصاحبه: {formatScore(interviewScore)} · همکاری: {formatScore(workScore)}
-          </span>
-          <span className="text-[11px] font-medium leading-relaxed text-ink">
-            بر اساس {toPersianDigits(ratedCount)} نظر امتیازدار
-          </span>
+          {interviewScore !== null && (
+            <span className="text-[11px] font-medium leading-relaxed text-ink">
+              مصاحبه: {formatScore(interviewScore)}
+            </span>
+          )}
+          {workScore !== null && (
+            <span className="text-[11px] font-medium leading-relaxed text-ink">
+              همکاری: {formatScore(workScore)}
+            </span>
+          )}
+          {ratedCount > 0 && (
+            <span className="text-[10px] font-medium leading-relaxed text-ink">
+              بر اساس {toPersianDigits(ratedCount)} نظر امتیازدار
+            </span>
+          )}
         </div>
       </div>
     </Link>

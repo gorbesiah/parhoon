@@ -28,7 +28,8 @@ html[data-theme="dark"] .snow-noise::before {
 
 /* Company tiles: one narrow vertical poster per company. */
 .company-tile-grid {
-  gap: clamp(14px, 2.4vw, 32px);
+  --tile-gap: clamp(4px, 0.6vw, 8px);
+  gap: var(--tile-gap);
 }
 
 .company-tile {
@@ -72,21 +73,58 @@ html[data-theme="dark"] .snow-noise::before {
   outline-offset: 3px;
 }
 
-.company-tile .logo {
-  display: block;
-  width: 130%;
-  max-width: none;
-  height: auto;
-  object-fit: contain;
-  transform: scale(1.08);
-  transform-origin: center;
-  transition: transform 220ms ease;
-  will-change: transform;
+/* قاب مربعی لوگو: در حالت عادی بدون قاب و ۸۰٪ شفافیت؛
+   در حالت hover به نیمهٔ بالایی می‌رود، کاملاً شفاف می‌شود و
+   ضخامت قاب لوگو برابر فاصلهٔ بین کاشی‌هاست. */
+.company-tile-logo-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(70%, 140px);
+  aspect-ratio: 1 / 1;
+  border: var(--tile-gap, clamp(4px, 0.6vw, 8px)) solid transparent;
+  box-sizing: border-box;
+  opacity: 0.8;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 220ms ease,
+    top 220ms ease,
+    border-color 220ms ease;
+  will-change: top, opacity;
 }
 
-.company-tile:hover .logo,
-.company-tile:focus-visible .logo {
-  transform: scale(1);
+.company-tile .logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+}
+
+.company-tile:hover .company-tile-logo-frame,
+.company-tile:focus-visible .company-tile-logo-frame {
+  opacity: 1;
+  top: 27%;
+  border-color: rgb(255 255 255 / 88%);
+}
+
+.company-tile-details {
+  opacity: 0;
+  transform: translateY(12%);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+  pointer-events: none;
+}
+
+.company-tile:hover .company-tile-details,
+.company-tile:focus-visible .company-tile-details {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .company-tile-rating [data-rating-track] {
@@ -96,7 +134,8 @@ html[data-theme="dark"] .snow-noise::before {
 
 .company-tile:hover,
 .company-tile:focus-visible {
-  background-color: var(--accent);
+  /* نارنجی تیره‌تر از accent پایه تا کنتراست متن سفید بالای ۴.۵ بماند. */
+  background-color: #c63f28;
   color: #ffffff;
   box-shadow:
     inset 0 0 0 999px rgb(0 0 0 / 8%),
@@ -130,6 +169,16 @@ html[data-theme="dark"] .company-tile:focus-visible {
   box-shadow:
     inset 0 0 0 999px rgb(0 0 0 / 10%),
     0 14px 30px rgb(0 0 0 / 32%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-tile,
+  .company-tile-logo-frame,
+  .company-tile-details,
+  .company-tile .logo {
+    transition: none !important;
+  }
+
 }
 
 @media (prefers-color-scheme: dark) {

@@ -19,7 +19,7 @@ export type ReviewSortKey = (typeof SORT_OPTIONS)[number]["key"];
 
 /** where مشترک بخش «تجربه‌ها» لندینگ و صفحهٔ reviews — فقط نظرات approved */
 export function getReviewWhere(params: { company?: string; tag?: string }) {
-  const where: Record<string, unknown> = { status: "approved" };
+  const where: Record<string, unknown> = { status: "approved", parentId: null };
   if (params.company) {
     where.companyId = params.company;
   }

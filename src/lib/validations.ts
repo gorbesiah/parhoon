@@ -52,6 +52,12 @@ export const createReviewSchema = z.object({
   overallRating: z.number().int().min(1).max(5).optional().nullable(),
 });
 
+export const createReplySchema = z.object({
+  parentId: z.string().trim().min(1, "شناسه نظر نامعتبر است"),
+  content: z.string().trim().min(10, "متن پاسخ باید حداقل ۱۰ کاراکتر باشد").max(2000, "متن پاسخ بیش از حد بلند است"),
+  isAnonymous: z.boolean().optional().default(false),
+});
+
 export const createCompanySchema = z.object({
   name: z.string().trim().min(2, "نام شرکت باید حداقل ۲ کاراکتر باشد"),
   nameEn: z.string().trim().optional().nullable(),
@@ -115,6 +121,7 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+export type CreateReplyInput = z.infer<typeof createReplySchema>;
 export type CreateCompanyInput = z.infer<typeof createCompanySchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ModerateReviewInput = z.infer<typeof moderateReviewSchema>;

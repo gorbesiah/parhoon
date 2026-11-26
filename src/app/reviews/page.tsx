@@ -5,7 +5,8 @@ import Link from "next/link";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 import Reveal from "@/components/motion/Reveal";
 import ReviewScroller from "@/components/ReviewScroller";
-import ReviewFilterBar from "@/components/ReviewFilterBar";
+import ReviewChipFilter from "@/components/ReviewChipFilter";
+import ReviewThread from "@/components/ReviewThread";
 import LikeButton from "@/components/LikeButton";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
@@ -14,6 +15,17 @@ import { getSession } from "@/lib/session";
 interface ReviewsPageProps {
   searchParams: Promise<{ page?: string; company?: string; tag?: string; sort?: string; review?: string }>;
 }
+
+const replySelect = {
+  where: { status: "approved" },
+  orderBy: { createdAt: "asc" },
+  select: {
+    id: true,
+    content: true,
+    isAnonymous: true,
+    user: { select: { displayName: true, publicId: true } },
+  },
+} as const;
 
 async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: string; company?: string; tag?: string; sort?: string; review?: string }> }) {
   const { page = "1", company, tag, sort, review: targetReviewId } = await searchParams;
@@ -30,6 +42,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
       include: {
         company: { select: { id: true, name: true } },
         user: { select: { displayName: true, publicId: true } },
+        replies: replySelect,
         _count: { select: { likes: true } },
       },
       orderBy: getReviewOrderBy(sort),
@@ -51,10 +64,11 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
   let visibleReviews = reviews;
   if (targetReviewId && !reviews.some((review) => review.id === targetReviewId)) {
     const target = await prisma.review.findFirst({
-      where: { id: targetReviewId, status: "approved" },
+      where: { id: targetReviewId, status: "approved", parentId: null },
       include: {
         company: { select: { id: true, name: true } },
         user: { select: { displayName: true, publicId: true } },
+        replies: replySelect,
         _count: { select: { likes: true } },
       },
     });
@@ -78,13 +92,12 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
     <Reveal className="space-y-6">
       <ReviewScroller />
       <div className="bg-white border border-line rounded-[2px] p-6">
-        <ReviewFilterBar
-          company={company}
-          companyName={selectedCompany?.name}
-          tag={tag}
-          sort={sort}
-          basePath="/reviews"
-        />
+        <ReviewChipFilter tag={tag} sort={sort} basePath="/reviews" company={company} />
+        {selectedCompany?.name && (
+          <p className="mt-3 text-xs text-muted">
+            شرکت: <span className="font-medium text-ink">{selectedCompany.name}</span>
+          </p>
+        )}
       </div>
 
       {reviews.length === 0 ? (
@@ -95,10 +108,9 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
         <div>
           <div className="space-y-4">
             {visibleReviews.map((review) => (
-              <Link
+              <article
                 key={review.id}
                 id={`review-${review.id}`}
-                href={`/reviews?company=${review.companyId}&review=${review.id}#review-${review.id}`}
                 className="block bg-white border border-line rounded-[2px] p-5 hover:border-accent transition-colors scroll-mt-28"
               >
                 <div className="flex flex-wrap items-center gap-3 mb-3 text-sm text-muted font-vazirmatn">
@@ -108,9 +120,12 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                       : review.user?.publicId || "کاربر"}
                   </span>
                   <span className="text-muted">•</span>
-                  <span className="font-medium text-ink">
+                  <Link
+                    href={`/company/${review.company.id}#review-${review.id}`}
+                    className="font-medium text-ink hover:text-accent-deep"
+                  >
                     {review.company.name}
-                  </span>
+                  </Link>
                   {/* rumor/other بدون امتیاز است: هیچ نشانه‌ای نمایش داده نمی‌شود */}
                   {review.overallRating !== null && review.overallRating !== undefined && (
                     <>
@@ -131,7 +146,15 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                   </span>
                 </div>
                 <p className="text-ink line-clamp-3 text-base font-vazirmatn">{review.content}</p>
-              </Link>
+                <ReviewThread
+                  parentId={review.id}
+                  replies={review.replies}
+                  isAuthenticated={Boolean(userId)}
+                  loginHref={`/login?callbackUrl=${encodeURIComponent(
+                    `/company/${review.company.id}#review-${review.id}`,
+                  )}`}
+                />
+              </article>
             ))}
           </div>
 

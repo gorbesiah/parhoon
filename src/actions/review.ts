@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { createReviewSchema } from "@/lib/validations";
+import { createReviewSchema, createReplySchema } from "@/lib/validations";
 
 export async function createReview(formData: FormData) {
   const userId = await getSession();
@@ -73,6 +73,74 @@ export async function createReview(formData: FormData) {
   revalidatePath("/admin");
 
   return { success: true, reviewId: review.id };
+}
+
+/**
+ * ثبت پاسخ عمومی روی یک نظر سطح‌بالا.
+ * پاسخ‌ها همیشه در وضعیت «در انتظار تأیید» ذخیره می‌شوند و تا تأیید
+ * مدیر در هیچ صفحهٔ عمومی نمایش داده نمی‌شوند.
+ */
+export async function createReply(formData: FormData) {
+  const rawParentId = formData.get("parentId");
+  const parentId = typeof rawParentId === "string" ? rawParentId.trim() : "";
+  const rawContent = formData.get("content");
+  const content = typeof rawContent === "string" ? rawContent : "";
+  const anonymousValue = formData.get("isAnonymous");
+  const isAnonymous = anonymousValue === "true" || anonymousValue === "on";
+
+  const parsed = createReplySchema.safeParse({ parentId, content, isAnonymous });
+  if (!parsed.success) {
+    return { success: false, errors: parsed.error.flatten().fieldErrors };
+  }
+
+  // شرکت همیشه از نظر والد گرفته می‌شود و به ورودی کاربر اعتماد نمی‌شود.
+  const parent = await prisma.review.findUnique({
+    where: { id: parsed.data.parentId },
+    select: { id: true, companyId: true, parentId: true, status: true },
+  });
+
+  if (!parent) {
+    return { success: false, errors: { parentId: ["نظر یافت نشد"] } };
+  }
+
+  const userId = await getSession();
+  if (!userId) {
+    redirect(
+      `/login?callbackUrl=${encodeURIComponent(`/company/${parent.companyId}`)}`,
+    );
+  }
+
+  // پاسخ به پاسخ مجاز نیست؛ فقط نظرهای سطح‌بالا پاسخ‌پذیرند.
+  if (parent.parentId) {
+    return {
+      success: false,
+      errors: { parentId: ["پاسخ به پاسخ مجاز نیست"] },
+    };
+  }
+
+  if (parent.status !== "approved") {
+    return { success: false, errors: { parentId: ["نظر یافت نشد"] } };
+  }
+
+  const reply = await prisma.review.create({
+    data: {
+      content: parsed.data.content.trim(),
+      tag: "other",
+      status: "pending",
+      isAnonymous: parsed.data.isAnonymous,
+      overallRating: null,
+      parentId: parent.id,
+      companyId: parent.companyId,
+      userId,
+    },
+  });
+
+  revalidatePath("/");
+  revalidatePath(`/company/${parent.companyId}`);
+  revalidatePath("/reviews");
+  revalidatePath("/admin");
+
+  return { success: true, replyId: reply.id };
 }
 
 type ToggleLikeResult =

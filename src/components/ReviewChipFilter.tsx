@@ -6,12 +6,21 @@ import { SORT_OPTIONS, TAG_FILTER_OPTIONS } from "@/lib/review-filters";
 interface ReviewChipFilterProps {
   tag?: string;
   sort?: string;
+  /** مسیر پایه‌ای که فیلتر روی آن اعمال می‌شود (پیش‌فرض: صفحهٔ اصلی) */
+  basePath?: string;
+  /** اگر فیلتر شرکت فعال باشد، شناسهٔ آن حفظ می‌شود */
+  company?: string;
 }
 
 const CHIP_CLASS =
   "rounded-[2px] border px-3 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
 
-export default function ReviewChipFilter({ tag, sort }: ReviewChipFilterProps) {
+export default function ReviewChipFilter({
+  tag,
+  sort,
+  basePath = "/",
+  company,
+}: ReviewChipFilterProps) {
   const router = useRouter();
   const activeSort = sort ?? "newest";
 
@@ -19,8 +28,9 @@ export default function ReviewChipFilter({ tag, sort }: ReviewChipFilterProps) {
     const params = new URLSearchParams();
     if (nextTag) params.set("tag", nextTag);
     if (nextSort !== "newest") params.set("sort", nextSort);
+    if (company) params.set("company", company);
     const query = params.toString();
-    router.replace(query ? `/?${query}` : "/", { scroll: false });
+    router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
   }
 
   return (

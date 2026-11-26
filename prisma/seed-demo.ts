@@ -19,6 +19,11 @@ const demoCompanies = [
     nameEn: "Kavir Imaginary Makers",
     slug: "seed-kavir-imaginary-makers",
     description: "مجموعهٔ کاملاً ساختگی برای نمایش تجربه‌های مصاحبه و همکاری",
+    address: "تهران، خیابان نمونه، پلاک ۱۰",
+    phone: "021-00000001",
+    website: "https://example.com/kavir",
+    instagram: "@kavir_demo",
+    linkedin: "kavir-demo",
   },
   {
     key: "c2",
@@ -26,6 +31,11 @@ const demoCompanies = [
     nameEn: "Niloofar Experimental Group",
     slug: "seed-niloofar-experimental",
     description: "شرکت فرضی با داده‌های نمایشی و بدون اطلاعات واقعی",
+    address: "تهران، خیابان آزمایش، پلاک ۲۰",
+    phone: "021-00000002",
+    website: "https://example.com/niloofar",
+    instagram: "@niloofar_demo",
+    linkedin: "niloofar-demo",
   },
   {
     key: "c3",
@@ -33,6 +43,11 @@ const demoCompanies = [
     nameEn: "Sun Sample Workshop",
     slug: "seed-sun-sample-workshop",
     description: "کارگاه ساختگی برای بررسی چیدمان نظرات و امتیازها",
+    address: "تهران، خیابان نمونه‌ورز، پلاک ۳۰",
+    phone: "021-00000003",
+    website: "https://example.com/sun-sample",
+    instagram: "@sun_sample_demo",
+    linkedin: "sun-sample-demo",
   },
   {
     key: "c4",
@@ -40,6 +55,11 @@ const demoCompanies = [
     nameEn: "Paper Constructions Assembly",
     slug: "seed-paper-constructions",
     description: "نهاد نمایشی با نام و محتوای کاملاً خیالی",
+    address: "تهران، خیابان کاغذ، پلاک ۴۰",
+    phone: "021-00000004",
+    website: "https://example.com/paper",
+    instagram: "@paper_demo",
+    linkedin: "paper-demo",
   },
   {
     key: "c5",
@@ -47,6 +67,11 @@ const demoCompanies = [
     nameEn: "Rain Roleplayers Company",
     slug: "seed-rain-roleplayers",
     description: "مجموعهٔ آزمایشی برای مرتب‌سازی پسندیده و پر بحث",
+    address: "تهران، خیابان باران، پلاک ۵۰",
+    phone: "021-00000005",
+    website: "https://example.com/rain-roleplayers",
+    instagram: "@rain_demo",
+    linkedin: "rain-demo",
   },
   {
     key: "c6",
@@ -54,6 +79,11 @@ const demoCompanies = [
     nameEn: "Mahjoor Research Workshop",
     slug: "seed-mahjoor-research",
     description: "کارگاه فرضی با تجربه‌های ترکیبی و بدون اطلاعات اشخاص",
+    address: "تهران، خیابان مهجور، پلاک ۶۰",
+    phone: "021-00000006",
+    website: "https://example.com/mahjoor",
+    instagram: "@mahjoor_demo",
+    linkedin: "mahjoor-demo",
   },
   {
     key: "c7",
@@ -61,6 +91,11 @@ const demoCompanies = [
     nameEn: "Banafsheh Storymakers",
     slug: "seed-banafsheh-storymakers",
     description: "شرکت داستانی و ساختگی برای محتوای نمایشی چینه",
+    address: "تهران، خیابان بنفشه، پلاک ۷۰",
+    phone: "021-00000007",
+    website: "https://example.com/banafsheh",
+    instagram: "@banafsheh_demo",
+    linkedin: "banafsheh-demo",
   },
   {
     key: "c8",
@@ -68,6 +103,11 @@ const demoCompanies = [
     nameEn: "Imaginary Measurements Group",
     slug: "seed-imaginary-measurements",
     description: "گروه نمایشی برای بررسی امتیازهای پیوسته و ترکیبی",
+    address: "تهران، خیابان سنجش، پلاک ۸۰",
+    phone: "021-00000008",
+    website: "https://example.com/imaginary-measurements",
+    instagram: "@measurements_demo",
+    linkedin: "imaginary-measurements-demo",
   },
   {
     key: "c9",
@@ -75,6 +115,11 @@ const demoCompanies = [
     nameEn: "Chromatic Futurists",
     slug: "seed-chromatic-futurists",
     description: "مجموعهٔ فرضی برای داده‌های متنوع و کاملاً ساختگی",
+    address: "تهران، خیابان رنگین، پلاک ۹۰",
+    phone: "021-00000009",
+    website: "https://example.com/chromatic-futurists",
+    instagram: "@chromatic_demo",
+    linkedin: "chromatic-futurists-demo",
   },
   {
     key: "c10",
@@ -82,6 +127,11 @@ const demoCompanies = [
     nameEn: "Fictional Events Institute",
     slug: "seed-fictional-events-institute",
     description: "مؤسسهٔ نمایشی با نظرات تأییدشدهٔ افزوده‌شونده",
+    address: "تهران، خیابان رویداد، پلاک ۱۰۰",
+    phone: "021-00000010",
+    website: "https://example.com/fictional-events",
+    instagram: "@fictional_events_demo",
+    linkedin: "fictional-events-demo",
   },
 ] as const;
 
@@ -153,6 +203,11 @@ async function main() {
           nameEn: company.nameEn,
           slug: company.slug,
           description: company.description,
+          address: company.address,
+          phone: company.phone,
+          website: company.website,
+          instagram: company.instagram,
+          linkedin: company.linkedin,
           isActive: true,
         },
         create: {
@@ -161,11 +216,11 @@ async function main() {
           nameEn: company.nameEn,
           slug: company.slug,
           description: company.description,
-          address: null,
-          phone: null,
-          website: null,
-          instagram: null,
-          linkedin: null,
+          address: company.address,
+          phone: company.phone,
+          website: company.website,
+          instagram: company.instagram,
+          linkedin: company.linkedin,
           isActive: true,
         },
       }),
@@ -291,7 +346,7 @@ async function main() {
 
   console.log(
     `Demo seed ready: ${companies.length} companies, ${reviews.length} reviews, ` +
-      `${users.length} synthetic users. Existing records were not changed or deleted.`,
+      `${users.length} synthetic users. Demo rows are upserted; unrelated records are untouched.`,
   );
 }
 

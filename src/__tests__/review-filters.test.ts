@@ -6,14 +6,24 @@ describe("getReviewWhere", () => {
     expect(getReviewWhere({}).status).toBe("approved");
   });
 
+  it("only returns top-level reviews (replies are rendered under their parent)", () => {
+    expect(getReviewWhere({}).parentId).toBeNull();
+  });
+
   it("adds company and tag filters when provided", () => {
     const where = getReviewWhere({ company: "c1", tag: "work" });
-    expect(where).toEqual({ status: "approved", companyId: "c1", tag: "work" });
+    expect(where).toEqual({
+      status: "approved",
+      parentId: null,
+      companyId: "c1",
+      tag: "work",
+    });
   });
 
   it("ignores empty values", () => {
     expect(getReviewWhere({ company: "", tag: "" })).toEqual({
       status: "approved",
+      parentId: null,
     });
   });
 });
