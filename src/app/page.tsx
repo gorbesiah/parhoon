@@ -9,13 +9,13 @@ import { BentoGrid } from "@/components/ui/bento-grid";
 import { Marquee } from "@/components/ui/marquee";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { RatingBarDisplay } from "@/components/RatingBar";
-import ReviewFilterBar from "@/components/ReviewFilterBar";
+import ReviewChipFilter from "@/components/ReviewChipFilter";
 import LikeButton from "@/components/LikeButton";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
 
 interface HomePageProps {
-  searchParams: Promise<{ q?: string; tag?: string; company?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; tag?: string; sort?: string }>;
 }
 
 function average(values: number[]): number | null {
@@ -68,7 +68,7 @@ async function CompaniesSection() {
       },
     },
     orderBy: { createdAt: "desc" },
-    take: 12,
+    take: 14,
   });
 
   if (companies.length === 0) {
@@ -93,7 +93,7 @@ async function CompaniesSection() {
             </p>
           </div>
         </div>
-        <Reveal className="company-grid company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+        <Reveal className="company-grid company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
           {companies.map((company, idx) => {
             const bg = idx % 3 === 0 ? "#e7dfd2" : idx % 3 === 1 ? "#d4c8b8" : "#b8aa96";
             const rated = company.reviews.filter(
@@ -141,16 +141,12 @@ async function CompaniesSection() {
 
 async function LatestReviewsSection({
   activeTag,
-  company,
   sort,
-  companyName,
 }: {
   activeTag?: string;
-  company?: string;
   sort?: string;
-  companyName?: string;
 }) {
-  const where = getReviewWhere({ company, tag: activeTag });
+  const where = getReviewWhere({ tag: activeTag });
   const userId = await getSession();
 
   const [reviews, total, likedRows] = await Promise.all([
@@ -189,13 +185,7 @@ async function LatestReviewsSection({
             </div>
           </div>
           <div className="mb-[25px]">
-            <ReviewFilterBar
-              company={company}
-              companyName={companyName}
-              tag={activeTag}
-              sort={sort}
-              basePath="/"
-            />
+            <ReviewChipFilter tag={activeTag} sort={sort} />
           </div>
           <div className="review-list border-t-[2px] border-ink">
             {reviews.map((review, idx) => {
@@ -358,17 +348,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 }
 
 async function HomeContent({ searchParams }: HomePageProps) {
-  const { q, tag, company, sort } = await searchParams;
-
-  // نام شرکت انتخاب‌شده برای نمایش در فیلتر
-  const companyName = company
-    ? (
-        await prisma.company.findUnique({
-          where: { id: company },
-          select: { name: true },
-        })
-      )?.name
-    : undefined;
+  const { q, tag, sort } = await searchParams;
 
   return q ? (
     <div className="page-container py-[86px] text-center">
@@ -397,12 +377,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
         <CompaniesSection />
       </Suspense>
       <Suspense fallback={<div className="bg-paper h-[300px] flex items-center justify-center text-muted" />}>
-        <LatestReviewsSection
-          activeTag={tag}
-          company={company}
-          sort={sort}
-          companyName={companyName}
-        />
+        <LatestReviewsSection activeTag={tag} sort={sort} />
       </Suspense>
       <AboutSection />
     </>

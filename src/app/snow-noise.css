@@ -73,6 +73,11 @@ html[data-theme="dark"] .snow-noise::before {
 }
 
 .company-tile .logo {
+  display: block;
+  width: 130%;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
   transform: scale(1.08);
   transform-origin: center;
   transition: transform 220ms ease;
@@ -84,12 +89,9 @@ html[data-theme="dark"] .snow-noise::before {
   transform: scale(1);
 }
 
-.company-tile-rating [aria-hidden="true"] {
-  gap: clamp(2px, 0.35vw, 4px);
-}
-
-.company-tile-rating [aria-hidden="true"] > span {
-  width: clamp(10px, 2.2vw, 18px) !important;
+.company-tile-rating [data-rating-track] {
+  width: clamp(54px, 6vw, 72px) !important;
+  background-color: var(--line);
 }
 
 .company-tile:hover,
@@ -109,13 +111,13 @@ html[data-theme="dark"] .snow-noise::before {
   text-shadow: 0 1px 1px rgb(0 0 0 / 28%);
 }
 
-.company-tile:hover .company-tile-rating [aria-hidden="true"] > span,
-.company-tile:focus-visible .company-tile-rating [aria-hidden="true"] > span {
+.company-tile:hover .company-tile-rating [data-rating-track],
+.company-tile:focus-visible .company-tile-rating [data-rating-track] {
   background-color: rgb(255 255 255 / 30%);
 }
 
-.company-tile:hover .company-tile-rating [aria-hidden="true"] > span > span,
-.company-tile:focus-visible .company-tile-rating [aria-hidden="true"] > span > span {
+.company-tile:hover .company-tile-rating [data-rating-fill],
+.company-tile:focus-visible .company-tile-rating [data-rating-fill] {
   background-color: #ffffff;
 }
 

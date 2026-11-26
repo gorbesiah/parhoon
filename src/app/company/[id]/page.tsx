@@ -63,7 +63,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
       },
     },
     orderBy: { createdAt: "desc" },
-    take: 4,
+    take: 7,
   });
 
   const approvedReviews = company.reviews;
@@ -224,7 +224,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
                 </h2>
               </div>
             </div>
-            <div className="company-tile-grid grid grid-cols-2 lg:grid-cols-4">
+            <div className="company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
               {relatedCompanies.map((relatedCompany) => {
                 const rated = relatedCompany.reviews.filter(
                   (review) =>

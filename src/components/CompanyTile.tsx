@@ -36,8 +36,8 @@ export default function CompanyTile({
       className="company-tile snow-noise group relative block overflow-hidden text-center font-black tracking-[-1.5px]"
       data-background={background}
     >
-      <div className="company-tile-content flex h-full flex-col items-center justify-between px-3 py-5">
-        <div className="company-tile-logo-slot flex w-full justify-center pt-[8%]">
+      <div className="company-tile-content flex h-full flex-col items-center justify-end px-3 py-5">
+        <div className="company-tile-logo-slot absolute inset-0 flex items-center justify-center">
           <CompanyTileLogo
             src={company.logoUrl}
             name={company.name}

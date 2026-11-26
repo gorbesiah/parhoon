@@ -14,9 +14,8 @@ interface RatingBarDisplayProps {
 }
 
 /**
- * نمایش امتیاز: پنج سگمنت خطی (radius برند) با fill توکن accent روی track توکن line
- * و کنارش فقط «X از ۵» با ارقام فارسی. اگر value خالی باشد (rumor/other)
- * هیچ چیزی نمایش داده نمی‌شود.
+ * نمایش امتیاز: یک خط پیوسته با پرشدگی نسبتی، سرتیغ رادیکال و
+ * برچسب «X از ۵». اگر value خالی باشد هیچ چیزی نمایش داده نمی‌شود.
  */
 export function RatingBarDisplay({
   value,
@@ -27,27 +26,27 @@ export function RatingBarDisplay({
     return null;
   }
   const label = toPersianDigits(value.toFixed(decimalPlaces));
+  const percentage = Math.max(0, Math.min(100, (value / 5) * 100));
+
   return (
     <span
       className={cn("inline-flex items-center gap-2", className)}
       role="img"
       aria-label={`${label} از ۵`}
     >
-      <span className="flex items-center gap-[3px]" aria-hidden="true">
-        {SEGMENTS.map((step) => {
-          const fill = Math.max(0, Math.min(1, value - (step - 1)));
-          return (
-            <span
-              key={step}
-              className="h-[6px] w-[18px] overflow-hidden rounded-[2px] bg-line"
-            >
-              <span
-                className="block h-full rounded-[2px] bg-accent"
-                style={{ width: `${fill * 100}%` }}
-              />
-            </span>
-          );
-        })}
+      <span
+        data-rating-track
+        aria-hidden="true"
+        className="relative block h-[6px] w-[72px] rounded-[2px] bg-line"
+      >
+        <span
+          data-rating-fill
+          className="block h-full rounded-[2px] bg-accent"
+          style={{ width: `${percentage}%` }}
+        />
+        <span className="absolute -end-[5px] -top-[5px] text-[7px] leading-none text-accent">
+          ◆
+        </span>
       </span>
       <span className="whitespace-nowrap text-xs font-medium text-ink">
         {label} از ۵
@@ -64,8 +63,8 @@ interface RatingBarInputProps {
 }
 
 /**
- * ثبت امتیاز ۱ تا ۵: سگمنت‌ها با کلیک و کلیدهای جهت‌دار/Home/End انتخاب می‌شوند
- * (role=radiogroup با focus روی گزینهٔ انتخابی).
+ * ثبت امتیاز ۱ تا ۵: پنج گام قابل کلیک روی یک track پیوسته.
+ * با کلیدهای جهت‌دار/Home/End انتخاب می‌شود.
  */
 export function RatingBarInput({
   value,
@@ -97,34 +96,39 @@ export function RatingBarInput({
   }
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="flex items-center gap-[3px] py-2"
-    >
-      {SEGMENTS.map((step) => {
-        const checked = value === step;
-        return (
-          <button
-            key={step}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            aria-label={`${toPersianDigits(step)}`}
-            ref={(el) => {
-              refs.current[step - 1] = el;
-            }}
-            tabIndex={checked || (value === null && step === 1) ? 0 : -1}
-            onClick={() => select(step)}
-            onKeyDown={(event) => handleKey(event)}
-            className={cn(
-              "h-3 w-[30px] rounded-[2px] transition-colors outline-none",
-              "focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
-              step <= (value ?? 0) ? "bg-accent" : "bg-line hover:bg-accent/40",
-            )}
-          />
-        );
-      })}
+    <div className="flex items-center gap-2 py-2">
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="flex h-3 w-[150px] overflow-hidden rounded-[2px] bg-line"
+      >
+        {SEGMENTS.map((step) => {
+          const checked = value === step;
+          return (
+            <button
+              key={step}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-label={toPersianDigits(step)}
+              ref={(el) => {
+                refs.current[step - 1] = el;
+              }}
+              tabIndex={checked || (value === null && step === 1) ? 0 : -1}
+              onClick={() => select(step)}
+              onKeyDown={(event) => handleKey(event)}
+              className={cn(
+                "h-full min-w-0 flex-1 border-l border-white/45 outline-none first:border-l-0",
+                "focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                step <= (value ?? 0) ? "bg-accent" : "bg-line hover:bg-accent/40",
+              )}
+            />
+          );
+        })}
+      </div>
+      <span aria-hidden="true" className="-ms-1 text-[7px] leading-none text-accent">
+        ◆
+      </span>
     </div>
   );
 }
