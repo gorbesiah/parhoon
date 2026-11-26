@@ -3,45 +3,48 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 import Reveal from "@/components/motion/Reveal";
-import { cn } from "@/lib/cn";
 import ReviewScroller from "@/components/ReviewScroller";
+import ReviewFilterBar from "@/components/ReviewFilterBar";
+import LikeButton from "@/components/LikeButton";
+import { RatingBarDisplay } from "@/components/RatingBar";
+import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
+import { getSession } from "@/lib/session";
 
 interface ReviewsPageProps {
-  searchParams: Promise<{ page?: string; company?: string; tag?: string; review?: string }>;
+  searchParams: Promise<{ page?: string; company?: string; tag?: string; sort?: string; review?: string }>;
 }
 
-async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: string; company?: string; tag?: string; review?: string }> }) {
-  const { page = "1", company, tag, review: targetReviewId } = await searchParams;
+async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: string; company?: string; tag?: string; sort?: string; review?: string }> }) {
+  const { page = "1", company, tag, sort, review: targetReviewId } = await searchParams;
   const pageNum = Math.max(1, parseInt(page) || 1);
   const perPage = 20;
   const skip = (pageNum - 1) * perPage;
 
-  const where: Record<string, unknown> = {
-    status: "approved",
-  };
+  const where = getReviewWhere({ company, tag });
+  const userId = await getSession();
 
-  if (company) {
-    where.companyId = company;
-  }
-  if (tag) {
-    where.tag = tag;
-  }
-
-  const [reviews, total] = await Promise.all([
+  const [reviews, total, likedRows, selectedCompany] = await Promise.all([
     prisma.review.findMany({
       where,
       include: {
         company: { select: { id: true, name: true } },
         user: { select: { displayName: true, publicId: true } },
+        _count: { select: { likes: true } },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: getReviewOrderBy(sort),
       skip,
       take: perPage,
     }),
     prisma.review.count({ where }),
+    userId
+      ? prisma.reviewLike.findMany({ where: { userId }, select: { reviewId: true } })
+      : Promise.resolve([]),
+    company
+      ? prisma.company.findUnique({ where: { id: company }, select: { name: true } })
+      : Promise.resolve(null),
   ]);
+  const likedIds = new Set(likedRows.map((row) => row.reviewId));
 
   // اگر کاربر از صفحهٔ اصلی روی یک نظر مشخص کلیک کرده باشد، آن نظر باید
   // حتی اگر در این صفحه نبود هم در بالای فهرست دیده شود.
@@ -52,6 +55,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
       include: {
         company: { select: { id: true, name: true } },
         user: { select: { displayName: true, publicId: true } },
+        _count: { select: { likes: true } },
       },
     });
     if (target) {
@@ -61,67 +65,26 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
 
   const totalPages = Math.ceil(total / perPage);
 
-  const companies = await prisma.company.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
-
-  const tags = [
-    { key: "work", label: "تجربه کاری" },
-    { key: "interview", label: "تجربه مصاحبه" },
-    { key: "rumor", label: "شنیده‌ها" },
-    { key: "other", label: "سایر" },
-  ];
+  const pageQuery = (page: number) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    if (company) params.set("company", company);
+    if (tag) params.set("tag", tag);
+    if (sort) params.set("sort", sort);
+    return `/reviews?${params.toString()}`;
+  };
 
   return (
     <Reveal className="space-y-6">
       <ReviewScroller />
       <div className="bg-white border border-line rounded-[2px] p-6">
-        <form method="GET" className="flex flex-wrap gap-4 items-end">
-          <div className="flex-1 min-w-[200px]">
-            <label htmlFor="filter-company" className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
-              فیلتر بر اساس شرکت
-            </label>
-            <select
-              id="filter-company"
-              name="company"
-              defaultValue={company ?? ""}
-              className="w-full border border-line rounded-[2px] px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-            >
-              <option value="">همه شرکت‌ها</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex-1 min-w-[180px]">
-            <label htmlFor="filter-tag" className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
-              فیلتر بر اساس تگ
-            </label>
-            <select
-              id="filter-tag"
-              name="tag"
-              defaultValue={tag ?? ""}
-              className="w-full border border-line rounded-[2px] px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-            >
-              <option value="">همه تگ‌ها</option>
-              {tags.map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="submit"
-            className={cn(buttonVariants(), "px-6 py-2.5 hover:bg-accent")}
-          >
-            اعمال فیلتر
-          </button>
-        </form>
+        <ReviewFilterBar
+          company={company}
+          companyName={selectedCompany?.name}
+          tag={tag}
+          sort={sort}
+          basePath="/reviews"
+        />
       </div>
 
       {reviews.length === 0 ? (
@@ -138,7 +101,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                 href={`/reviews?company=${review.companyId}&review=${review.id}#review-${review.id}`}
                 className="block bg-white border border-line rounded-[2px] p-5 hover:border-accent transition-colors scroll-mt-28"
               >
-                <div className="flex flex-wrap items-start gap-3 mb-3 text-sm text-muted font-vazirmatn">
+                <div className="flex flex-wrap items-center gap-3 mb-3 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">
                     {review.isAnonymous
                       ? "کاربر ناشناس"
@@ -148,16 +111,24 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                   <span className="font-medium text-ink">
                     {review.company.name}
                   </span>
-                  <span className="text-muted">•</span>
-                  <span className="font-medium text-ink">
-                    {review.overallRating !== null && review.overallRating !== undefined
-                      ? `${toPersianDigits(review.overallRating)} از ۵`
-                      : "بدون امتیاز"}
-                  </span>
+                  {/* rumor/other بدون امتیاز است: هیچ نشانه‌ای نمایش داده نمی‌شود */}
+                  {review.overallRating !== null && review.overallRating !== undefined && (
+                    <>
+                      <span className="text-muted">•</span>
+                      <RatingBarDisplay value={review.overallRating} />
+                    </>
+                  )}
                   <span className="text-muted">•</span>
                   <span>{getTagLabel(review.tag)}</span>
                   <span className="text-muted">•</span>
                   <span>{new Date(review.createdAt).toLocaleDateString("fa-IR")}</span>
+                  <span className="ms-auto">
+                    <LikeButton
+                      reviewId={review.id}
+                      liked={likedIds.has(review.id)}
+                      count={review._count.likes}
+                    />
+                  </span>
                 </div>
                 <p className="text-ink line-clamp-3 text-base font-vazirmatn">{review.content}</p>
               </Link>
@@ -170,7 +141,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                 <PaginationItem>
                   {pageNum > 1 && (
                     <PaginationLink
-                      href={`/reviews?page=${pageNum - 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
+                      href={pageQuery(pageNum - 1)}
                       size="default"
                       aria-label="صفحه قبلی"
                       className="px-4 font-vazirmatn"
@@ -187,7 +158,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                 <PaginationItem>
                   {pageNum < totalPages && (
                     <PaginationLink
-                      href={`/reviews?page=${pageNum + 1}${company ? `&company=${company}` : ""}${tag ? `&tag=${tag}` : ""}`}
+                      href={pageQuery(pageNum + 1)}
                       size="default"
                       aria-label="صفحه بعدی"
                       className="px-4 font-vazirmatn"

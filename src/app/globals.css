@@ -333,11 +333,12 @@ textarea::placeholder {
   border-color: var(--ink);
 }
 
-/* Highlight for the review opened from the landing page */
+/* Highlight for the review opened from the landing page (removed after ~2s) */
 .review-target {
   scroll-margin-top: 110px;
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 2px rgba(214, 75, 50, 0.25);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .theme-toggle {

@@ -6,7 +6,7 @@ import { Metadata } from "next";
 import { toPersianDigits, toPersianNumber } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
-import { NumberTicker } from "@/components/ui/number-ticker";
+import { RatingBarDisplay } from "@/components/RatingBar";
 import Reveal from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
 
@@ -136,12 +136,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                 <p className="text-sm text-muted mt-1">
                   {company.weightedAvg !== null ? (
                     <>
-                      <NumberTicker
-                        value={company.weightedAvg}
-                        decimalPlaces={1}
-                        delay={Math.min(index * 0.04, 0.4)}
-                        className="text-inherit font-medium"
-                      />{" "}
+                      <RatingBarDisplay value={company.weightedAvg} decimalPlaces={1} />
                       میانگین وزنی ({toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, {toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)
                     </>
                   ) : (

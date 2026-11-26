@@ -106,40 +106,35 @@ describe("verify email schema", () => {
 });
 
 describe("create review schema", () => {
-  it("accepts a valid work review with criteria ratings", () => {
+  it("accepts a valid work review with a single overall rating", () => {
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
       content: "محیط کار خوب بود و 동료ها خوب بودند.",
       tag: "work",
       isAnonymous: false,
-      criteriaRatings: {
-        "technical-level": 4,
-        "workflow-quality": 5,
-      },
+      overallRating: 4,
     });
     expect(result.success).toBe(true);
   });
 
-  it("accepts a valid interview review with criteria ratings", () => {
+  it("accepts a valid interview review with a single overall rating", () => {
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
       content: "مصاحبه منظم و حرفه‌ای بود.",
       tag: "interview",
-      criteriaRatings: {
-        "question-relevance": 4,
-        "boundary-respect": 5,
-      },
+      overallRating: 5,
     });
     expect(result.success).toBe(true);
   });
 
-  it("rejects a work review without criteria ratings", () => {
+  it("accepts a rumor review without any rating", () => {
+    // معیارهای تفصیلی حذف شدند؛ فقط امتیاز کلی وجود دارد و برای rumor/other اختیاری است
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
       content: "متن کافی طولانی برای بررسی است",
-      tag: "work",
+      tag: "rumor",
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it("rejects short content", () => {
@@ -151,11 +146,11 @@ describe("create review schema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects rating out of range", () => {
+  it("rejects overall rating out of range", () => {
     const result = createReviewSchema.safeParse({
       companyId: "clx123abc",
       content: "متن کافی طولانی برای بررسی است",
-      rating: 7,
+      overallRating: 7,
       tag: "work",
     });
     expect(result.success).toBe(false);

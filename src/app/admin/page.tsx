@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import Reveal from "@/components/motion/Reveal";
+import CompanyLogoUpload from "@/components/CompanyLogoUpload";
 
 async function checkAdminAccess() {
   const userId = await getSession();
@@ -62,9 +63,13 @@ async function CompaniesList() {
                 {company.instagram && <span>اینستاگرام: {company.instagram}</span>}
                 {company.linkedin && <span>لینکدین: {company.linkedin}</span>}
               </div>
+              <CompanyLogoUpload
+                companyId={company.id}
+                currentLogo={company.logoUrl}
+              />
               <a
                 href={`/company/${company.id}`}
-                className="mt-2 inline-block text-sm text-accent-deep hover:underline font-medium font-vazirmatn"
+                className="mt-3 inline-block text-sm text-accent-deep hover:underline font-medium font-vazirmatn"
               >
                 مشاهده صفحه شرکت
               </a>

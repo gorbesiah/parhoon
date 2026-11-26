@@ -10,7 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { NumberTicker } from "@/components/ui/number-ticker";
 import Reveal from "@/components/motion/Reveal";
 import CompanyLogo from "@/components/CompanyLogo";
-import { getTagLabel, toPersianDigits } from "@/lib/utils";
+import ReviewScroller from "@/components/ReviewScroller";
+import LikeButton from "@/components/LikeButton";
+import { RatingBarDisplay } from "@/components/RatingBar";
+import { getTagLabel } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -35,6 +38,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
           user: {
             select: { displayName: true, publicId: true },
           },
+          _count: { select: { likes: true } },
         },
       },
     },
@@ -45,6 +49,11 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const approvedReviews = company.reviews;
+
+  const likedRows = userId
+    ? await prisma.reviewLike.findMany({ where: { userId }, select: { reviewId: true } })
+    : [];
+  const likedIds = new Set(likedRows.map((row) => row.reviewId));
 
   // Calculate average overallRating for work and interview separately
   const workReviews = approvedReviews.filter(
@@ -71,10 +80,20 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
+      {/* اسکرول + هایلایت نظر وقتی با #review-<id> وارد صفحه شده‌ایم */}
+      <ReviewScroller />
       <Reveal>
       <div className="bg-white border border-line rounded-[2px] p-6 mb-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-start gap-4">
           <div className="flex-1">
+            {/* جایگاه لوگو همیشه رزرو است؛ بدون لوگو، placeholder نمایش داده می‌شود */}
+            <div className="mb-3">
+              <CompanyLogo
+                src={company.logoUrl ?? "/uploads/companies/placeholder.png"}
+                name={company.name}
+                mono
+              />
+            </div>
             <h1 className="text-3xl font-extrabold text-ink mb-2 font-vazirmatn">
               {company.name}
               {company.nameEn && (
@@ -83,10 +102,6 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
                 </span>
               )}
             </h1>
-            <CompanyLogo
-              name={company.name}
-              mono
-            />
             {company.description && (
               <p className="text-muted mb-4 font-vazirmatn">
                 {company.description}
@@ -193,9 +208,10 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
             {approvedReviews.map((review) => (
               <div
                 key={review.id}
-                className="bg-paper border rounded-[2px] p-4 font-vazirmatn"
+                id={`review-${review.id}`}
+                className="bg-paper border rounded-[2px] p-4 font-vazirmatn scroll-mt-28"
               >
-                <div className="flex items-start gap-3 mb-2 text-sm text-muted">
+                <div className="flex items-center gap-3 mb-2 text-sm text-muted">
                   <span className="font-medium text-ink">
                     {review.isAnonymous
                       ? "کاربر ناشناس"
@@ -203,12 +219,18 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
                   </span>
                   <span className="text-muted">•</span>
                   <span>{getTagLabel(review.tag)}</span>
+                  <span className="ms-auto">
+                    <LikeButton
+                      reviewId={review.id}
+                      liked={likedIds.has(review.id)}
+                      count={review._count.likes}
+                    />
+                  </span>
                 </div>
+                {/* rumor/other بدون امتیاز است: هیچ نشانه‌ای نمایش داده نمی‌شود */}
                 {review.overallRating !== null && (
                   <div className="mb-2">
-                    <span className="font-medium text-ink">
-                      امتیاز کل: {toPersianDigits(review.overallRating)} از ۵
-                    </span>
+                    <RatingBarDisplay value={review.overallRating} />
                   </div>
                 )}
                 <p className="text-ink text-base">{review.content}</p>

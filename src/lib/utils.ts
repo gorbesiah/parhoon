@@ -1,7 +1,7 @@
 export function getTagLabel(tag: string) {
   const tags: Record<string, string> = {
     interview: "تجربه مصاحبه",
-    work: "تجربه کاری",
+    work: "تجربه همکاری",
     rumor: "شنیده‌ها",
     other: "سایر",
   };

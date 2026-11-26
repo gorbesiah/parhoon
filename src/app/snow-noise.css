@@ -1,0 +1,27 @@
+/* Light snow-like grain for earthy tile surfaces.
+   Apply to the tile itself; the pseudo-element stays above the tile background
+   and below the tile content. */
+.snow-noise {
+  position: relative;
+  isolation: isolate;
+}
+
+.snow-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='snow' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='17' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 12 12 12 0 -23'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23snow)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.22;
+}
+
+.snow-noise > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .snow-noise::before {
+  opacity: 0.28;
+}

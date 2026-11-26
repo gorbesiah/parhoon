@@ -82,3 +82,17 @@ export async function createCompany(formData: FormData) {
   revalidatePath("/ranking");
   revalidatePath("/admin");
 }
+
+/** جست‌وجوی شرکت برای فیلتر (محدود به شرکت‌های فعال، حداکثر ۸ نتیجه) */
+export async function searchCompanies(query: string) {
+  const q = query.trim();
+  if (q.length < 2) {
+    return [];
+  }
+  return prisma.company.findMany({
+    where: { isActive: true, name: { contains: q } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+    take: 8,
+  });
+}

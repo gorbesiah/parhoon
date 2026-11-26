@@ -7,19 +7,16 @@ import CompanyTileLogo from "@/components/CompanyTileLogo";
 import Reveal from "@/components/motion/Reveal";
 import { BentoGrid } from "@/components/ui/bento-grid";
 import { Marquee } from "@/components/ui/marquee";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import { ShineBorder } from "@/components/ui/shine-border";
+import { RatingBarDisplay } from "@/components/RatingBar";
+import ReviewFilterBar from "@/components/ReviewFilterBar";
+import LikeButton from "@/components/LikeButton";
+import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
+import { getSession } from "@/lib/session";
 
 interface HomePageProps {
-  searchParams: Promise<{ q?: string; tag?: string }>;
+  searchParams: Promise<{ q?: string; tag?: string; company?: string; sort?: string }>;
 }
-
-const REVIEW_FILTERS = [
-  { key: "", label: "همه تجربه‌ها" },
-  { key: "interview", label: "مصاحبه" },
-  { key: "work", label: "تجربه کاری" },
-  { key: "rumor", label: "شنیده‌ها" },
-];
 
 function average(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -47,9 +44,10 @@ async function ReviewTickerSection() {
     <section aria-label="آخرین امتیازها" className="bg-surface-2 border-b border-line py-[14px] overflow-hidden">
       <Marquee pauseOnHover aria-label="آخرین امتیازها" className="[--gap:2.5rem]">
         {reviews.map((review) => (
-          <span
+          <Link
             key={review.id}
-            className="flex items-center gap-2 text-[11px] font-medium text-muted whitespace-nowrap font-vazirmatn"
+            href={`/company/${review.company.id}#review-${review.id}`}
+            className="flex items-center gap-2 text-[11px] font-medium text-muted whitespace-nowrap font-vazirmatn hover:text-ink"
           >
             <span className="text-ink font-bold">{review.company.name}</span>
             <span aria-hidden="true" className="text-accent-deep">◆</span>
@@ -58,7 +56,7 @@ async function ReviewTickerSection() {
             <span className="text-accent-deep font-bold">
               {toPersianDigits(review.overallRating)} از ۵
             </span>
-          </span>
+          </Link>
         ))}
       </Marquee>
     </section>
@@ -134,21 +132,11 @@ async function CompaniesSection() {
                   <span className="text-[12px] font-bold leading-tight text-ink">
                     {company.name}
                   </span>
-                  <span className="text-[11px] font-medium text-ink">
-                    امتیاز کلی:{" "}
-                    {overallScore !== null && (
-                      <>
-                        <NumberTicker
-                          value={overallScore}
-                          decimalPlaces={1}
-                          delay={Math.min(idx * 0.05, 0.5)}
-                          className="text-inherit font-bold"
-                        />{" "}
-                        از ۵
-                      </>
-                    )}
-                    {overallScore === null && "—"}
-                  </span>
+                  <RatingBarDisplay
+                    value={overallScore}
+                    decimalPlaces={1}
+                    className="justify-center"
+                  />
                   <span className="text-[11px] font-medium text-ink">
                     مصاحبه: {formatScore(interviewScore)} · همکاری: {formatScore(workScore)}
                   </span>
@@ -177,23 +165,36 @@ async function CompaniesSection() {
   );
 }
 
-async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
-  const where: Record<string, unknown> = { status: "approved" };
-  if (activeTag) {
-    where.tag = activeTag;
-  }
+async function LatestReviewsSection({
+  activeTag,
+  company,
+  sort,
+  companyName,
+}: {
+  activeTag?: string;
+  company?: string;
+  sort?: string;
+  companyName?: string;
+}) {
+  const where = getReviewWhere({ company, tag: activeTag });
+  const userId = await getSession();
 
-  const [reviews, total] = await Promise.all([
+  const [reviews, total, likedRows] = await Promise.all([
     prisma.review.findMany({
       where,
       include: {
         company: { select: { id: true, name: true } },
+        _count: { select: { likes: true } },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: getReviewOrderBy(sort),
       take: 12,
     }),
     prisma.review.count({ where }),
+    userId
+      ? prisma.reviewLike.findMany({ where: { userId }, select: { reviewId: true } })
+      : Promise.resolve([]),
   ]);
+  const likedIds = new Set(likedRows.map((row) => row.reviewId));
 
   if (total === 0) {
     return null;
@@ -212,38 +213,30 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
                 تازه‌ترین <br /> روایت‌ها
               </h2>
             </div>
-            <div className="filters flex gap-[7px] flex-wrap">
-              {REVIEW_FILTERS.map((filter) => {
-                const isActive = (activeTag ?? "") === filter.key;
-                return (
-                  <Link
-                    key={filter.key || "all"}
-                    href={filter.key ? `/?tag=${filter.key}` : "/"}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`filter border border-line bg-transparent px-[13px] py-[8px] text-[10px] cursor-pointer hover:bg-ink hover:text-white transition-colors ${
-                      isActive ? "filter-active" : ""
-                    }`}
-                  >
-                    {filter.label}
-                  </Link>
-                );
-              })}
-            </div>
+          </div>
+          <div className="mb-[25px]">
+            <ReviewFilterBar
+              company={company}
+              companyName={companyName}
+              tag={activeTag}
+              sort={sort}
+              basePath="/"
+            />
           </div>
           <div className="review-list border-t-[2px] border-ink">
             {reviews.map((review, idx) => {
               const tags =
                 review.tag === "work"
-                  ? ["تجربه کار", "تجربه کاری"]
+                  ? ["تجربه همکاری"]
                   : review.tag === "interview"
-                  ? ["تجربه مصاحبه", "مصاحبه"]
+                  ? ["تجربه مصاحبه"]
                   : review.tag === "rumor"
                   ? ["شنیده‌ها"]
                   : ["سایر"];
               return (
                 <Link
                   key={review.id}
-                  href={`/reviews?company=${review.company.id}&review=${review.id}#review-${review.id}`}
+                  href={`/company/${review.company.id}#review-${review.id}`}
                   className="review grid grid-cols-[44px_1fr] md:grid-cols-[70px_1fr_150px] gap-[14px] md:gap-[22px] py-[25px] border-b border-line items-start hover:bg-surface-2 transition-colors"
                 >
                   <div className="review-num font-black text-[13px] text-accent-deep">
@@ -266,15 +259,20 @@ async function LatestReviewsSection({ activeTag }: { activeTag?: string }) {
                         </span>
                       ))}
                       {review.overallRating !== null && review.overallRating !== undefined && (
-                        <span className="tag border border-line px-[8px] py-[4px] text-[9px] font-bold text-accent-deep">
-                          امتیاز کلی: {toPersianDigits(review.overallRating)} از ۵
-                        </span>
+                        <RatingBarDisplay value={review.overallRating} className="mt-[2px]" />
                       )}
                     </div>
                   </div>
                   <div className="review-meta col-start-2 md:col-start-auto text-start text-[10px] text-muted leading-[2]">
                     ثبت: {formatDate(review.createdAt) ?? "—"}<br />
                     {getTagLabel(review.tag)}
+                    <div className="mt-[8px]">
+                      <LikeButton
+                        reviewId={review.id}
+                        liked={likedIds.has(review.id)}
+                        count={review._count.likes}
+                      />
+                    </div>
                   </div>
                 </Link>
               );
@@ -386,7 +384,17 @@ export default async function Home({ searchParams }: HomePageProps) {
 }
 
 async function HomeContent({ searchParams }: HomePageProps) {
-  const { q, tag } = await searchParams;
+  const { q, tag, company, sort } = await searchParams;
+
+  // نام شرکت انتخاب‌شده برای نمایش در فیلتر
+  const companyName = company
+    ? (
+        await prisma.company.findUnique({
+          where: { id: company },
+          select: { name: true },
+        })
+      )?.name
+    : undefined;
 
   return q ? (
     <div className="page-container py-[86px] text-center">
@@ -415,7 +423,12 @@ async function HomeContent({ searchParams }: HomePageProps) {
         <CompaniesSection />
       </Suspense>
       <Suspense fallback={<div className="bg-paper h-[300px] flex items-center justify-center text-muted" />}>
-        <LatestReviewsSection activeTag={tag} />
+        <LatestReviewsSection
+          activeTag={tag}
+          company={company}
+          sort={sort}
+          companyName={companyName}
+        />
       </Suspense>
       <AboutSection />
     </>

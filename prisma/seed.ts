@@ -91,7 +91,7 @@ async function main() {
   // Only work/interview types are needed below; rumor/other rows are still created.
   const [typeWork, typeInterview] = await Promise.all([
     prisma.reviewType.create({
-      data: { key: "work", label: "تجربه کار", affectsRating: true },
+      data: { key: "work", label: "تجربه همکاری", affectsRating: true },
     }),
     prisma.reviewType.create({
       data: { key: "interview", label: "تجربه مصاحبه", affectsRating: true },

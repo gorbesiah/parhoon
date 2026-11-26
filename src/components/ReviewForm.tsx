@@ -9,20 +9,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { toPersianDigits } from "@/lib/utils";
+import { RatingBarInput } from "@/components/RatingBar";
 
 interface ReviewFormProps {
   companyId: string;
 }
 
 const TAG_OPTIONS = [
-  { value: "work", label: "تجربه کاری" },
+  { value: "work", label: "تجربه همکاری" },
   { value: "interview", label: "تجربه مصاحبه" },
   { value: "rumor", label: "شنیده‌ها" },
   { value: "other", label: "سایر" },
 ];
-
-const RATING_OPTIONS = [1, 2, 3, 4, 5];
 
 export default function ReviewForm({ companyId }: ReviewFormProps) {
   const router = useRouter();
@@ -45,7 +43,7 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
 
     if (needsRating && !overallRating) {
       setStatus("error");
-      setMessage("برای تجربه کار و مصاحبه، امتیاز از ۱ تا ۵ الزامی است.");
+      setMessage("برای تجربه همکاری و مصاحبه، امتیاز از ۱ تا ۵ الزامی است.");
       return;
     }
 
@@ -103,19 +101,18 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
 
       {needsRating && (
         <div className="space-y-1.5">
-          <Label htmlFor="review-rating">امتیاز کلی {tagLabel} *</Label>
-          <Select name="overallRating" value={overallRating} required onValueChange={setOverallRating}>
-            <SelectTrigger id="review-rating" className="w-full">
-              <SelectValue placeholder="انتخاب امتیاز از ۱ تا ۵" />
-            </SelectTrigger>
-            <SelectContent>
-              {RATING_OPTIONS.map((rating) => (
-                <SelectItem key={rating} value={String(rating)}>
-                  {toPersianDigits(rating)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label id="review-rating-label">امتیاز {tagLabel} *</Label>
+          {/* مقدار برای server action از input مخفی می‌رود */}
+          <input type="hidden" name="overallRating" value={overallRating} />
+          <RatingBarInput
+            value={overallRating === "" ? null : Number(overallRating)}
+            onChange={(rating) => {
+              setOverallRating(String(rating));
+              setStatus("idle");
+              setMessage("");
+            }}
+            label={`امتیاز ${tagLabel} از ۱ تا ۵`}
+          />
         </div>
       )}
 
