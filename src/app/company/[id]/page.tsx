@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { NumberTicker } from "@/components/ui/number-ticker";
 import Reveal from "@/components/motion/Reveal";
 import CompanyLogo from "@/components/CompanyLogo";
+import CompanyTile from "@/components/CompanyTile";
 import ReviewScroller from "@/components/ReviewScroller";
 import LikeButton from "@/components/LikeButton";
 import { RatingBarDisplay } from "@/components/RatingBar";
@@ -18,6 +19,11 @@ import { getTagLabel } from "@/lib/utils";
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+function average(values: number[]): number | null {
+  if (values.length === 0) return null;
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
 
 async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,6 +53,18 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
   if (!company) {
     notFound();
   }
+
+  const relatedCompanies = await prisma.company.findMany({
+    where: { isActive: true, id: { not: id } },
+    include: {
+      reviews: {
+        where: { status: "approved" },
+        select: { tag: true, overallRating: true },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 4,
+  });
 
   const approvedReviews = company.reviews;
 
@@ -192,6 +210,55 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
         </Card>
       </div>
       </Reveal>
+
+      {relatedCompanies.length > 0 && (
+        <Reveal>
+          <section className="mb-8" aria-labelledby="other-companies-title">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
+                  گزینه‌های دیگر
+                </div>
+                <h2 id="other-companies-title" className="mt-2 text-2xl font-extrabold text-ink">
+                  شرکت‌های دیگر
+                </h2>
+              </div>
+            </div>
+            <div className="company-tile-grid grid grid-cols-2 lg:grid-cols-4">
+              {relatedCompanies.map((relatedCompany) => {
+                const rated = relatedCompany.reviews.filter(
+                  (review) =>
+                    review.overallRating !== null && review.overallRating !== undefined,
+                );
+                const overallScore = average(
+                  rated.map((review) => review.overallRating as number),
+                );
+                const interviewScore = average(
+                  rated
+                    .filter((review) => review.tag === "interview")
+                    .map((review) => review.overallRating as number),
+                );
+                const workScore = average(
+                  rated
+                    .filter((review) => review.tag === "work")
+                    .map((review) => review.overallRating as number),
+                );
+
+                return (
+                  <CompanyTile
+                    key={relatedCompany.id}
+                    company={relatedCompany}
+                    overallScore={overallScore}
+                    interviewScore={interviewScore}
+                    workScore={workScore}
+                    ratedCount={rated.length}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        </Reveal>
+      )}
 
       <Reveal>
       <Card className="p-6 shadow-sm mb-8">

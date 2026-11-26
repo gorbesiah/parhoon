@@ -11,17 +11,20 @@ interface CompanyTileLogoProps {
 /**
  * لوگوی کاشی شرکت در صفحهٔ اصلی.
  * لوگو به‌صورت مونو (سیاه‌وسفید) نمایش داده می‌شود و اگر تصویری نبود
- * یا بارگذاری نشد، حروف اول نام جای آن نمایش داده می‌شود.
+ * یا بارگذاری نشد، نشان خنثی جای لوگو نمایش داده می‌شود.
  */
-export default function CompanyTileLogo({ src, name, nameEn }: CompanyTileLogoProps) {
+export default function CompanyTileLogo({ src, name }: CompanyTileLogoProps) {
   const [failed, setFailed] = useState(false);
-  const fallback = (nameEn ? nameEn.split(" ")[0] : name).slice(0, 8);
 
   if (!src || failed) {
     return (
-      <span className="logo text-[clamp(17px,2vw,27px)] mono-logo font-black">
-        {fallback}
-      </span>
+      // eslint-disable-next-line @next/next/no-img-element -- local placeholder keeps the tile fallback independent of image optimizer configuration
+      <img
+        src="/uploads/companies/placeholder.png"
+        alt={`نشان جای لوگوی ${name}`}
+        loading="lazy"
+        className="logo mono-logo h-16 w-16 object-contain"
+      />
     );
   }
 
@@ -33,7 +36,7 @@ export default function CompanyTileLogo({ src, name, nameEn }: CompanyTileLogoPr
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="logo mono-logo h-12 w-12 object-contain"
+      className="logo mono-logo h-16 w-16 object-contain"
     />
   );
 }

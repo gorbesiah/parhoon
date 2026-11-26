@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { formatDate, getTagLabel, toPersianDigits, toPersianNumber } from "@/lib/utils";
 import HeroSection from "@/components/HeroSection";
-import CompanyTileLogo from "@/components/CompanyTileLogo";
+import CompanyTile from "@/components/CompanyTile";
 import Reveal from "@/components/motion/Reveal";
 import { BentoGrid } from "@/components/ui/bento-grid";
 import { Marquee } from "@/components/ui/marquee";
@@ -21,11 +21,6 @@ interface HomePageProps {
 function average(values: number[]): number | null {
   if (values.length === 0) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-function formatScore(value: number | null): string {
-  if (value === null) return "—";
-  return `${toPersianDigits(value.toFixed(1))} از ۵`;
 }
 
 async function ReviewTickerSection() {
@@ -98,7 +93,7 @@ async function CompaniesSection() {
             </p>
           </div>
         </div>
-        <Reveal className="company-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[10px]">
+        <Reveal className="company-grid company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
           {companies.map((company, idx) => {
             const bg = idx % 3 === 0 ? "#e7dfd2" : idx % 3 === 1 ? "#d4c8b8" : "#b8aa96";
             const rated = company.reviews.filter(
@@ -118,36 +113,15 @@ async function CompaniesSection() {
                 .map((review) => review.overallRating as number),
             );
             return (
-              <Link
+              <CompanyTile
                 key={company.id}
-                href={`/company/${company.id}`}
-                className={`group relative overflow-hidden aspect-[2/3] min-h-[210px] flex items-center justify-center font-black text-center tracking-[-1.5px] transition-all duration-300 orangetile ${bg}`}
-              >
-                <div className="relative z-[1] flex flex-col items-center justify-center gap-1 px-3">
-                  <CompanyTileLogo
-                    src={company.logoUrl}
-                    name={company.name}
-                    nameEn={company.nameEn}
-                  />
-                  <span className="text-[12px] font-bold leading-tight text-ink">
-                    {company.name}
-                  </span>
-                  <RatingBarDisplay
-                    value={overallScore}
-                    decimalPlaces={1}
-                    className="justify-center"
-                  />
-                  <span className="text-[11px] font-medium text-ink">
-                    مصاحبه: {formatScore(interviewScore)} · همکاری: {formatScore(workScore)}
-                  </span>
-                  <span className="text-[11px] font-medium text-ink">
-                    بر اساس {toPersianDigits(rated.length)} نظر امتیازدار
-                  </span>
-                </div>
-                <small className="absolute bottom-[10px] end-[12px] z-[1] text-[11px] text-ink">
-                  {company.isActive ? "فعال" : "غیرفعال"}
-                </small>
-              </Link>
+                company={company}
+                overallScore={overallScore}
+                interviewScore={interviewScore}
+                workScore={workScore}
+                ratedCount={rated.length}
+                background={bg}
+              />
             );
           })}
         </Reveal>

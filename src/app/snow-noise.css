@@ -25,3 +25,124 @@
 html[data-theme="dark"] .snow-noise::before {
   opacity: 0.28;
 }
+
+/* Company tiles: one narrow vertical poster per company. */
+.company-tile-grid {
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
+.company-tile {
+  aspect-ratio: 1 / 3;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background-color: var(--company-tile-bg, var(--surface-2));
+  color: var(--ink);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.company-tile-grid .company-tile:nth-child(3n + 1) {
+  --company-tile-bg: #e7dfd2;
+}
+
+.company-tile-grid .company-tile:nth-child(3n + 2) {
+  --company-tile-bg: #d4c8b8;
+}
+
+.company-tile-grid .company-tile:nth-child(3n + 3) {
+  --company-tile-bg: #b8aa96;
+}
+
+.company-tile-grid .company-tile[data-background="#e7dfd2"] {
+  --company-tile-bg: #e7dfd2;
+}
+
+.company-tile-grid .company-tile[data-background="#d4c8b8"] {
+  --company-tile-bg: #d4c8b8;
+}
+
+.company-tile-grid .company-tile[data-background="#b8aa96"] {
+  --company-tile-bg: #b8aa96;
+}
+
+.company-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.company-tile .logo {
+  transform: scale(1.08);
+  transform-origin: center;
+  transition: transform 220ms ease;
+  will-change: transform;
+}
+
+.company-tile:hover .logo,
+.company-tile:focus-visible .logo {
+  transform: scale(1);
+}
+
+.company-tile-rating [aria-hidden="true"] {
+  gap: clamp(2px, 0.35vw, 4px);
+}
+
+.company-tile-rating [aria-hidden="true"] > span {
+  width: clamp(10px, 2.2vw, 18px) !important;
+}
+
+.company-tile:hover,
+.company-tile:focus-visible {
+  background-color: var(--accent);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 999px rgb(0 0 0 / 8%),
+    0 12px 28px rgb(37 35 31 / 16%);
+}
+
+.company-tile:hover .company-tile-content,
+.company-tile:hover .company-tile-content span,
+.company-tile:focus-visible .company-tile-content,
+.company-tile:focus-visible .company-tile-content span {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 28%);
+}
+
+.company-tile:hover .company-tile-rating [aria-hidden="true"] > span,
+.company-tile:focus-visible .company-tile-rating [aria-hidden="true"] > span {
+  background-color: rgb(255 255 255 / 30%);
+}
+
+.company-tile:hover .company-tile-rating [aria-hidden="true"] > span > span,
+.company-tile:focus-visible .company-tile-rating [aria-hidden="true"] > span > span {
+  background-color: #ffffff;
+}
+
+html[data-theme="dark"] .company-tile-grid .company-tile {
+  --company-tile-bg: var(--surface-2);
+}
+
+html[data-theme="dark"] .company-tile:hover,
+html[data-theme="dark"] .company-tile:focus-visible {
+  box-shadow:
+    inset 0 0 0 999px rgb(0 0 0 / 10%),
+    0 14px 30px rgb(0 0 0 / 32%);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .snow-noise::before {
+    opacity: 0.28;
+  }
+
+  html:not([data-theme]) .company-tile-grid .company-tile {
+    --company-tile-bg: var(--surface-2);
+  }
+
+  html:not([data-theme]) .company-tile:hover,
+  html:not([data-theme]) .company-tile:focus-visible {
+    box-shadow:
+      inset 0 0 0 999px rgb(0 0 0 / 10%),
+      0 14px 30px rgb(0 0 0 / 32%);
+  }
+}
