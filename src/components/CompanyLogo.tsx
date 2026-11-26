@@ -22,7 +22,7 @@ export default function CompanyLogo({
   const [failed, setFailed] = useState(false);
   if (failed) return null;
 
-  const baseClassName = "h-16 w-auto object-contain rounded-lg bg-gray-50 p-2 border border-gray-200";
+  const baseClassName = "h-16 w-auto object-contain rounded-[2px] bg-paper p-2 border border-line";
   const classes = mono
     ? `${baseClassName} grayscale opacity-90`
     : baseClassName;

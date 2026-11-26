@@ -2,8 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -84,54 +83,58 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-vazirmatn">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">بازنشانی رمز عبور</h1>
-          <p className="text-gray-600 mt-2">ایمیل خود را وارد کنید تا لینک بازنشانی ارسال شود</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-1.5">
-              ایمیل *
-            </Label>
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={status === "loading"}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-              placeholder="email@example.com"
-            />
+    <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
+      <div className="page-container-content flex justify-center">
+        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm">
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl font-bold text-ink">بازنشانی رمز عبور</h1>
+            <p className="text-muted mt-2">ایمیل خود را وارد کنید تا لینک بازنشانی ارسال شود</p>
           </div>
 
-          {status === "success" && (
-            <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-              {message}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <Label htmlFor="forgot-email" className="text-ink mb-1.5">
+                ایمیل *
+              </Label>
+              <Input
+                id="forgot-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={status === "loading"}
+                placeholder="email@example.com"
+              />
             </div>
-          )}
 
-          {status === "error" && (
-            <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-              {message}
+            <div aria-live="polite">
+              {status === "success" && (
+                <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                  {message}
+                </div>
+              )}
+
+              {status === "error" && (
+                <div className="text-sm text-accent-deep bg-accent/10 border border-accent/30 rounded-[2px] p-3">
+                  {message}
+                </div>
+              )}
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed")}
-          >
-            {status === "loading" ? "در حال ارسال..." : "ارسال لینک بازنشانی"}
-          </button>
-        </form>
+            <Button
+              type="submit"
+              disabled={status === "loading"}
+              className="w-full py-2.5 hover:bg-accent"
+            >
+              {status === "loading" ? "در حال ارسال..." : "ارسال لینک بازنشانی"}
+            </Button>
+          </form>
 
-        <div className="mt-6 text-center">
-          <Link href="/login" className="text-[#c03f28] hover:underline font-vazirmatn">
-            ← بازگشت به ورود
-          </Link>
+          <div className="mt-6 text-center">
+            <Link href="/login" className="text-accent-deep hover:underline font-vazirmatn">
+              ← بازگشت به ورود
+            </Link>
+          </div>
         </div>
       </div>
     </main>

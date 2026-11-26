@@ -137,17 +137,19 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         </Label>
       </div>
 
-      {status === "error" && message && (
-        <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-          {message}
-        </div>
-      )}
+      <div aria-live="polite">
+        {status === "error" && message && (
+          <div className="text-sm text-accent-deep bg-accent/10 border border-accent/30 rounded-[2px] p-3">
+            {message}
+          </div>
+        )}
 
-      {status === "success" && message && (
-        <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-          {message}
-        </div>
-      )}
+        {status === "success" && message && (
+          <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+            {message}
+          </div>
+        )}
+      </div>
 
       <Button type="submit" disabled={status === "loading"} className="w-full hover:bg-accent">
         {status === "loading" ? "در حال ارسال..." : "ارسال نظر (در انتظار تأیید)"}

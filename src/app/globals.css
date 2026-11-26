@@ -32,6 +32,9 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -43,6 +46,8 @@
   --color-clay: var(--clay);
   --color-earth: var(--earth);
   --color-olive: var(--olive);
+  --color-olive-deep: var(--olive-deep);
+  --color-earth-deep: var(--earth-deep);
   --color-inkbg: var(--ink-bg);
   --color-on-dark: var(--on-dark);
   --color-surface-2: var(--surface-2);
@@ -89,7 +94,11 @@
   --line: rgba(37, 35, 31, 0.19);
   --clay: #d9cbbb;
   --earth: #98836c;
+  /* Darker earth for small text on light backgrounds (≈5:1 on --paper) */
+  --earth-deep: #77644c;
   --olive: #71866a;
+  /* Darker olive for small success text on light backgrounds (≈6.8:1 on --paper) */
+  --olive-deep: #4e6142;
   --accent: #d64b32;
   /* Darker terracotta for small text on light backgrounds (4.5:1 on --paper) */
   --accent-deep: #c03f28;
@@ -139,6 +148,10 @@ html[data-theme="dark"] {
   --surface-2: #242720;
   /* Lighter terracotta for small text on dark backgrounds (4.5:1 on --paper) */
   --accent-deep: #ea5c41;
+  /* Lighter olive for small success text on dark surfaces (≥5:1 on --white) */
+  --olive-deep: #9db88a;
+  /* Lighter earth for small text on dark surfaces (≥7:1 on --white) */
+  --earth-deep: #c9b39a;
   --secondary: #3a372f;
   --accent-strong: #ea5c41;
 }
@@ -154,6 +167,8 @@ html[data-theme="dark"] {
     --on-dark: #f6f1e6;
     --surface-2: #242720;
     --accent-deep: #ea5c41;
+    --olive-deep: #9db88a;
+    --earth-deep: #c9b39a;
     --secondary: #3a372f;
     --accent-strong: #ea5c41;
     --background: #1d211d;
@@ -171,6 +186,8 @@ html[data-theme="light"] {
   --ink-bg: #25231f;
   --on-dark: #fbf8f1;
   --surface-2: #e4dccf;
+  --olive-deep: #4e6142;
+  --earth-deep: #77644c;
   --background: #f4f0e8;
   --foreground: #25231f;
 }

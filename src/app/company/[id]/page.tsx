@@ -7,6 +7,8 @@ import ReviewForm from "@/components/ReviewForm";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import Reveal from "@/components/motion/Reveal";
 import CompanyLogo from "@/components/CompanyLogo";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 
@@ -69,13 +71,14 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <div className="bg-white border border-line rounded-xl p-6 mb-8 shadow-sm">
+      <Reveal>
+      <div className="bg-white border border-line rounded-[2px] p-6 mb-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-start gap-4">
           <div className="flex-1">
             <h1 className="text-3xl font-extrabold text-ink mb-2 font-vazirmatn">
               {company.name}
               {company.nameEn && (
-                <span className="ml-3 text-lg font-normal text-muted font-vazirmatn">
+                <span className="ms-3 text-lg font-normal text-muted font-vazirmatn">
                   ({company.nameEn})
                 </span>
               )}
@@ -93,24 +96,48 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
               <div className="flex items-center gap-1">
                 <span className="font-medium">امتیاز مصاحبه:</span>
                 <span>
-                  {interviewAvg !== null ? `${toPersianDigits(Math.round(interviewAvg))} از ۵` : "هنوز امتیازی ثبت نشده"}
+                  {interviewAvg !== null ? (
+                    <>
+                      <NumberTicker
+                        value={Math.round(interviewAvg)}
+                        delay={0}
+                        className="text-inherit font-medium"
+                      />{" "}
+                      از ۵
+                    </>
+                  ) : "هنوز امتیازی ثبت نشده"}
                 </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="font-medium">امتیاز همکاری:</span>
                 <span>
-                  {workAvg !== null ? `${toPersianDigits(Math.round(workAvg))} از ۵` : "هنوز امتیازی ثبت نشده"}
+                  {workAvg !== null ? (
+                    <>
+                      <NumberTicker
+                        value={Math.round(workAvg)}
+                        delay={0.08}
+                        className="text-inherit font-medium"
+                      />{" "}
+                      از ۵
+                    </>
+                  ) : "هنوز امتیازی ثبت نشده"}
                 </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="font-medium">تعداد نظرات:</span>
-                <span>{toPersianDigits(company.reviews.length)}</span>
+                <NumberTicker
+                  value={company.reviews.length}
+                  delay={0.16}
+                  className="text-inherit font-medium"
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
+      </Reveal>
 
+      <Reveal>
       <div className="grid md:grid-cols-2 gap-6 mb-8">
         <Card className="p-6 shadow-sm">
           <h2 className="text-lg font-bold text-ink mb-4 font-vazirmatn">
@@ -149,8 +176,10 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
           </ul>
         </Card>
       </div>
+      </Reveal>
 
-      <Card className="p-6 shadow-sm">
+      <Reveal>
+      <Card className="p-6 shadow-sm mb-8">
         <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
           نظرات تأییدشده
         </h2>
@@ -164,7 +193,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
             {approvedReviews.map((review) => (
               <div
                 key={review.id}
-                className="bg-paper border rounded-lg p-4 font-vazirmatn"
+                className="bg-paper border rounded-[2px] p-4 font-vazirmatn"
               >
                 <div className="flex items-start gap-3 mb-2 text-sm text-muted">
                   <span className="font-medium text-ink">
@@ -186,9 +215,11 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ))}
           </div>
-        )} 
+        )}
       </Card>
+      </Reveal>
 
+      <Reveal>
       <Card className="p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-xl font-bold text-ink font-vazirmatn">
@@ -210,13 +241,14 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         {!isAuthenticated && (
-          <div className="bg-surface-2 border border-line rounded-xl p-6 text-center">
+          <div className="bg-surface-2 border border-line rounded-[2px] p-6 text-center">
             <p className="text-ink mb-4 font-vazirmatn">
               برای ثبت نظر باید <Link href={`/login?callbackUrl=/company/${company.id}`} className="font-medium underline hover:text-accent">ورود کنید</Link> یا <Link href={`/login?callbackUrl=/company/${company.id}&mode=register`} className="font-medium underline hover:text-accent">ثبت‌نام کنید</Link>.
             </p>
           </div>
         )}
       </Card>
+      </Reveal>
     </>
   );
 }

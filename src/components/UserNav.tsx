@@ -40,11 +40,11 @@ export default function UserNav({ user }: UserNavProps) {
 
   return (
     <div className="flex items-center gap-5 text-sm">
-      <Link href="/profile" className="text-gray-600 hover:text-gray-900">
+      <Link href="/profile" className="text-muted hover:text-ink transition-colors">
         {user.displayName || "پروفایل"}
       </Link>
       {user.role === "admin" && (
-        <Link href="/admin" className="text-gray-600 hover:text-gray-900">
+        <Link href="/admin" className="text-muted hover:text-ink transition-colors">
           ادمین
         </Link>
       )}
@@ -52,7 +52,7 @@ export default function UserNav({ user }: UserNavProps) {
         <button
           type="submit"
           disabled={loading}
-          className="text-red-600 hover:text-red-700 disabled:opacity-50"
+          className="text-accent-deep hover:text-accent-strong disabled:opacity-50 transition-colors"
         >
           {loading ? "در حال خروج..." : "خروج"}
         </button>

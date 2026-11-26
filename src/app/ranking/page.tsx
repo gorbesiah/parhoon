@@ -4,6 +4,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { toPersianDigits, toPersianNumber } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { buttonVariants } from "@/components/ui/button";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import Reveal from "@/components/motion/Reveal";
+import { cn } from "@/lib/cn";
 
 interface RankingPageProps {
   searchParams: Promise<{ q?: string; page?: string }>;
@@ -99,18 +104,18 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
   const totalPages = Math.ceil(total / perPage);
 
   return (
-    <div className="space-y-4">
+    <Reveal className="space-y-4">
       {q && (
-        <div className="bg-surface-2 border border-line rounded-xl p-4 mb-6">
+        <div className="bg-surface-2 border border-line rounded-[2px] p-4 mb-6">
           <p className="text-ink font-vazirmatn">
             نتایج جستجو برای: <span className="font-medium">&quot;{q}&quot;</span>
-            {total > 0 && <span className="ml-2">({toPersianDigits(total)} نتیجه)</span>}
+            {total > 0 && <span className="ms-2">({toPersianDigits(total)} نتیجه)</span>}
           </p>
         </div>
       )}
 
       {paginated.length === 0 ? (
-        <div className="bg-white border border-line rounded-xl p-8 text-center text-muted font-vazirmatn">
+        <div className="bg-white border border-line rounded-[2px] p-8 text-center text-muted font-vazirmatn">
           {q ? "شرکتی با این کلمه یافت نشد." : "هنوز شرکتی ثبت نشده است."}
         </div>
       ) : (
@@ -119,9 +124,9 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
             <Link
               key={company.id}
               href={`/company/${company.id}`}
-              className="bg-white border border-line rounded-xl p-5 flex items-center gap-4 hover:border-line transition-colors font-vazirmatn"
+              className="bg-white border border-line rounded-[2px] p-5 flex items-center gap-4 hover:border-line transition-colors font-vazirmatn"
             >
-              <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-xl font-bold text-muted">
+              <div className="flex-shrink-0 w-10 h-10 rounded-[2px] bg-surface-2 flex items-center justify-center text-xl font-bold text-muted">
                 {toPersianNumber(skip + index + 1)}
               </div>
               <div className="flex-1">
@@ -129,9 +134,19 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                   {company.name}
                 </h3>
                 <p className="text-sm text-muted mt-1">
-                  {company.weightedAvg !== null
-                    ? `${toPersianDigits(company.weightedAvg.toFixed(1))} میانگین وزنی (${toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, ${toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)`
-                    : `${toPersianDigits(company.reviewCount)} نظر بدون امتیاز`}
+                  {company.weightedAvg !== null ? (
+                    <>
+                      <NumberTicker
+                        value={company.weightedAvg}
+                        decimalPlaces={1}
+                        delay={Math.min(index * 0.04, 0.4)}
+                        className="text-inherit font-medium"
+                      />{" "}
+                      میانگین وزنی ({toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, {toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)
+                    </>
+                  ) : (
+                    `${toPersianDigits(company.reviewCount)} نظر بدون امتیاز`
+                  )}
                 </p>
               </div>
             </Link>
@@ -174,7 +189,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
           )}
         </>
       )}
-    </div>
+    </Reveal>
   );
 }
 
@@ -201,16 +216,17 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
         </div>
 
         <form action="/ranking" method="GET" className="mb-8 flex gap-3">
-          <input
+          <Input
             type="search"
             name="q"
+            aria-label="جستجوی شرکت"
             placeholder="جستجوی شرکت، شغل، مهارت..."
-            className="flex-1 border border-line rounded-xl px-4 py-3 text-base font-vazirmatn focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
+            className="flex-1 px-4 py-3 text-base font-vazirmatn"
             dir="rtl"
           />
           <button
             type="submit"
-            className="bg-accent text-white px-6 py-3 rounded-xl font-medium hover:opacity-90 transition-colors whitespace-nowrap"
+            className={cn(buttonVariants(), "px-6 py-3 hover:bg-accent")}
           >
             جستجو
           </button>
@@ -218,7 +234,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
 
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-xl p-8 text-muted">
+            <div className="bg-white border border-line rounded-[2px] p-8 text-muted">
               در حال بارگذاری...
             </div>
           }

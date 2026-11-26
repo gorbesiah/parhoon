@@ -5,6 +5,12 @@ import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getPendingReviews, getConversations } from "@/actions/admin";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import Reveal from "@/components/motion/Reveal";
 
 async function checkAdminAccess() {
   const userId = await getSession();
@@ -26,7 +32,7 @@ async function CompaniesList() {
   });
 
   return (
-    <section className="bg-white border border-line rounded-xl p-6">
+    <section className="bg-white border border-line rounded-[2px] p-6">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         لیست شرکت‌ها ({toPersianDigits(companies.length)})
       </h2>
@@ -40,7 +46,7 @@ async function CompaniesList() {
           {companies.map((company) => (
             <li
               key={company.id}
-              className="bg-paper border rounded-lg p-4 hover:bg-surface-2 transition-colors"
+              className="bg-paper border rounded-[2px] p-4 hover:bg-surface-2 transition-colors"
             >
               <div className="font-medium text-ink font-vazirmatn">
                 {company.name}
@@ -74,7 +80,7 @@ async function PendingReviewsSection() {
   const reviews = await getPendingReviews();
 
   return (
-    <section className="bg-white border border-line rounded-xl p-6 mb-10">
+    <section className="bg-white border border-line rounded-[2px] p-6 mb-10">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         نظرات در انتظار بررسی ({toPersianDigits(reviews.length)})
       </h2>
@@ -88,7 +94,7 @@ async function PendingReviewsSection() {
           {reviews.map((review) => (
             <div
               key={review.id}
-              className="bg-yellow-50 border border-yellow-200 rounded-lg p-4"
+              className="bg-earth/15 border border-earth/30 rounded-[2px] p-4"
             >
               <div className="flex flex-wrap items-start gap-4 mb-3">
                 <div className="flex-1 min-w-[200px]">
@@ -98,7 +104,9 @@ async function PendingReviewsSection() {
                   <div className="flex items-center gap-3 text-sm text-muted mt-1 font-vazirmatn">
                     <span>نویسنده: {review.user?.displayName || "کاربر"}</span>
                     <span>{review.user?.publicId}</span>
-                    <span>{getTagLabel(review.tag)}</span>
+                    <Badge variant="secondary" className="font-vazirmatn">
+                      {getTagLabel(review.tag)}
+                    </Badge>
                   </div>
                 </div>
                 <div className="text-sm text-muted font-vazirmatn">
@@ -110,44 +118,47 @@ async function PendingReviewsSection() {
                 "use server";
                 const { moderateReview } = await import("@/actions/admin");
                 return moderateReview(formData);
-              }} className="flex flex-wrap gap-3">
+              }} className="flex flex-wrap gap-3 items-center">
                 <input type="hidden" name="reviewId" value={review.id} />
-                <input
+                <Input
                   type="text"
                   name="reason"
-                  placeholder="دلیل rejet/ارزش‌دهی (اختیاری)"
-                  className="hidden sm:block w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
+                  aria-label="دلیل رد/درخواست اصلاح (اختیاری)"
+                  placeholder="دلیل رد/درخواست اصلاح (اختیاری)"
+                  className="hidden sm:block flex-1"
                 />
-                <button
-                  type="submit"
-                  name="action"
-                  value="approve"
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
-                >
-                  تأیید
-                </button>
-                <button
-                  type="submit"
-                  name="action"
-                  value="reject"
-                  className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700 transition-colors"
-                >
-                  رد
-                  {review.rejectionReason && (
-                    <span className="ml-2 text-xs text-muted">(دلیل قبلی: {review.rejectionReason})</span>
-                  )}
-                </button>
-                <button
-                  type="submit"
-                  name="action"
-                  value="revision_requested"
-                  className="bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-700 transition-colors"
-                >
-                  درخواست اصلاح
-                  {review.rejectionReason && (
-                    <span className="ml-2 text-xs text-muted">(دلیل قبلی: {review.rejectionReason})</span>
-                  )}
-                </button>
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    type="submit"
+                    name="action"
+                    value="approve"
+                    className="bg-olive hover:bg-olive/90 text-white"
+                  >
+                    تأیید
+                  </Button>
+                  <Button
+                    type="submit"
+                    name="action"
+                    value="reject"
+                    variant="destructive"
+                  >
+                    رد
+                    {review.rejectionReason && (
+                      <span className="ms-2 text-xs text-white/80">(دلیل قبلی: {review.rejectionReason})</span>
+                    )}
+                  </Button>
+                  <Button
+                    type="submit"
+                    name="action"
+                    value="revision_requested"
+                    className="bg-earth hover:bg-earth/90 text-white"
+                  >
+                    درخواست اصلاح
+                    {review.rejectionReason && (
+                      <span className="ms-2 text-xs text-white/80">(دلیل قبلی: {review.rejectionReason})</span>
+                    )}
+                  </Button>
+                </div>
               </form>
             </div>
           ))}
@@ -161,7 +172,7 @@ async function ConversationsSection() {
   const conversations = await getConversations();
 
   return (
-    <section className="bg-white border border-line rounded-xl p-6">
+    <section className="bg-white border border-line rounded-[2px] p-6">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         پیام‌های کاربران ({toPersianDigits(conversations.length)})
       </h2>
@@ -178,7 +189,7 @@ async function ConversationsSection() {
             return (
               <li
                 key={conv.id}
-                className="bg-paper border rounded-lg p-4 hover:bg-surface-2 transition-colors"
+                className="bg-paper border rounded-[2px] p-4 hover:bg-surface-2 transition-colors"
               >
                 <div className="flex flex-wrap justify-between items-start gap-3">
                   <div>
@@ -225,161 +236,166 @@ export default async function AdminPage() {
           </p>
         </div>
 
-        <section className="bg-white border border-line rounded-xl p-8 mb-10 shadow-sm">
+        <Reveal>
+        <section className="bg-white border border-line rounded-[2px] p-8 mb-10 shadow-sm">
           <h2 className="text-xl font-bold text-ink mb-6">
             افزودن شرکت جدید
           </h2>
 
           <form action={createCompany} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
+              <Label htmlFor="company-name" className="text-ink mb-1.5">
                 نام شرکت *
-              </label>
-              <input
+              </Label>
+              <Input
+                id="company-name"
                 type="text"
                 name="name"
                 required
-                className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="مثال: شرکت فناوری آریا"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
+              <Label htmlFor="company-nameEn" className="text-ink mb-1.5">
                 نام انگلیسی شرکت
-              </label>
-              <input
+              </Label>
+              <Input
+                id="company-nameEn"
                 type="text"
                 name="nameEn"
-                className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="مثال: Aria Technology Co."
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
+              <Label htmlFor="company-description" className="text-ink mb-1.5">
                 توضیحات
-              </label>
-              <textarea
+              </Label>
+              <Textarea
+                id="company-description"
                 name="description"
                 rows={3}
-                className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="توضیح کوتاه درباره شرکت"
               />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="company-address" className="text-ink mb-1.5">
                   آدرس
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="company-address"
                   type="text"
                   name="address"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="آدرس کامل"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="company-phone" className="text-ink mb-1.5">
                   تلفن
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="company-phone"
                   type="text"
                   name="phone"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="021-xxxxxxxx"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
+              <Label htmlFor="company-website" className="text-ink mb-1.5">
                 وبسایت
-              </label>
-              <input
+              </Label>
+              <Input
+                id="company-website"
                 type="url"
                 name="website"
-                className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="https://example.com"
               />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="company-instagram" className="text-ink mb-1.5">
                   اینستاگرام
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="company-instagram"
                   type="text"
                   name="instagram"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="@username یا لینک کامل"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="company-linkedin" className="text-ink mb-1.5">
                   لینکدین
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="company-linkedin"
                   type="text"
                   name="linkedin"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="لینک صفحه لینکدین"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
+              <Label htmlFor="company-logoUrl" className="text-ink mb-1.5">
                 لینک لوگو
-              </label>
-              <input
+              </Label>
+              <Input
+                id="company-logoUrl"
                 type="url"
                 name="logoUrl"
-                className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                 placeholder="https://example.com/logo.png"
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-            >
+            <Button type="submit" className="w-full py-2.5 hover:bg-accent">
               ثبت شرکت
-            </button>
+            </Button>
           </form>
         </section>
+        </Reveal>
 
+        <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-xl p-6 text-muted">
+            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری نظرات در انتظار...
             </div>
           }
         >
           <PendingReviewsSection />
         </Suspense>
+        </Reveal>
 
+        <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-xl p-6 text-muted">
+            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری پیام‌ها...
             </div>
           }
         >
           <ConversationsSection />
         </Suspense>
+        </Reveal>
 
+        <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-xl p-6 text-muted">
+            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری لیست شرکت‌ها...
             </div>
           }
         >
           <CompaniesList />
         </Suspense>
+        </Reveal>
       </div>
     </main>
   );

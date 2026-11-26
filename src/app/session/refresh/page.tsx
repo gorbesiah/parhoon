@@ -49,7 +49,7 @@ function SessionRefresh() {
   }, [next, router]);
 
   return (
-    <div className="max-w-md mx-auto mt-24 p-6 text-center text-gray-600 font-vazirmatn">
+    <div className="text-center text-muted font-vazirmatn" aria-live="polite">
       {failed ? "نشست منقضی شده است؛ در حال انتقال به صفحهٔ ورود..." : "در حال تازه‌سازی نشست..."}
     </div>
   );
@@ -57,10 +57,12 @@ function SessionRefresh() {
 
 export default function SessionRefreshPage() {
   return (
-    <main className="min-h-screen bg-gray-50">
-      <Suspense fallback={<div className="max-w-md mx-auto mt-24 text-center text-gray-500">...</div>}>
-        <SessionRefresh />
-      </Suspense>
+    <main className="min-h-screen bg-paper font-vazirmatn">
+      <div className="page-container-content mt-24">
+        <Suspense fallback={<div className="text-center text-muted">...</div>}>
+          <SessionRefresh />
+        </Suspense>
+      </div>
     </main>
   );
 }

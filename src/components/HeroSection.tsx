@@ -67,7 +67,7 @@ export default function HeroSection() {
             </div>
           </div>
           <div>
-            <div className="hero-note border-r border-ink pl-[15px] max-w-[270px] text-[11px] leading-[1.9] mt-[24px]">
+            <div className="hero-note border-s border-ink ps-[15px] max-w-[270px] text-[11px] leading-[1.9] mt-[24px]">
               اینجا قرار نیست رزومه شرکت‌ها را بخوانی؛ قرار است تجربه آدم‌هایی را بخوانی
               که آنجا بوده‌اند.
             </div>

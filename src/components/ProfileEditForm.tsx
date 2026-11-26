@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 interface ProfileEditFormProps {
   initialDisplayName: string;
@@ -152,133 +155,137 @@ export default function ProfileEditForm({
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-ink mb-2">ویرایش پروفایل</h1>
           <p className="text-muted">تنظیمات حساب کاربری خود را مدیریت کنید</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
-          <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+          <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
             <h2 className="text-xl font-bold text-ink mb-6">اطلاعات پروفایل</h2>
             <form onSubmit={handleProfileSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="profile-displayName" className="text-ink mb-1.5">
                   نام نمایشی
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="profile-displayName"
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="نام نمایشی"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="profile-phone" className="text-ink mb-1.5">
                   شماره موبایل
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="profile-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="0912xxxxxxx"
                 />
               </div>
 
-              {profileStatus === "success" && (
-                <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-                  {profileMessage}
-                </div>
-              )}
+              <div aria-live="polite">
+                {profileStatus === "success" && (
+                  <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                    {profileMessage}
+                  </div>
+                )}
 
-              {profileStatus === "error" && (
-                <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                  {profileMessage}
-                </div>
-              )}
+                {profileStatus === "error" && (
+                  <div className="text-sm text-accent-deep bg-accent/10 border border-accent/30 rounded-[2px] p-3">
+                    {profileMessage}
+                  </div>
+                )}
+              </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={profileStatus === "loading"}
-                className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                className="w-full hover:bg-accent"
               >
                 {profileStatus === "loading" ? "ذخیره..." : "ذخیره تغییرات"}
-              </button>
+              </Button>
             </form>
           </section>
 
-          <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+          <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
             <h2 className="text-xl font-bold text-ink mb-6">تغییر رمز عبور</h2>
             <form onSubmit={handlePasswordSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="password-current" className="text-ink mb-1.5">
                   رمز عبور فعلی *
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="password-current"
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="رمز عبور فعلی"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="password-new" className="text-ink mb-1.5">
                   رمز عبور جدید *
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="password-new"
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
                   minLength={6}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="حداقل ۶ کاراکتر"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <Label htmlFor="password-confirm" className="text-ink mb-1.5">
                   تایید رمز عبور جدید *
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="password-confirm"
                   type="password"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   required
                   disabled={passwordStatus === "loading" || passwordStatus === "success"}
                   minLength={6}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
                   placeholder="تکرار رمز عبور جدید"
                 />
               </div>
 
-              {passwordStatus === "success" && (
-                <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-                  {passwordMessage}
-                </div>
-              )}
+              <div aria-live="polite">
+                {passwordStatus === "success" && (
+                  <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                    {passwordMessage}
+                  </div>
+                )}
 
-              {passwordStatus === "error" && (
-                <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                  {passwordMessage}
-                </div>
-              )}
+                {passwordStatus === "error" && (
+                  <div className="text-sm text-accent-deep bg-accent/10 border border-accent/30 rounded-[2px] p-3">
+                    {passwordMessage}
+                  </div>
+                )}
+              </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={passwordStatus === "loading" || passwordStatus === "success"}
-                className="w-full bg-accent text-white py-2.5 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                className="w-full hover:bg-accent"
               >
                 {passwordStatus === "loading" ? "تغییر رمز..." : passwordStatus === "success" ? "تغییر کرد - هدایت می‌شوید" : "تغییر رمز عبور"}
-              </button>
+              </Button>
             </form>
           </section>
         </div>

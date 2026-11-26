@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import Reveal from "@/components/motion/Reveal";
+import { cn } from "@/lib/cn";
 import { getRoleLabel, getTagLabel, toPersianDigits } from "@/lib/utils";
 
 async function ProfileContent() {
@@ -47,12 +50,13 @@ async function ProfileContent() {
 
   return (
     <div className="grid gap-6">
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Reveal>
+      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-ink">تنظیمات حساب</h2>
           <div className="flex items-center gap-3">
             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-              user.emailVerified ? "bg-olive/15 text-[#4e6142]" : "bg-earth/15 text-[#77644c]"
+              user.emailVerified ? "bg-olive/15 text-olive-deep" : "bg-earth/15 text-earth-deep"
             }`}>
               {user.emailVerified ? "ایمیل تأیید شده" : "ایمیل تأیید نشده"}
             </span>
@@ -86,8 +90,10 @@ async function ProfileContent() {
           </div>
         </dl>
       </section>
+      </Reveal>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Reveal>
+      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           نظرات تأییدشده ({toPersianDigits(myReviews.length)})
         </h2>
@@ -96,7 +102,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {myReviews.map((review) => (
-              <li key={review.id} className="bg-paper border rounded-lg p-4">
+              <li key={review.id} className="bg-paper border rounded-[2px] p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>
@@ -108,8 +114,10 @@ async function ProfileContent() {
           </ul>
         )}
       </section>
+      </Reveal>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Reveal>
+      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           در انتظار تأیید ({toPersianDigits(pendingReviews.length)})
         </h2>
@@ -118,7 +126,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {pendingReviews.map((review) => (
-              <li key={review.id} className="bg-clay/20 border border-clay rounded-lg p-4">
+              <li key={review.id} className="bg-clay/20 border border-clay rounded-[2px] p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>
@@ -130,8 +138,10 @@ async function ProfileContent() {
           </ul>
         )}
       </section>
+      </Reveal>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Reveal>
+      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           رد شده / نیاز به اصلاح ({toPersianDigits(rejectedReviews.length)})
         </h2>
@@ -140,7 +150,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {rejectedReviews.map((review) => (
-              <li key={review.id} className="bg-accent/10 border border-accent/30 rounded-lg p-4">
+              <li key={review.id} className="bg-accent/10 border border-accent/30 rounded-[2px] p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>
@@ -159,8 +169,10 @@ async function ProfileContent() {
           </ul>
         )}
       </section>
+      </Reveal>
 
-      <section className="bg-white border border-line rounded-xl p-6 shadow-sm">
+      <Reveal>
+      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           پیام به ادمین
         </h2>
@@ -169,11 +181,12 @@ async function ProfileContent() {
         </p>
         <Link
           href="/admin/conversations/new"
-          className="inline-block bg-accent text-white px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-colors"
+          className={cn(buttonVariants(), "hover:bg-accent")}
         >
           ارسال پیام جدید
         </Link>
       </section>
+      </Reveal>
     </div>
   );
 }

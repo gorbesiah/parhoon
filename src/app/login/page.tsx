@@ -2,9 +2,8 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
-import { useState, Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { useState, Suspense, useRef, type KeyboardEvent } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { login, register } from "@/actions/auth";
 
@@ -16,6 +15,27 @@ function LoginForm() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const loginTabRef = useRef<HTMLButtonElement>(null);
+  const registerTabRef = useRef<HTMLButtonElement>(null);
+
+  function selectTab(next: "login" | "register") {
+    setMode(next);
+    setError("");
+  }
+
+  // RTL: ArrowLeft moves to the next tab, ArrowRight to the previous one.
+  // Focus and selection move together (focus follows selection).
+  function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      registerTabRef.current?.focus();
+      selectTab("register");
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      loginTabRef.current?.focus();
+      selectTab("login");
+    }
+  }
 
   async function handleSubmit(formData: FormData) {
     setError("");
@@ -34,121 +54,126 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-vazirmatn">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
-        <div className="flex justify-center mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">
-            {mode === "login" ? "ورود به حساب" : "ثبت‌نام"}
-          </h1>
-        </div>
-
-        <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setError("");
-            }}
-            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-colors ${
-              mode === "login"
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            ورود
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("register");
-              setError("");
-            }}
-            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-colors ${
-              mode === "register"
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            ثبت‌نام
-          </button>
-        </div>
-
-        <form action={handleSubmit} className="space-y-4">
-          {mode === "register" && (
-            <div>
-              <Label htmlFor="login-displayName" className="block text-sm font-medium text-gray-700 mb-1.5">
-                نام نمایشی
-              </Label>
-              <Input
-                id="login-displayName"
-                type="text"
-                name="displayName"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-                placeholder="نامی که در نظرات نمایش داده می‌شود"
-              />
-            </div>
-          )}
-
-          <div>
-            <Label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-              ایمیل *
-            </Label>
-            <Input
-              id="login-email"
-              type="email"
-              name="email"
-              required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-              placeholder="email@example.com"
-            />
+    <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
+      <div className="page-container-content flex justify-center">
+        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm">
+          <div className="flex justify-center mb-6">
+            <h1 className="text-2xl font-bold text-ink">
+              {mode === "login" ? "ورود به حساب" : "ثبت‌نام"}
+            </h1>
           </div>
 
-          {mode === "register" && (
-            <div>
-              <Label htmlFor="login-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                شماره موبایل (اختیاری)
-              </Label>
-              <Input
-                id="login-phone"
-                type="tel"
-                name="phone"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-                placeholder="0912xxxxxxx"
-              />
-            </div>
-          )}
-
-          <div>
-            <Label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-              رمز عبور *
-            </Label>
-            <Input
-              id="login-password"
-              type="password"
-              name="password"
-              required
-              minLength={6}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
-              placeholder="حداقل ۶ کاراکتر"
-            />
+          <div
+            className="flex mb-6 bg-surface-2 rounded-[2px] p-1"
+            role="tablist"
+            aria-label="ورود یا ثبت‌نام"
+            onKeyDown={handleTabKeyDown}
+          >
+            <button
+              type="button"
+              role="tab"
+              ref={loginTabRef}
+              aria-selected={mode === "login"}
+              tabIndex={mode === "login" ? 0 : -1}
+              onClick={() => selectTab("login")}
+              className={`flex-1 py-2.5 text-sm font-medium rounded-[2px] transition-colors ${
+                mode === "login"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              ورود
+            </button>
+            <button
+              type="button"
+              role="tab"
+              ref={registerTabRef}
+              aria-selected={mode === "register"}
+              tabIndex={mode === "register" ? 0 : -1}
+              onClick={() => selectTab("register")}
+              className={`flex-1 py-2.5 text-sm font-medium rounded-[2px] transition-colors ${
+                mode === "register"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              ثبت‌نام
+            </button>
           </div>
 
-          <div aria-live="polite">
-            {error && (
-              <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                {error}
+          <form action={handleSubmit} className="space-y-4">
+            {mode === "register" && (
+              <div>
+                <Label htmlFor="login-displayName" className="text-ink mb-1.5">
+                  نام نمایشی
+                </Label>
+                <Input
+                  id="login-displayName"
+                  type="text"
+                  name="displayName"
+                  placeholder="نامی که در نظرات نمایش داده می‌شود"
+                />
               </div>
             )}
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className={cn(buttonVariants(), "w-full py-2.5 hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed")}
-          >
-            {loading ? "لطفا صبر کنید..." : mode === "login" ? "ورود" : "ثبت‌نام"}
-          </button>
-        </form>
+            <div>
+              <Label htmlFor="login-email" className="text-ink mb-1.5">
+                ایمیل *
+              </Label>
+              <Input
+                id="login-email"
+                type="email"
+                name="email"
+                required
+                placeholder="email@example.com"
+              />
+            </div>
+
+            {mode === "register" && (
+              <div>
+                <Label htmlFor="login-phone" className="text-ink mb-1.5">
+                  شماره موبایل (اختیاری)
+                </Label>
+                <Input
+                  id="login-phone"
+                  type="tel"
+                  name="phone"
+                  placeholder="0912xxxxxxx"
+                />
+              </div>
+            )}
+
+            <div>
+              <Label htmlFor="login-password" className="text-ink mb-1.5">
+                رمز عبور *
+              </Label>
+              <Input
+                id="login-password"
+                type="password"
+                name="password"
+                required
+                minLength={6}
+                placeholder="حداقل ۶ کاراکتر"
+              />
+            </div>
+
+            <div aria-live="polite">
+              {error && (
+                <div className="text-sm text-accent-deep bg-accent/10 border border-accent/30 rounded-[2px] p-3">
+                  {error}
+                </div>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 hover:bg-accent"
+            >
+              {loading ? "لطفا صبر کنید..." : mode === "login" ? "ورود" : "ثبت‌نام"}
+            </Button>
+          </form>
+        </div>
       </div>
     </main>
   );
@@ -156,7 +181,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center px-4"><div className="text-gray-500">در حال بارگذاری...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-paper flex items-center justify-center px-4"><div className="text-muted">در حال بارگذاری...</div></div>}>
       <LoginForm />
     </Suspense>
   );

@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
-import { useInView, useMotionValue, useSpring } from "motion/react"
+import { useCallback, useEffect, useRef, type ComponentPropsWithoutRef } from "react"
+import { useInView, useMotionValue, useSpring, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/cn"
+import { toPersianDigits } from "@/lib/utils"
 
 interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
   value: number
@@ -23,17 +24,33 @@ export function NumberTicker({
   ...props
 }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null)
+  const reduced = useReducedMotion()
   const motionValue = useMotionValue(direction === "down" ? value : startValue)
   const springValue = useSpring(motionValue, {
     damping: 60,
     stiffness: 100,
   })
-  const isInView = useInView(ref, { once: true, margin: "0px" })
+  // Animate only when at least 40% of the ticker is visible, so rows of
+  // tickers do not all start at once while scrolling.
+  const isInView = useInView(ref, { once: true, amount: 0.4 })
+
+  // Persian digits are applied inside the component (pure utility, safe on
+  // the client) so server components never pass a function as a prop.
+  const format = useCallback(
+    (v: number) => {
+      const formatted = Intl.NumberFormat("en-US", {
+        minimumFractionDigits: decimalPlaces,
+        maximumFractionDigits: decimalPlaces,
+      }).format(Number(v.toFixed(decimalPlaces)))
+      return toPersianDigits(formatted)
+    },
+    [decimalPlaces],
+  )
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null
 
-    if (isInView) {
+    if (isInView && !reduced) {
       timer = setTimeout(() => {
         motionValue.set(direction === "down" ? startValue : value)
       }, delay * 1000)
@@ -44,31 +61,33 @@ export function NumberTicker({
         clearTimeout(timer)
       }
     }
-  }, [motionValue, isInView, delay, value, direction, startValue])
+  }, [motionValue, isInView, delay, value, direction, startValue, reduced])
 
-  useEffect(
-    () =>
-      springValue.on("change", (latest) => {
-        if (ref.current) {
-          ref.current.textContent = Intl.NumberFormat("en-US", {
-            minimumFractionDigits: decimalPlaces,
-            maximumFractionDigits: decimalPlaces,
-          }).format(Number(latest.toFixed(decimalPlaces)))
-        }
-      }),
-    [springValue, decimalPlaces]
-  )
+  useEffect(() => {
+    if (reduced) {
+      // Reduced motion: show the final value without any animation.
+      if (ref.current) {
+        ref.current.textContent = format(value)
+      }
+      return
+    }
+    return springValue.on("change", (latest) => {
+      if (ref.current) {
+        ref.current.textContent = format(latest)
+      }
+    })
+  }, [springValue, reduced, format, value])
 
   return (
     <span
       ref={ref}
       className={cn(
-        "inline-block tracking-wider text-black tabular-nums dark:text-white",
-        className
+        "inline-block tracking-wider tabular-nums",
+        className,
       )}
       {...props}
     >
-      {startValue}
+      {reduced ? format(value) : toPersianDigits(startValue)}
     </span>
   )
 }

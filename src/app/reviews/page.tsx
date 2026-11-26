@@ -3,6 +3,9 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import Reveal from "@/components/motion/Reveal";
+import { cn } from "@/lib/cn";
 import ReviewScroller from "@/components/ReviewScroller";
 
 interface ReviewsPageProps {
@@ -72,9 +75,9 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
   ];
 
   return (
-    <div className="space-y-6">
+    <Reveal className="space-y-6">
       <ReviewScroller />
-      <div className="bg-white border border-line rounded-xl p-6">
+      <div className="bg-white border border-line rounded-[2px] p-6">
         <form method="GET" className="flex flex-wrap gap-4 items-end">
           <div className="flex-1 min-w-[200px]">
             <label htmlFor="filter-company" className="block text-sm font-medium text-ink mb-1.5 font-vazirmatn">
@@ -84,7 +87,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
               id="filter-company"
               name="company"
               defaultValue={company ?? ""}
-              className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
+              className="w-full border border-line rounded-[2px] px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
             >
               <option value="">همه شرکت‌ها</option>
               {companies.map((c) => (
@@ -102,7 +105,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
               id="filter-tag"
               name="tag"
               defaultValue={tag ?? ""}
-              className="w-full border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
+              className="w-full border border-line rounded-[2px] px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
             >
               <option value="">همه تگ‌ها</option>
               {tags.map((t) => (
@@ -114,7 +117,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
           </div>
           <button
             type="submit"
-            className="bg-accent text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-colors whitespace-nowrap self-end"
+            className={cn(buttonVariants(), "px-6 py-2.5 hover:bg-accent")}
           >
             اعمال فیلتر
           </button>
@@ -122,7 +125,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
       </div>
 
       {reviews.length === 0 ? (
-        <div className="bg-white border border-line rounded-xl p-8 text-center text-muted font-vazirmatn">
+        <div className="bg-white border border-line rounded-[2px] p-8 text-center text-muted font-vazirmatn">
           نظری با این فیلترها یافت نشد.
         </div>
       ) : (
@@ -133,7 +136,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                 key={review.id}
                 id={`review-${review.id}`}
                 href={`/reviews?company=${review.companyId}&review=${review.id}#review-${review.id}`}
-                className="block bg-white border border-line rounded-xl p-5 hover:border-accent transition-colors scroll-mt-28"
+                className="block bg-white border border-line rounded-[2px] p-5 hover:border-accent transition-colors scroll-mt-28"
               >
                 <div className="flex flex-wrap items-start gap-3 mb-3 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">
@@ -198,7 +201,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
           )}
         </div>
       )}
-    </div>
+    </Reveal>
   );
 }
 
@@ -217,7 +220,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
 
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-xl p-8 text-muted">
+            <div className="bg-white border border-line rounded-[2px] p-8 text-muted">
               در حال بارگذاری نظرات...
             </div>
           }

@@ -1,5 +1,7 @@
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import Reveal from "@/components/motion/Reveal";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -51,29 +53,30 @@ async function ConversationDetail({ id }: { id: string }) {
         </div>
         <a
           href="/admin"
-          className="text-sm text-[#c03f28] hover:underline font-vazirmatn"
+          className="text-sm text-accent-deep hover:underline font-vazirmatn"
         >
           ← بازگشت به پنل مدیریت
         </a>
       </div>
 
-      <div className="bg-white border border-line rounded-xl p-6 max-h-[500px] overflow-y-auto space-y-4">
+      <Reveal>
+      <div className="bg-white border border-line rounded-[2px] p-6 max-h-[500px] overflow-y-auto space-y-4">
         {conversation.messages.map((message) => (
           <div
             key={message.id}
             className={`flex ${message.senderId === adminId ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[70%] px-4 py-2 rounded-2xl ${
+              className={`max-w-[70%] px-4 py-2 rounded-[2px] ${
                 message.senderId === adminId
-                  ? "bg-[#25231f] text-white rounded-tr-sm"
-                  : "bg-surface-2 text-ink rounded-tl-sm"
+                  ? "bg-inkbg text-on-dark rounded-tl-[2px]"
+                  : "bg-surface-2 text-ink rounded-tr-[2px]"
               }`}
             >
               <div className="text-sm font-vazirmatn">
                 {message.content}
               </div>
-              <div className={`text-xs mt-1 ${message.senderId === adminId ? "text-[#bdbdb7]" : "text-muted"}`}>
+              <div className={`text-xs mt-1 ${message.senderId === adminId ? "text-on-dark/60" : "text-muted"}`}>
                 {message.sender?.displayName || "کاربر"} •
                 {new Date(message.createdAt).toLocaleString("fa-IR")}
               </div>
@@ -81,29 +84,33 @@ async function ConversationDetail({ id }: { id: string }) {
           </div>
         ))}
       </div>
+      </Reveal>
 
+      <Reveal>
       <form action={async (formData: FormData) => {
         "use server";
         const { replyToConversation } = await import("@/actions/admin");
         await replyToConversation(formData);
-      }} className="bg-white border border-line rounded-xl p-6">
+      }} className="bg-white border border-line rounded-[2px] p-6">
         <input type="hidden" name="conversationId" value={id} />
+        <Label htmlFor="reply-content" className="text-ink mb-1.5 block">
+          پاسخ شما *
+        </Label>
         <div className="flex gap-3">
-          <textarea
+          <Textarea
+            id="reply-content"
             name="content"
             required
             rows={3}
-            className="flex-1 border border-line rounded-lg px-3 py-2.5 text-sm text-ink bg-white focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-colors"
+            className="flex-1"
             placeholder="پاسخ خود را بنویسید..."
           />
-          <button
-            type="submit"
-            className={cn(buttonVariants(), "px-6 py-2.5 hover:bg-accent self-end")}
-          >
+          <Button type="submit" className="px-6 py-2.5 self-end hover:bg-accent">
             ارسال پاسخ
-          </button>
+          </Button>
         </div>
       </form>
+      </Reveal>
     </div>
   );
 }
@@ -114,7 +121,7 @@ export default async function ConversationPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+      <div className="page-container-content py-10">
         <Suspense fallback={<div className="text-muted">در حال بارگذاری مکالمه...</div>}>
           <ConversationDetail id={id} />
         </Suspense>
