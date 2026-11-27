@@ -17,11 +17,33 @@ import ReviewChipFilter from "@/components/ReviewChipFilter";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 import { getReviewOrderBy } from "@/lib/review-filters";
+import type { Metadata } from "next";
 
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tag?: string; sort?: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const company = await prisma.company.findUnique({
+    where: { id },
+    select: { name: true, nameEn: true, description: true },
+  });
+  if (!company) return { robots: { index: false } };
+  const name = company.nameEn ? `${company.name} (${company.nameEn})` : company.name;
+  const description =
+    company.description?.trim() ||
+    `نظرات، امتیازها و روایت‌های واقعی و ناشناس کارمندان از ${name} — تجربهٔ مصاحبه، محیط کار و فرهنگ سازمانی.`;
+  return {
+    title: `نظرات و امتیاز ${name}`,
+    description,
+    openGraph: {
+      title: `نظرات و امتیاز ${name}`,
+      description,
+    },
+  };
+}
 
 function average(values: number[]): number | null {
   if (values.length === 0) return null;

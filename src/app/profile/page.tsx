@@ -7,6 +7,12 @@ import { buttonVariants } from "@/components/ui/button";
 import Reveal from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
 import { getRoleLabel, getTagLabel, toPersianDigits } from "@/lib/utils";
+import type { Metadata } from "next";
+
+// پروفایل شخصی — نباید در موتورهای جستجو ایندکس شود
+export const metadata: Metadata = {
+  robots: { index: false, follow: true },
+};
 
 async function ProfileContent() {
   const userId = await getSession();

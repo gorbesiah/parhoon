@@ -11,6 +11,13 @@ import LikeButton from "@/components/LikeButton";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "تازه‌ترین تجربه‌ها",
+  description:
+    "روایت‌های واقعی و ناشناس از محیط کار، مصاحبه و فرهنگ سازمانی شرکت‌ها — تازه‌ترین دیدگاه‌ها را بخوانید.",
+};
 
 interface ReviewsPageProps {
   searchParams: Promise<{ page?: string; company?: string; tag?: string; sort?: string; review?: string }>;

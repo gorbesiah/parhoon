@@ -22,9 +22,34 @@ const vazirmatn = Vazirmatn({
   subsets: ["arabic"],
 });
 
+const SITE_NAME = "چینه";
+const SITE_DESCRIPTION =
+  "روایت‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها — ناشناس، صادقانه و بدون فیلتر.";
+
 export const metadata: Metadata = {
-  title: "چینه — لایه‌های تجربه",
-  description: "روایت‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
+  title: {
+    default: `${SITE_NAME} — لایه‌های تجربه`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  alternates: {
+    languages: { fa: "/" },
+  },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — لایه‌های تجربه`,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: `${SITE_NAME} — لایه‌های تجربه`,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
