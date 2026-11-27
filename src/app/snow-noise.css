@@ -10,20 +10,40 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  /* با z-index منفی و isolation روی خودِ عنصر، نویز بالای پس‌زمینهٔ کاشی و
+     پایینِ تمام محتوا می‌ماند، بدون دست‌زدن به position فرزندها
+     (که sticky/fixed را خراب می‌کرد). */
+  z-index: -1;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='snow' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='17' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 12 12 12 0 -23'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23snow)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
   opacity: 0.22;
 }
 
-.snow-noise > * {
-  position: relative;
-  z-index: 1;
-}
-
 html[data-theme="dark"] .snow-noise::before {
   opacity: 0.28;
+}
+
+/* بافت نویز بسیار ملایم برای پس‌زمینهٔ سکشن‌های اصلی صفحه.
+   متفاوت از snow-noise کاشی‌هاست: کنتراست پایین، بدون افت خوانایی متن. */
+.site-noise {
+  position: relative;
+  isolation: isolate;
+}
+
+.site-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 0.22 0 0 0 0 0.19 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.06;
+}
+
+html[data-theme="dark"] .site-noise::before {
+  opacity: 0.1;
 }
 
 /* Company tiles: one narrow vertical poster per company. */
@@ -73,9 +93,8 @@ html[data-theme="dark"] .snow-noise::before {
   outline-offset: 3px;
 }
 
-/* قاب مربعی لوگو: در حالت عادی بدون قاب و ۸۰٪ شفافیت؛
-   در حالت hover به نیمهٔ بالایی می‌رود، کاملاً شفاف می‌شود و
-   ضخامت قاب لوگو برابر فاصلهٔ بین کاشی‌هاست. */
+/* قاب مربعی لوگو: همیشه بدون قاب (شفاف)؛ در حالت عادی لوگو ۳۰٪ بزرگ‌تر و
+   با ۸۰٪ شفافیت، و در hover کوچک‌تر و به نیمهٔ بالایی می‌رود. */
 .company-tile-logo-frame {
   position: absolute;
   top: 50%;
@@ -91,8 +110,7 @@ html[data-theme="dark"] .snow-noise::before {
   transform: translate(-50%, -50%);
   transition:
     opacity 220ms ease,
-    top 220ms ease,
-    border-color 220ms ease;
+    top 220ms ease;
   will-change: top, opacity;
 }
 
@@ -103,13 +121,20 @@ html[data-theme="dark"] .snow-noise::before {
   max-width: none;
   object-fit: contain;
   object-position: center;
+  transform: scale(1.3);
+  transition: transform 220ms ease;
 }
 
 .company-tile:hover .company-tile-logo-frame,
 .company-tile:focus-visible .company-tile-logo-frame {
   opacity: 1;
   top: 27%;
-  border-color: rgb(255 255 255 / 88%);
+  border-color: transparent;
+}
+
+.company-tile:hover .logo,
+.company-tile:focus-visible .logo {
+  transform: scale(1);
 }
 
 .company-tile-details {
@@ -184,6 +209,10 @@ html[data-theme="dark"] .company-tile:focus-visible {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) .snow-noise::before {
     opacity: 0.28;
+  }
+
+  html:not([data-theme]) .site-noise::before {
+    opacity: 0.1;
   }
 
   html:not([data-theme]) .company-tile-grid .company-tile {

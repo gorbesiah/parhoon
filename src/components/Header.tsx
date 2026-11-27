@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { logoutAction } from "@/actions/auth";
 import ThemeToggle from "./ThemeToggle";
 import MobileNav from "./MobileNav";
+import HeaderScrollFade from "./HeaderScrollFade";
 
 async function getUserData() {
   const userId = await getSession();
@@ -30,7 +31,7 @@ export default async function Header() {
   ];
 
   return (
-    <header className="border-b border-line sticky top-0 z-50 bg-paper">
+    <HeaderScrollFade>
       <div className="page-container h-20 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="brandmark" aria-hidden="true" />
@@ -96,6 +97,6 @@ export default async function Header() {
           )}
         </div>
       </div>
-    </header>
+    </HeaderScrollFade>
   );
 }

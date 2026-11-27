@@ -15,6 +15,8 @@ interface CompanyTileProps {
   workScore: number | null;
   ratedCount: number;
   background?: string;
+  /** نشان اختیاری روی کاشی (مثلاً «۱۲ پاسخ») */
+  badge?: string | null;
 }
 
 function formatScore(value: number | null): string {
@@ -29,6 +31,7 @@ export default function CompanyTile({
   workScore,
   ratedCount,
   background,
+  badge,
 }: CompanyTileProps) {
   return (
     <Link
@@ -37,6 +40,11 @@ export default function CompanyTile({
       data-background={background}
     >
       <div className="company-tile-content relative h-full w-full">
+        {badge ? (
+          <span className="company-tile-badge absolute top-2 start-2 z-[2] rounded-[2px] border border-line bg-paper px-[6px] py-[3px] text-[9px] font-bold text-ink">
+            {badge}
+          </span>
+        ) : null}
         <div className="company-tile-logo-slot absolute inset-0 flex items-center justify-center">
           <span className="company-tile-logo-frame">
             <CompanyTileLogo
