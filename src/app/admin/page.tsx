@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { createCompany } from "@/actions/company";
@@ -67,12 +68,12 @@ async function CompaniesList() {
                 companyId={company.id}
                 currentLogo={company.logoUrl}
               />
-              <a
+              <Link
                 href={`/company/${company.id}`}
                 className="mt-3 inline-block text-sm text-accent-deep hover:underline font-medium font-vazirmatn"
               >
                 مشاهده صفحه شرکت
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -210,12 +211,12 @@ async function ConversationsSection() {
                       </p>
                     )}
                   </div>
-                  <a
+                  <Link
                     href={`/admin/conversations/${conv.id}`}
                     className="text-sm text-accent-deep hover:underline font-medium font-vazirmatn whitespace-nowrap"
                   >
                     مشاهده و پاسخ
-                  </a>
+                  </Link>
                 </div>
               </li>
             );
@@ -239,6 +240,26 @@ export default async function AdminPage() {
           <p className="text-lg text-muted">
             مدیریت شرکت‌ها، نظرات و پیام‌ها
           </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              href="/admin/companies"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+            >
+              مدیریت شرکت‌ها
+            </Link>
+            <Link
+              href="/admin/reviews"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+            >
+              مدیریت نظرات
+            </Link>
+            <Link
+              href="/admin/users"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+            >
+              مدیریت کاربران
+            </Link>
+          </div>
         </div>
 
         <Reveal>

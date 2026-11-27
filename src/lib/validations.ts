@@ -115,6 +115,80 @@ export const updateProfileSchema = z.object({
   phone: z.string().trim().min(4, "شماره موبایل معتبر نیست").optional().nullable(),
 });
 
+// ---- پنل مدیریت شرکت‌ها و نظرات ----
+
+export const REVIEW_STATUSES = [
+  "pending",
+  "approved",
+  "rejected",
+  "revision_requested",
+  "deleted",
+] as const;
+
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+/** رشتهٔ خالی فرم → null؛ وگرنه coerce به عدد */
+const coordField = (min: number, max: number, minMsg: string, maxMsg: string) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z.coerce
+      .number()
+      .min(min, minMsg)
+      .max(max, maxMsg)
+      .nullable(),
+  );
+
+export const updateCompanySchema = z.object({
+  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  name: z.string().trim().min(2, "نام شرکت باید حداقل ۲ کاراکتر باشد").max(120, "نام شرکت بیش از حد بلند است"),
+  nameEn: z.string().trim().max(120, "نام انگلیسی بیش از حد بلند است").optional().nullable(),
+  description: z.string().trim().max(2000, "توضیحات بیش از حد بلند است").optional().nullable(),
+  address: z.string().trim().max(300, "آدرس بیش از حد بلند است").optional().nullable(),
+  phone: z.string().trim().max(40, "شماره تلفن معتبر نیست").optional().nullable(),
+  website: z.string().trim().url("وبسایت معتبر نیست").optional().nullable(),
+  instagram: z.string().trim().max(120, "لینک اینستاگرام معتبر نیست").optional().nullable(),
+  linkedin: z.string().trim().url("لینک لینکدین معتبر نیست").optional().nullable(),
+  logoUrl: z.string().trim().url("لینک لوگو معتبر نیست").optional().nullable(),
+  latitude: coordField(-90, 90, "عرض جغرافیایی نامعتبر است", "عرض جغرافیایی نامعتبر است"),
+  longitude: coordField(-180, 180, "طول جغرافیایی نامعتبر است", "طول جغرافیایی نامعتبر است"),
+});
+
+export const deleteCompanySchema = z.object({
+  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+});
+
+export const updateReviewSchema = z.object({
+  reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
+  content: z.string().trim().min(10, "متن نظر باید حداقل ۱۰ کاراکتر باشد").max(5000, "متن نظر بیش از حد بلند است"),
+  tag: z.enum(["work", "interview", "rumor", "other"]),
+  overallRating: z.number().int().min(1, "امتیاز باید ۱ تا ۵ باشد").max(5, "امتیاز باید ۱ تا ۵ باشد").nullable(),
+  status: z.enum(REVIEW_STATUSES),
+  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  rejectionReason: z.string().trim().max(500, "دلیل بیش از حد بلند است").optional().nullable(),
+});
+
+export const deleteReviewSchema = z.object({
+  reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
+  reason: z.string().trim().min(5, "دلیل حذف الزامی است (حداقل ۵ کاراکتر)").max(500, "دلیل بیش از حد بلند است"),
+  hard: z.boolean(),
+});
+
+// ---- پنل مدیریت کاربران ----
+
+/** نقش‌هایی که admin می‌تواند به کاربر بدهد (فقط user ↔ moderator) */
+export const ASSIGNABLE_USER_ROLES = ["user", "moderator"] as const;
+
+export const changeUserRoleSchema = z.object({
+  userId: z.string().cuid("شناسه کاربر نامعتبر است"),
+  role: z.enum(ASSIGNABLE_USER_ROLES, {
+    error: "نقش انتخابی معتبر نیست",
+  }),
+});
+
+export const toggleUserActiveSchema = z.object({
+  userId: z.string().cuid("شناسه کاربر نامعتبر است"),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
@@ -128,3 +202,9 @@ export type ModerateReviewInput = z.infer<typeof moderateReviewSchema>;
 export type CreateConversationInput = z.infer<typeof createConversationSchema>;
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type UpdateCompanyInput = z.infer<typeof updateCompanySchema>;
+export type DeleteCompanyInput = z.infer<typeof deleteCompanySchema>;
+export type UpdateReviewInput = z.infer<typeof updateReviewSchema>;
+export type DeleteReviewInput = z.infer<typeof deleteReviewSchema>;
+export type ChangeUserRoleInput = z.infer<typeof changeUserRoleSchema>;
+export type ToggleUserActiveInput = z.infer<typeof toggleUserActiveSchema>;

@@ -17,6 +17,7 @@ model User {
   anonymousName String?
   publicId      String?  @unique // شناسه عمومی تصادفی برای نمایش در صفحات عمومی
   role          String   @default("user") // user, employer, moderator, admin
+  isActive      Boolean  @default(true)
   emailVerified Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -25,6 +26,7 @@ model User {
   reviewLikes              ReviewLike[]
   sentMessages             Message[]            @relation("SentMessages")
   moderationLogs           ModerationLog[]      @relation("ReviewModerator")
+  adminActionLogs          AdminActionLog[]     @relation("AdminActionActor")
   moderatedReviews         Review[]             @relation("ReviewModeratedBy")
   conversationParticipants ConversationParticipant[]
   emailVerificationTokens  EmailVerificationToken[]
@@ -161,6 +163,21 @@ model ModerationLog {
 
   @@index([reviewId])
   @@index([actorId])
+  @@index([createdAt])
+}
+
+model AdminActionLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation("AdminActionActor", fields: [actorId], references: [id])
+  targetType String // company | review | user
+  targetId   String
+  action     String // create | update | soft-delete | restore | approve | reject | revision_requested | delete
+  meta       String? // JSON string (SQLite support نمی‌کند Json native)
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetType, targetId])
   @@index([createdAt])
 }
 

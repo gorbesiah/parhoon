@@ -156,6 +156,11 @@ export async function login(formData: FormData): Promise<ActionResult> {
     return { success: false, error: "ایمیل یا رمز عبور اشتباه است" };
   }
 
+  // حساب غیرفعال‌شده توسط مدیر، حتی با رمز درست وارد نمی‌شود
+  if (!user.isActive) {
+    return { success: false, error: "حساب غیرفعال است" };
+  }
+
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) {
     return { success: false, error: "ایمیل یا رمز عبور اشتباه است" };
