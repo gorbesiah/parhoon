@@ -9,7 +9,7 @@ const links = [
 
 export default function Footer() {
   return (
-    <footer className="site-noise border-t border-line bg-inkbg text-on-dark">
+    <footer className="site-noise relative border-t border-line bg-inkbg text-on-dark">
       <div className="page-container py-[26px]">
         <div className="flex flex-col gap-[18px] md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2">

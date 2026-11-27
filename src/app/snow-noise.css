@@ -24,11 +24,18 @@ html[data-theme="dark"] .snow-noise::before {
   opacity: 0.28;
 }
 
-/* بافت نویز بسیار ملایم برای پس‌زمینهٔ سکشن‌های اصلی صفحه.
-   متفاوت از snow-noise کاشی‌هاست: کنتراست پایین، بدون افت خوانایی متن. */
+/* بافت کاغذ گرم برای پس‌زمینهٔ سکشن‌های اصلی صفحه (الهام از کاغذ کرافت):
+   دو لایه در یک SVG — (۱) لکه‌های نرم و بزرگ‌مقیاس (موتل) که رنگ پس‌زمینه
+   را مثل کاغذ واقعی نرم می‌کند، (۲) دانه‌های رقیق و ریز (اسپک).
+   نکته: این کلاس position نمی‌گذارد (برای sticky هدر هم استفاده می‌شود)؛
+   سکشن‌ها باید خودشان relative باشند. */
 .site-noise {
-  position: relative;
   isolation: isolate;
+  --mottle-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.015' numOctaves='3' seed='4' stitchTiles='stitch' result='mottle'/%3E%3CfeColorMatrix in='mottle' type='matrix' values='0 0 0 0 0.33 0 0 0 0 0.27 0 0 0 0 0.19 0 0 0 0.3 0' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='1' seed='17' result='sp'/%3E%3CfeColorMatrix in='sp' type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.2 0 0 0 0 0.14 0 0 0 1 0' result='spc'/%3E%3CfeComponentTransfer in='spc' result='speck'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 1 1'/%3E%3C/feComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode in='m'/%3E%3CfeMergeNode in='speck'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+html[data-theme="dark"] .site-noise {
+  --mottle-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.015' numOctaves='3' seed='4' stitchTiles='stitch' result='mottle'/%3E%3CfeColorMatrix in='mottle' type='matrix' values='0 0 0 0 0.93 0 0 0 0 0.87 0 0 0 0 0.74 0 0 0 0.16 0' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='1' seed='17' result='sp'/%3E%3CfeColorMatrix in='sp' type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0 0.78 0 0 0 1 0' result='spc'/%3E%3CfeComponentTransfer in='spc' result='speck'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 1'/%3E%3C/feComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode in='m'/%3E%3CfeMergeNode in='speck'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 .site-noise::before {
@@ -37,12 +44,31 @@ html[data-theme="dark"] .snow-noise::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 0.22 0 0 0 0 0.19 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-  opacity: 0.06;
+  background-image: var(--mottle-url);
+  background-size: 600px 600px;
+  opacity: 0.55;
 }
 
 html[data-theme="dark"] .site-noise::before {
+  opacity: 0.7;
+}
+
+/* لایهٔ grain سراسری روی کل سایت (بالای کارت‌های سفید و هدر هم می‌نشیند) —
+   همان تکنیک illoca: fixed + mix-blend overlay که تمام سطوح را با یک دانه
+   یکسان «کاغذی» می‌کند. */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+}
+
+html[data-theme="dark"]::after {
   opacity: 0.1;
 }
 
@@ -211,7 +237,15 @@ html[data-theme="dark"] .company-tile:focus-visible {
     opacity: 0.28;
   }
 
+  html:not([data-theme]) .site-noise {
+    --mottle-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.015' numOctaves='3' seed='4' stitchTiles='stitch' result='mottle'/%3E%3CfeColorMatrix in='mottle' type='matrix' values='0 0 0 0 0.93 0 0 0 0 0.87 0 0 0 0 0.74 0 0 0 0.16 0' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='1' seed='17' result='sp'/%3E%3CfeColorMatrix in='sp' type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0 0.78 0 0 0 1 0' result='spc'/%3E%3CfeComponentTransfer in='spc' result='speck'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 1'/%3E%3C/feComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode in='m'/%3E%3CfeMergeNode in='speck'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+
   html:not([data-theme]) .site-noise::before {
+    opacity: 0.7;
+  }
+
+  html:not([data-theme])::after {
     opacity: 0.1;
   }
 

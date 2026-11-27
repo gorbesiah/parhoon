@@ -62,7 +62,7 @@ async function ReviewTickerSection() {
   return (
     <section
       aria-label="آخرین امتیازها"
-      className="site-noise bg-surface-2 border-b border-line py-[14px] overflow-hidden"
+      className="site-noise relative bg-surface-2 border-b border-line py-[14px] overflow-hidden"
     >
       <Marquee pauseOnHover aria-label="آخرین امتیازها" className="[--gap:2.5rem]">
         {reviews.map((review) => (
@@ -188,7 +188,7 @@ async function HeroJourneySection() {
 
 async function SearchSection() {
   return (
-    <section className="site-noise bg-paper border-b border-line py-[52px]">
+    <section className="site-noise relative bg-paper border-b border-line py-[52px]">
       <div className="page-container">
         <Reveal>
           <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
@@ -246,7 +246,7 @@ async function IntroSection() {
   ];
 
   return (
-    <section id="about" className="site-noise bg-surface-2 py-[70px]">
+    <section id="about" className="site-noise relative bg-surface-2 py-[70px]">
       <div className="page-container">
         <Reveal>
           <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
@@ -436,7 +436,7 @@ async function LatestReviewsSection() {
   }
 
   return (
-    <section id="latest" className="site-noise bg-paper py-[78px]">
+    <section id="latest" className="site-noise relative bg-paper py-[78px]">
       <div className="page-container">
         <Reveal>
           <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">

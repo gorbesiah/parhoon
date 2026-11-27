@@ -26,7 +26,7 @@ export default function HeaderScrollFade({ children }: { children: ReactNode }) 
   return (
     <header
       className={[
-        "border-b border-line sticky top-0 z-50 bg-paper transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+        "site-noise border-b border-line sticky top-0 z-50 bg-paper transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
         hidden
           ? "opacity-0 -translate-y-2 pointer-events-none motion-reduce:translate-y-0"
           : "opacity-100 translate-y-0",
