@@ -5,6 +5,8 @@ const links = [
   { href: "/", label: "خانه" },
   { href: "/ranking", label: "شرکت‌ها" },
   { href: "/reviews", label: "تجربه‌ها" },
+  { href: "/about", label: "درباره ما" },
+  { href: "/legal", label: "قوانین و حریم خصوصی" },
 ];
 
 export default function Footer() {

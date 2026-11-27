@@ -22,6 +22,7 @@ export default async function Header() {
     { href: "/", label: "خانه" },
     { href: "/ranking", label: "شرکت‌ها" },
     { href: "/reviews", label: "تجربه‌ها" },
+    { href: "/about", label: "درباره ما" },
     ...(user
       ? [
           { href: "/profile", label: "پروفایل" },
@@ -60,6 +61,12 @@ export default async function Header() {
             className="text-muted opacity-72 hover:opacity-100 transition-colors"
           >
             تجربه‌ها
+          </Link>
+          <Link
+            href="/about"
+            className="text-muted opacity-72 hover:opacity-100 transition-colors"
+          >
+            درباره ما
           </Link>
           {user ? (
             <>
