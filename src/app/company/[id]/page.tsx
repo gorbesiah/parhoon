@@ -14,6 +14,8 @@ import ReviewScroller from "@/components/ReviewScroller";
 import LikeButton from "@/components/LikeButton";
 import ReviewThread from "@/components/ReviewThread";
 import ReviewChipFilter from "@/components/ReviewChipFilter";
+import EmptyExperienceState from "@/components/EmptyExperienceState";
+import SectionTitle from "@/components/SectionTitle";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 import { getReviewOrderBy } from "@/lib/review-filters";
@@ -34,12 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = company.nameEn ? `${company.name} (${company.nameEn})` : company.name;
   const description =
     company.description?.trim() ||
-    `نظرات، امتیازها و روایت‌های واقعی و ناشناس کارمندان از ${name} — تجربهٔ مصاحبه، محیط کار و فرهنگ سازمانی.`;
+    `تجربه‌های واقعی و ناشناس کارمندان از ${name} — تجربهٔ مصاحبه، محیط کار و فرهنگ سازمانی.`;
   return {
-    title: `نظرات و امتیاز ${name}`,
+    title: `تجربه‌ها و امتیاز ${name}`,
     description,
     openGraph: {
-      title: `نظرات و امتیاز ${name}`,
+      title: `تجربه‌ها و امتیاز ${name}`,
       description,
     },
   };
@@ -242,7 +244,7 @@ async function CompanyContent({
       {/* اسکرول + هایلایت نظر وقتی با #review-<id> وارد صفحه شده‌ایم */}
       <ReviewScroller />
 
-      <nav aria-label="مسیر صفحه" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+      <nav aria-label="مسیر صفحه" className="mb-4 flex flex-wrap items-center gap-2 text-[13px] leading-7 text-muted">
         <Link href="/" className="transition-colors hover:text-accent-deep">
           خانه
         </Link>
@@ -255,18 +257,20 @@ async function CompanyContent({
       </nav>
 
       <Reveal>
-      <div className="bg-white border border-line rounded-[2px] p-6 mb-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-start gap-4">
+      <div className="mb-8 rounded-[2px] border border-line bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start">
+          {/* لوگوی بزرگ و بدون قاب — جایگاه همیشه رزرو است */}
+          <div className="shrink-0">
+            <CompanyLogo
+              src={company.logoUrl ?? "/uploads/companies/placeholder.svg"}
+              name={company.name}
+              mono
+              size="lg"
+              bare
+            />
+          </div>
           <div className="flex-1">
-            {/* جایگاه لوگو همیشه رزرو است؛ بدون لوگو، placeholder نمایش داده می‌شود */}
-            <div className="mb-3">
-              <CompanyLogo
-                src={company.logoUrl ?? "/uploads/companies/placeholder.svg"}
-                name={company.name}
-                mono
-              />
-            </div>
-            <h1 className="text-3xl font-extrabold text-ink mb-2 font-vazirmatn">
+            <h1 className="mb-2 text-3xl font-extrabold text-ink">
               {company.name}
               {company.nameEn && (
                 <span className="ms-3 text-lg font-normal text-muted font-vazirmatn">
@@ -274,8 +278,8 @@ async function CompanyContent({
                 </span>
               )}
             </h1>
-            <p className="text-sm text-muted">
-              {toPersianDigits(approvedReviews.length)} دیدگاه تأییدشده
+            <p className="text-[15px] leading-8 text-muted">
+              {toPersianDigits(approvedReviews.length)} تجربهٔ تأییدشده
             </p>
           </div>
         </div>
@@ -317,21 +321,21 @@ async function CompanyContent({
       <Reveal>
       <div className="grid gap-6 mb-8 md:grid-cols-3">
         <Card className={`p-6 shadow-sm ${contactItems.length > 0 ? "md:col-span-2" : "md:col-span-3"}`}>
-          <h2 className="text-lg font-bold text-ink mb-3 font-vazirmatn">
+          <h2 className="mb-3 text-lg font-bold text-ink">
             دربارهٔ {company.name}
           </h2>
-          <p className="text-sm leading-7 text-muted font-vazirmatn">
+          <p className="text-[15px] leading-8 text-muted">
             {company.description ||
-              "هنوز توضیحی برای این شرکت ثبت نشده است. اگر تجربه‌ای از این مجموعه داری، روایتت را بنویس تا دیگران هم آگاهانه انتخاب کنند."}
+              "هنوز توضیحی برای این شرکت ثبت نشده است. اگر تجربه‌ای از این مجموعه داری، تجربه‌ات را بنویس تا دیگران هم آگاهانه انتخاب کنند."}
           </p>
         </Card>
 
         {contactItems.length > 0 && (
           <Card className="p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-ink mb-4 font-vazirmatn">
+            <h2 className="mb-4 text-lg font-bold text-ink">
               اطلاعات تماس
             </h2>
-            <ul className="space-y-3 text-muted text-sm font-vazirmatn">
+            <ul className="space-y-3 text-[14px] leading-8 text-muted">
               {contactItems.map((item) => (
                 <li key={item.kind} className="flex items-start gap-2">
                   <ContactIcon kind={item.kind} />
@@ -357,19 +361,19 @@ async function CompanyContent({
       </Reveal>
 
       <Reveal>
-      <Card id="ثبت-نظر" className="p-6 shadow-sm mb-8">
+      <Card id="ثبت-تجربه" className="mb-8 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-bold text-ink font-vazirmatn">
-            ثبت نظر
+          <h2 className="text-xl font-bold text-ink">
+            ثبت تجربه
           </h2>
           {isAuthenticated && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button className="hover:bg-accent">ثبت تجربه</Button>
+                <Button className="hover:bg-accent hover:border-accent">ثبت تجربه</Button>
               </DialogTrigger>
-              <DialogContent className="bg-paper text-ink font-vazirmatn max-h-[90vh] overflow-y-auto sm:max-w-lg">
+              <DialogContent className="max-h-[90vh] overflow-y-auto bg-paper text-ink sm:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle className="text-ink">ثبت نظر</DialogTitle>
+                  <DialogTitle className="text-ink">ثبت تجربه</DialogTitle>
                 </DialogHeader>
                 <ReviewForm companyId={company.id} />
               </DialogContent>
@@ -379,11 +383,11 @@ async function CompanyContent({
 
         {!isAuthenticated && (
           <div className="mt-4 flex flex-col items-start gap-4 rounded-[2px] border border-line bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-7 text-ink font-vazirmatn">
+            <p className="text-[15px] leading-8 text-ink">
               تجربهٔ واقعی‌ات از {company.name} برای نفر بعدی ارزشمند است. با یک حساب
               رایگان بنویس و ناشناس بمان.
             </p>
-            <Button asChild className="hover:bg-accent">
+            <Button asChild className="hover:bg-accent hover:border-accent">
               <Link href={loginHref}>ورود / ثبت‌نام</Link>
             </Button>
           </div>
@@ -395,7 +399,7 @@ async function CompanyContent({
           <section className="mb-8" aria-labelledby="other-companies-title">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
+                <div className="font-vazirmatn text-[12px] font-bold tracking-[1.5px] text-accent-deep">
                   گزینه‌های دیگر
                 </div>
                 <h2 id="other-companies-title" className="mt-2 text-2xl font-extrabold text-ink">
@@ -440,8 +444,8 @@ async function CompanyContent({
                     relatedCompanies.length === 0 ? "md:col-span-3" : "aspect-[1/3]"
                   }`}
                 >
-                  <span className="text-xs font-bold text-ink">هنوز شرکت جدیدی ثبت نشده</span>
-                  <span className="text-[11px] leading-5 text-muted">
+                  <span className="text-[13px] font-bold text-ink">هنوز شرکت جدیدی ثبت نشده</span>
+                  <span className="text-[12px] leading-7 text-muted">
                     با ثبت اولین تجربه، اینجا پرتر می‌شود.
                   </span>
                 </div>
@@ -451,11 +455,14 @@ async function CompanyContent({
         </Reveal>
 
       <Reveal>
-      <Card className="p-6 shadow-sm mb-8">
+      <Card className="mb-8 p-6 shadow-sm">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-xl font-bold text-ink font-vazirmatn">
-            دیدگاه‌ها
-          </h2>
+          <SectionTitle
+            level={2}
+            kicker="دفتر تجربه‌ها"
+            title="تجربه‌ها"
+            className="mb-0"
+          />
           <ReviewChipFilter
             tag={tag}
             sort={sort}
@@ -464,30 +471,37 @@ async function CompanyContent({
         </div>
 
         {approvedReviews.length === 0 ? (
-          <div className="rounded-[2px] border border-line bg-paper p-8 text-center">
-            <p className="text-lg font-bold text-ink">هنوز دیدگاهی برای این شرکت ثبت نشده</p>
-            <p className="mt-2 text-sm text-muted">
-              اگر تجربه‌ای داری، اولین روایت را بنویس تا دیگران آگاهانه انتخاب کنند.
-            </p>
-            {isAuthenticated ? (
-              <Button asChild className="mt-5 hover:bg-accent">
-                <Link href="#ثبت-نظر">اولین دیدگاه را ثبت کن</Link>
-              </Button>
-            ) : (
-              <Button asChild className="mt-5 hover:bg-accent">
-                <Link href={loginHref}>اولین دیدگاه را ثبت کن</Link>
-              </Button>
-            )}
-          </div>
+          <EmptyExperienceState
+            companyName={company.name}
+            isAuthenticated={isAuthenticated}
+            loginHref={loginHref}
+            action={
+              isAuthenticated ? (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button className="hover:bg-accent hover:border-accent">
+                      ثبت تجربه
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-h-[90vh] overflow-y-auto bg-paper text-ink sm:max-w-lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-ink">ثبت تجربه</DialogTitle>
+                    </DialogHeader>
+                    <ReviewForm companyId={company.id} />
+                  </DialogContent>
+                </Dialog>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="space-y-4">
             {approvedReviews.map((review) => (
               <div
                 key={review.id}
                 id={`review-${review.id}`}
-                className="bg-paper border rounded-[2px] p-4 font-vazirmatn scroll-mt-28"
+                className="rounded-[2px] border bg-paper p-4 scroll-mt-28"
               >
-                <div className="flex items-center gap-3 mb-2 text-sm text-muted">
+                <div className="mb-2 flex items-center gap-3 text-[13px] leading-7 text-muted">
                   <span className="font-medium text-ink">
                     {review.isAnonymous
                       ? "کاربر ناشناس"
@@ -509,7 +523,7 @@ async function CompanyContent({
                     <RatingBarDisplay value={review.overallRating} />
                   </div>
                 )}
-                <p className="text-ink text-base">{review.content}</p>
+                <p className="text-[17px] leading-[2.1] text-ink">{review.content}</p>
                 <ReviewThread
                   parentId={review.id}
                   replies={review.replies}
@@ -528,7 +542,7 @@ async function CompanyContent({
 
 export default function CompanyPage({ params, searchParams }: Props) {
   return (
-    <main className="min-h-screen bg-paper font-vazirmatn">
+    <main className="min-h-screen bg-paper">
       <div className="page-container-content py-10">
         <Suspense fallback={<div className="text-muted">در حال بارگذاری اطلاعات شرکت...</div>}>
           <CompanyContent params={params} searchParams={searchParams} />

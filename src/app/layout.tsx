@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Header from "@/components/Header";
 import SessionKeeper from "@/components/SessionKeeper";
@@ -17,9 +18,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// تیترها به وزیرمتن برمی‌گردند (تصمیم کاربر ۱۴۰۵/۰۹/۰۷)
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
   subsets: ["arabic"],
+});
+
+// فونت دستخط (SIL OFL 1.1) — بارگذاری لوکال، بدون CDN
+// نسخهٔ متغیر: وزن‌های 100 تا 900 در یک فایل — فقط برای متن بدنه
+const dastkhat = localFont({
+  src: "../fonts/dastkhat/Dastkhat-Variable.woff2",
+  variable: "--font-dastkhat",
+  weight: "100 900",
+  display: "swap",
+});
+
+// سبک Bar (نقطه‌های ادغام‌شده) برای برند، تیترها و هویت بصری
+const dastkhatBar = localFont({
+  src: "../fonts/dastkhat/DastkhatBar-Variable.woff2",
+  variable: "--font-dastkhat-bar",
+  weight: "100 900",
+  display: "swap",
 });
 
 const SITE_NAME = "چینه";
@@ -67,7 +86,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} ${dastkhat.variable} ${dastkhatBar.variable} antialiased`}
         suppressHydrationWarning
       >
         <MotionProvider>

@@ -6,7 +6,6 @@ import HeroJourney from "@/components/HeroJourney";
 import CompanyTile from "@/components/CompanyTile";
 import Reveal from "@/components/motion/Reveal";
 import { BentoGrid } from "@/components/ui/bento-grid";
-import { Marquee } from "@/components/ui/marquee";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,6 @@ import LandingSearch from "@/components/LandingSearch";
 import Footer from "@/components/Footer";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
-
 interface HomePageProps {
   searchParams: Promise<{ q?: string }>;
 }
@@ -181,6 +179,7 @@ async function HeroJourneySection() {
           workScore: scores.workScore,
         }}
         reviews={heroReviews}
+        reviewHref={heroCompany ? `/company/${heroCompany.id}` : "/reviews"}
       />
     </div>
   );

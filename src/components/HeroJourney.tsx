@@ -50,12 +50,12 @@ function lerp(a: number, b: number, t: number) {
 
 /**
  * هندسهٔ صحنه در واحد vmin (۱ واحد = ۱vmin)، مرکز صحنه مبدأ است.
- * موقعیت‌های scatter (پراکنده در ابتدای اسکرول) و orderly (چیدمان نهایی
- * دور تایل) — خطوط SVG همان مختصات orderly را دنبال می‌کنند.
+ * مختصات نقطه‌ها، کارت‌ها و خطوط SVG همه از این تابع‌تقاضا نمی‌آیند تا
+ * در هر مرحله‌ی progress (هماناً در حین morph) خطوط دقیقاً روی نقاط بنشینند.
  */
 function scatterPos(index: number): { x: number; y: number } {
   const angle = index * 137.5 * (Math.PI / 180); // زاویهٔ طلایی
-  const radius = 10 + index * 2.6;
+  const radius = 14 + index * 3.4; // فاصلهٔ بیشتر بین نقاط
   return {
     x: Math.cos(angle) * radius,
     y: Math.sin(angle) * radius * 0.82,
@@ -75,20 +75,31 @@ function orderlyRing(
   };
 }
 
+/** یک نقطه در هر مقدار progress: بازخوانی scatter→orderly بر اساس morph */
+function morphPos(
+  index: number,
+  morph: number,
+  ringRadius: number,
+): { x: number; y: number } {
+  const from = scatterPos(index);
+  const to = orderlyRing(index, DOT_COUNT, ringRadius);
+  return { x: lerp(from.x, to.x, morph), y: lerp(from.y, to.y, morph) };
+}
+
 /** نقاط پایانی کارت‌ها در چیدمان نهایی (بیرون حلقه) — دسکتاپ */
 const CARD_ORDERLY_SPOTS = [
-  { x: -40, y: -34 },
-  { x: 40, y: -36 },
-  { x: -43, y: 24 },
-  { x: 43, y: 27 },
-  { x: -46, y: -8 },
+  { x: -52, y: -44 },
+  { x: 52, y: -46 },
+  { x: -56, y: 30 },
+  { x: 56, y: 34 },
+  { x: -60, y: -10 },
 ];
 
 /** نقاط پایانی کارت‌ها در موبایل: دو کارت بالای تایل، یکی پایین */
 const MOBILE_CARD_SPOTS = [
-  { x: -30, y: -62 },
-  { x: 30, y: -62 },
-  { x: 0, y: 78 },
+  { x: -38, y: -78 },
+  { x: 38, y: -78 },
+  { x: 0, y: 100 },
 ];
 
 function cardScatterPos(index: number): { x: number; y: number } {
@@ -146,8 +157,8 @@ function CardBody({ review, mobile }: { review: HeroReview; mobile: boolean }) {
   return (
     <div
       className={cn(
-        "-translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-line bg-white p-3 shadow-sm font-vazirmatn",
-        mobile ? "w-[min(34vw,140px)]" : "w-[min(46vw,220px)]",
+        "-translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-line bg-white p-3 shadow-sm",
+        mobile ? "w-[min(38vw,150px)]" : "w-[min(50vw,240px)]",
       )}
     >
       <p className="text-xs leading-6 text-ink">«{text}»</p>
@@ -176,33 +187,38 @@ function JourneyTile({
   return (
     <div
       className={cn(
-        "snow-noise flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-[2px] border-2 border-ink bg-surface-2 font-vazirmatn",
+        "relative -translate-x-1/2 -translate-y-1/2 flex flex-col items-center rounded-[2px] border border-line bg-white shadow-sm",
         mobile
-          ? "aspect-[1/2.2] w-[min(46vw,180px)] gap-3 p-3"
-          : "aspect-[1/3] w-[min(30vmin,220px)] gap-4 p-5",
+          ? "aspect-[1/2.2] w-[min(52vw,190px)] gap-3 p-3"
+          : "aspect-[1/3] w-[min(34vmin,240px)] gap-4 p-5",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- لوگوی کاربری شرکت، خارج از دامنه */}
       <img
         src={company.logoUrl || "/uploads/companies/placeholder.svg"}
         alt={`لوگوی ${company.name}`}
-        className={cn("object-contain opacity-80", mobile ? "h-14 w-14" : "h-20 w-20")}
+        className={cn(
+          "object-contain opacity-90 drop-shadow-sm",
+          mobile ? "h-12 w-12" : "h-16 w-16",
+        )}
       />
       <div className="text-center">
-        <div className={cn("font-black text-ink", mobile ? "text-sm" : "text-base")}>
+        <div className="font-black text-ink leading-none">
           {company.name}
         </div>
         {company.nameEn && (
-          <div className="mt-1 text-[11px] text-muted">{company.nameEn}</div>
+          <div className="mt-1 text-[10px] text-muted leading-none">{company.nameEn}</div>
         )}
       </div>
       {company.overallScore !== null && (
-        <RatingBarDisplay value={company.overallScore} decimalPlaces={1} />
+        <div className="flex items-center gap-1 text-xs text-accent-deep">
+          <RatingBarDisplay value={company.overallScore} decimalPlaces={1} />
+        </div>
       )}
       <div
         className={cn(
-          "text-center leading-6 text-muted",
-          mobile ? "text-[10px]" : "text-[11px]",
+          "text-center text-[10px] text-muted leading-relaxed",
+          mobile ? "px-2" : "px-4",
         )}
       >
         مصاحبه: {score(company.interviewScore)}
@@ -258,24 +274,29 @@ function Positioned({
 
 function JourneyDot({
   progress,
+  morph,
   index,
   radius,
 }: {
   progress: MotionValue<number>;
+  morph: MotionValue<number>;
   index: number;
   radius: number;
 }) {
+  const x = useTransform(morph, (v) => `${morphPos(index, v, radius).x}vmin`);
+  const y = useTransform(morph, (v) => `${morphPos(index, v, radius).y}vmin`);
+  const appear = useTransform(
+    progress,
+    (v) => ramp(v, 0.06 + index * 0.035, 0.11 + index * 0.035),
+  );
+  const scale = useTransform(appear, (v) => 0.35 + 0.65 * v);
   return (
-    <Positioned
-      progress={progress}
-      from={scatterPos(index)}
-      to={orderlyRing(index, DOT_COUNT, radius)}
-      appearFrom={0.06 + index * 0.035}
-      appearSpan={0.05}
-      zClass="z-10"
+    <motion.div
+      className="absolute left-1/2 top-1/2 z-10"
+      style={{ x, y, opacity: appear, scale }}
     >
       <DotBody index={index} />
-    </Positioned>
+    </motion.div>
   );
 }
 
@@ -306,20 +327,30 @@ function JourneyCard({
   );
 }
 
-/** خطوط ستاره‌ای بین نقاط orderly — با pathLength ترسیم می‌شوند */
+/** خطوط ستاره‌ای بین نقاط — در هر مقدار progress روی نقاط بنشینند */
 function ConstellationLines({
   progress,
+  morph,
   radius,
 }: {
   progress: MotionValue<number>;
+  morph: MotionValue<number>;
   radius: number;
 }) {
-  const points = ringPoints(radius);
-  const ringPath = toPathD(points, true);
-  const chordsPath = toPathD([points[0], points[3], points[5], points[2]]);
+  const ringPath = useTransform(morph, (v) => {
+    const pts = ringPoints(radius).map((p, i) => morphPos(i, v, radius));
+    return toPathD(pts, true);
+  });
+  const chordsPath = useTransform(morph, (v) => {
+    const idxs = [0, 3, 5, 2];
+    const pts = idxs.map((i) => morphPos(i, v, radius));
+    return toPathD(pts);
+  });
 
   const ringLength = useTransform(progress, (v) => ramp(v, 0.58, 0.85));
   const chordsLength = useTransform(progress, (v) => ramp(v, 0.66, 0.9));
+  // نوار نورانی متحرک روی حلقه (dash-offset، رنگ accent، opacity ملایم)
+  const flowOffset = useTransform(progress, (v) => v * 280);
 
   return (
     <svg
@@ -328,6 +359,7 @@ function ConstellationLines({
       fill="none"
       aria-hidden="true"
     >
+      {/* حلقه */}
       <motion.path
         d={ringPath}
         pathLength={ringLength}
@@ -336,6 +368,7 @@ function ConstellationLines({
         strokeWidth={1.5}
         vectorEffect="non-scaling-stroke"
       />
+      {/* خطوط کاردانسیون */}
       <motion.path
         d={chordsPath}
         pathLength={chordsLength}
@@ -343,6 +376,17 @@ function ConstellationLines({
         strokeOpacity={0.22}
         strokeWidth={1}
         vectorEffect="non-scaling-stroke"
+      />
+      {/* نوار نورانی متحرک */}
+      <motion.path
+        d={ringPath}
+        stroke="var(--accent)"
+        strokeOpacity={0.18}
+        strokeWidth={2.5}
+        strokeDasharray="60 60"
+        strokeDashoffset={flowOffset}
+        vectorEffect="non-scaling-stroke"
+        style={{ animation: "none" }}
       />
     </svg>
   );
@@ -385,6 +429,90 @@ function ScrollHint({
   );
 }
 
+/** جلدِ صفحهٔ اول: عنوان + توضیح + CTA که با شروع اسکرول محو می‌شود. */
+function OpeningCover({
+  progress,
+  reviewHref,
+}: {
+  progress: MotionValue<number>;
+  reviewHref: string;
+}) {
+  const opacity = useTransform(progress, [0, 0.035, 0.085], [1, 1, 0]);
+  const y = useTransform(progress, [0, 0.085], [0, -28]);
+
+  return (
+    <motion.div
+      style={{ opacity, y }}
+      className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center px-6"
+    >
+      <div className="pointer-events-auto flex max-w-[720px] flex-col items-center text-center">
+        <span className="kicker font-bold text-[11px] uppercase text-accent-deep">
+          چینه — دفتر تجربه‌ها
+        </span>
+        <h1 className="mt-4 font-black text-[clamp(34px,6.4vw,76px)] leading-[1.06] text-ink">
+          پشت هر نام،
+          <br />
+          یک تجربه واقعی است
+        </h1>
+        <p className="mt-5 max-w-[520px] text-[14px] leading-[2.1] text-muted">
+          تجربه‌های مصاحبه و همکاری را از کسانی بخوان که واقعاً آنجا بوده‌اند؛
+          بی‌واسطه، بی‌تبلیغ، پیش از آن‌که تصمیم بگیری.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/ranking"
+            className="top-action inline-flex items-center justify-center rounded-[2px] px-6 py-3 text-[12px] font-bold"
+          >
+            دیدن شرکت‌ها
+          </a>
+          <a
+            href={reviewHref}
+            className="inline-flex items-center justify-center rounded-[2px] border border-line bg-paper px-6 py-3 text-[12px] font-bold text-ink transition-colors hover:border-accent hover:text-accent-deep"
+          >
+            ثبت تجربه
+          </a>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** نسخهٔ ایستا (reduced-motion) — بدون محوشدگی اسکرولی. */
+function OpeningCoverStatic({ reviewHref }: { reviewHref: string }) {
+  return (
+    <div className="relative z-40 flex items-center justify-center px-6 py-[14vh]">
+      <div className="flex max-w-[720px] flex-col items-center text-center">
+        <span className="kicker font-bold text-[11px] uppercase text-accent-deep">
+          چینه — دفتر تجربه‌ها
+        </span>
+        <h1 className="mt-4 font-black text-[clamp(34px,6.4vw,76px)] leading-[1.06] text-ink">
+          پشت هر نام،
+          <br />
+          یک تجربه واقعی است
+        </h1>
+        <p className="mt-5 max-w-[520px] text-[14px] leading-[2.1] text-muted">
+          تجربه‌های مصاحبه و همکاری را از کسانی بخوان که واقعاً آنجا بوده‌اند؛
+          بی‌واسطه، بی‌تبلیغ، پیش از آن‌که تصمیم بگیری.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/ranking"
+            className="top-action inline-flex items-center justify-center rounded-[2px] px-6 py-3 text-[12px] font-bold"
+          >
+            دیدن شرکت‌ها
+          </a>
+          <a
+            href={reviewHref}
+            className="inline-flex items-center justify-center rounded-[2px] border border-line bg-paper px-6 py-3 text-[12px] font-bold text-ink transition-colors hover:border-accent hover:text-accent-deep"
+          >
+            ثبت تجربه
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------- کامپوننت ------------------------------- */
 
 /**
@@ -400,9 +528,12 @@ function ScrollHint({
 export default function HeroJourney({
   company,
   reviews,
+  reviewHref = "/reviews",
 }: {
   company: HeroCompany;
   reviews: HeroReview[];
+  /** مقصد دکمهٔ «ثبت تجربه» (صفحهٔ شرکت یا لیست تجربه‌ها) */
+  reviewHref?: string;
 }) {
   const reduced = useReducedMotion();
   const mobile = useIsMobile();
@@ -411,11 +542,33 @@ export default function HeroJourney({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
-  const progress = useSpring(scrollYProgress, {
+
+  // پایداری التقدم: اگر کاربر صحنه را کامل اسکرول کرده باشد، در بازگشت همچنان Completed بماند
+  const [completed, setCompleted] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      localStorage.getItem("chineh:hero-completed") === "1",
+  );
+  const baseProgress = completed ? 1 : scrollYProgress;
+  const progress = useSpring(baseProgress, {
     stiffness: 100,
     damping: 26,
     mass: 0.35,
   });
+
+  // علامت‌گذاری تکمیلiedy وقتی progress به ۱ می‌رسد
+  useEffect(() => {
+    if (!reduced && progress.get?.() >= 0.999) {
+      setCompleted(true);
+      try {
+        localStorage.setItem("chineh:hero-completed", "1");
+      } catch {
+        // localStorage inaccessible
+      }
+    }
+  }, [progress, reduced]);
+
+  const morph = useTransform(progress, (v) => ramp(v, MORPH_RANGE[0], MORPH_RANGE[1]));
   const tileOpacity = useTransform(progress, (v) => ramp(v, 0.62, 0.8));
   const tileScale = useTransform(progress, (v) => 0.88 + 0.12 * ramp(v, 0.62, 0.82));
 
@@ -428,6 +581,7 @@ export default function HeroJourney({
     return (
       <section ref={sectionRef} className="relative h-[300vh] bg-paper site-noise">
         <div className="sticky top-0 h-screen overflow-hidden">
+          <OpeningCoverStatic reviewHref={reviewHref} />
           <div
             className="absolute left-1/2 top-1/2 z-[5]"
             style={{ transform: "translate(-50%, -50%)" }}
@@ -479,9 +633,16 @@ export default function HeroJourney({
   return (
     <section ref={sectionRef} className="relative h-[300vh] bg-paper site-noise">
       <div className="sticky top-0 h-screen overflow-hidden">
-        <ConstellationLines progress={progress} radius={ringRadius} />
+        <OpeningCover progress={progress} reviewHref={reviewHref} />
+        <ConstellationLines progress={progress} morph={morph} radius={ringRadius} />
         {Array.from({ length: DOT_COUNT }, (_, i) => (
-          <JourneyDot key={i} progress={progress} index={i} radius={ringRadius} />
+          <JourneyDot
+            key={i}
+            progress={progress}
+            morph={morph}
+            index={i}
+            radius={ringRadius}
+          />
         ))}
         <motion.div className="absolute left-1/2 top-1/2 z-20" style={{ opacity: tileOpacity, scale: tileScale }}>
           <JourneyTile company={company} mobile={mobile} />

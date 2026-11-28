@@ -10,7 +10,7 @@ export default function LegalPage() {
     <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="page-container-content py-10">
         <header className="mb-12">
-          <h1 className="text-4xl font-extrabold text-ink mb-3 tracking-tight font-vazirmatn">
+          <h1 className="text-4xl font-extrabold text-ink mb-3 tracking-tight">
             قوانین و حریم خصوصی
           </h1>
           <p className="text-lg text-muted">چینه — لایه‌های تجربه</p>

@@ -1,14 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 import { Suspense } from "react";
-import Link from "next/link";
 import { Metadata } from "next";
-import { toPersianDigits, toPersianNumber } from "@/lib/utils";
+import { toPersianDigits } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
-import { RatingBarDisplay } from "@/components/RatingBar";
 import Reveal from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
+import RankingTile from "@/components/RankingTile";
+import SectionTitle from "@/components/SectionTitle";
 
 interface RankingPageProps {
   searchParams: Promise<{ q?: string; page?: string }>;
@@ -17,7 +17,7 @@ interface RankingPageProps {
 async function RankingList({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const { q, page = "1" } = await searchParams;
   const pageNum = Math.max(1, parseInt(page) || 1);
-  const perPage = 10;
+  const perPage = 12;
   const skip = (pageNum - 1) * perPage;
 
   // Note: Prisma's SQLite connector has no `mode: "insensitive"` filter;
@@ -36,11 +36,13 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
       where: { ...where, isActive: true },
       include: {
         reviews: {
-          where: { status: "approved" },
+          where: { status: "approved", parentId: null },
           select: { tag: true, overallRating: true },
         },
         _count: {
-          select: { reviews: { where: { status: "approved" } } },
+          select: {
+            reviews: { where: { status: "approved", parentId: null } },
+          },
         },
       },
     }),
@@ -85,19 +87,24 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
 
       return {
         ...company,
-        workAvg: Math.round(workAvg! * 10) / 10,
-        interviewAvg: Math.round(interviewAvg! * 10) / 10,
-        weightedAvg: Math.round(weightedAvg! * 10) / 10,
+        workAvg: workAvg === null ? null : Math.round(workAvg * 10) / 10,
+        interviewAvg: interviewAvg === null ? null : Math.round(interviewAvg * 10) / 10,
+        weightedAvg: weightedAvg === null ? null : Math.round(weightedAvg * 10) / 10,
         reviewCount,
       };
     })
+    // دادهٔ بازدید در دسترس نیست؛ به‌جای آن پرتجربه‌ترین شرکت‌ها (تعداد تجربهٔ
+    // تأییدشدهٔ سطح‌بالا) بالا می‌آیند و امتیاز فقط نقش tie-break دارد.
     .sort((a, b) => {
+      if (b.reviewCount !== a.reviewCount) {
+        return b.reviewCount - a.reviewCount;
+      }
       const aScore = a.weightedAvg ?? 0;
       const bScore = b.weightedAvg ?? 0;
       if (bScore !== aScore) {
         return bScore - aScore;
       }
-      return b.reviewCount - a.reviewCount;
+      return a.name.localeCompare(b.name, "fa");
     });
 
   const paginated = ranked.slice(skip, skip + perPage);
@@ -106,49 +113,41 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
   return (
     <Reveal className="space-y-4">
       {q && (
-        <div className="bg-surface-2 border border-line rounded-[2px] p-4 mb-6">
-          <p className="text-ink font-vazirmatn">
-            نتایج جستجو برای: <span className="font-medium">&quot;{q}&quot;</span>
+        <div className="mb-6 rounded-[2px] border border-line bg-surface-2 p-4">
+          <p className="text-ink">
+            نتایج جستجو برای: <span className="font-medium">«{q}»</span>
             {total > 0 && <span className="ms-2">({toPersianDigits(total)} نتیجه)</span>}
           </p>
         </div>
       )}
 
       {paginated.length === 0 ? (
-        <div className="bg-white border border-line rounded-[2px] p-8 text-center text-muted font-vazirmatn">
+        <div className="rounded-[2px] border border-line bg-white p-10 text-center text-muted">
           {q ? "شرکتی با این کلمه یافت نشد." : "هنوز شرکتی ثبت نشده است."}
         </div>
       ) : (
         <>
-          {paginated.map((company, index) => (
-            <Link
-              key={company.id}
-              href={`/company/${company.id}`}
-              className="bg-white border border-line rounded-[2px] p-5 flex items-center gap-4 hover:border-line transition-colors font-vazirmatn"
-            >
-              <div className="flex-shrink-0 w-10 h-10 rounded-[2px] bg-surface-2 flex items-center justify-center text-xl font-bold text-muted">
-                {toPersianNumber(skip + index + 1)}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-ink mb-1">
-                  {company.name}
-                </h3>
-                <p className="text-sm text-muted mt-1">
-                  {company.weightedAvg !== null ? (
-                    <>
-                      <RatingBarDisplay value={company.weightedAvg} decimalPlaces={1} />
-                      میانگین وزنی ({toPersianDigits(company.interviewAvg?.toFixed(1) ?? "-")} مصاحبه, {toPersianDigits(company.workAvg?.toFixed(1) ?? "-")} کار)
-                    </>
-                  ) : (
-                    `${toPersianDigits(company.reviewCount)} نظر بدون امتیاز`
-                  )}
-                </p>
-              </div>
-            </Link>
-          ))}
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {paginated.map((company) => (
+              <li key={company.id} className="flex">
+                <RankingTile
+                  company={{
+                    id: company.id,
+                    name: company.name,
+                    nameEn: company.nameEn,
+                    logoUrl: company.logoUrl,
+                  }}
+                  overallScore={company.weightedAvg}
+                  interviewScore={company.interviewAvg}
+                  workScore={company.workAvg}
+                  reviewCount={company.reviewCount}
+                />
+              </li>
+            ))}
+          </ul>
 
           {totalPages > 1 && (
-            <Pagination className="mt-6">
+            <Pagination className="mt-8">
               <PaginationContent>
                 <PaginationItem>
                   {pageNum > 1 && (
@@ -156,14 +155,14 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                       href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum - 1}`}
                       size="default"
                       aria-label="صفحه قبلی"
-                      className="px-4 font-vazirmatn"
+                      className="px-4"
                     >
                       قبلی
                     </PaginationLink>
                   )}
                 </PaginationItem>
                 <PaginationItem>
-                  <span className="px-4 text-sm text-muted font-vazirmatn">
+                  <span className="px-4 text-sm text-muted">
                     صفحه {toPersianDigits(pageNum)} از {toPersianDigits(totalPages)}
                   </span>
                 </PaginationItem>
@@ -173,7 +172,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                       href={`/ranking?${q ? `q=${encodeURIComponent(q)}&` : ""}page=${pageNum + 1}`}
                       size="default"
                       aria-label="صفحه بعدی"
-                      className="px-4 font-vazirmatn"
+                      className="px-4"
                     >
                       بعدی
                     </PaginationLink>
@@ -191,24 +190,22 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
 export async function generateMetadata({ searchParams }: RankingPageProps): Promise<Metadata> {
   const { q } = await searchParams;
   return {
-    title: q ? `جستجو: ${q} - رتبه‌بندی شرکت‌ها` : "رتبه‌بندی شرکت‌ها",
+    title: q ? `جستجو: ${q} - شرکت‌ها` : "شرکت‌ها",
     description:
-      "رتبه‌بندی شرکت‌ها بر اساس امتیاز کلی کاربران (مصاحبه و همکاری)",
+      "فهرست شرکت‌ها بر اساس تعداد تجربه‌های تأییدشده، همراه با امتیاز مصاحبه و همکاری",
   };
 }
 
 export default async function RankingPage({ searchParams }: RankingPageProps) {
   return (
-    <main className="min-h-screen bg-paper font-vazirmatn">
+    <main className="min-h-screen bg-paper">
       <div className="page-container-content py-10">
-        <div className="mb-10">
-          <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
-            رتبه‌بندی شرکت‌ها
-          </h1>
-          <p className="text-lg text-muted">
-            مرتب‌شده بر اساس امتیاز کلی کاربران (مصاحبه و همکاری)
-          </p>
-        </div>
+        <SectionTitle
+          level={1}
+          kicker="فهرست شرکت‌ها"
+          title="شرکت‌هایی که تجربه دارند"
+          description="شرکت‌ها بر اساس تعداد تجربه‌های تأییدشده مرتب شده‌اند؛ هر تایل میانگین امتیاز مصاحبه و همکاری را هم نشان می‌دهد."
+        />
 
         <form action="/ranking" method="GET" className="mb-8 flex gap-3">
           <Input
@@ -216,7 +213,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
             name="q"
             aria-label="جستجوی شرکت"
             placeholder="جستجوی شرکت، شغل، مهارت..."
-            className="flex-1 px-4 py-3 text-base font-vazirmatn"
+            className="flex-1 px-4 py-3 text-base"
             dir="rtl"
           />
           <button
@@ -229,7 +226,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
 
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-[2px] p-8 text-muted">
+            <div className="rounded-[2px] border border-line bg-white p-8 text-muted">
               در حال بارگذاری...
             </div>
           }
