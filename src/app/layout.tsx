@@ -90,12 +90,15 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <MotionProvider>
-          <Suspense fallback={<header className="h-16 bg-paper border-b border-line sticky top-0 z-50" />}>
-            <Header />
-          </Suspense>
-          <Suspense fallback={<div className="h-16" />}>
-            {children}
-          </Suspense>
+          {/* در دسکتاپ، ریل ناوبری عمودی در سمت راست است (lg) */}
+          <div className="lg:pr-[72px]">
+            <Suspense fallback={<header className="h-16 bg-paper border-b border-line sticky top-0 z-50" />}>
+              <Header />
+            </Suspense>
+            <Suspense fallback={<div className="h-16" />}>
+              {children}
+            </Suspense>
+          </div>
           <Toaster />
         </MotionProvider>
         <SessionKeeper />

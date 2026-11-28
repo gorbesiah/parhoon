@@ -2,19 +2,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { formatDate, getTagLabel, toPersianDigits } from "@/lib/utils";
-import HeroJourney from "@/components/HeroJourney";
-import CompanyTile from "@/components/CompanyTile";
 import Reveal from "@/components/motion/Reveal";
 import { BentoGrid } from "@/components/ui/bento-grid";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Button } from "@/components/ui/button";
 import LikeButton from "@/components/LikeButton";
-import ReviewThread from "@/components/ReviewThread";
 import LandingSearch from "@/components/LandingSearch";
 import Footer from "@/components/Footer";
+import LoadingScreen from "@/components/LoadingScreen";
+import LandingExplorer, { type ExplorerCompany } from "@/components/LandingExplorer";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
+
 interface HomePageProps {
   searchParams: Promise<{ q?: string }>;
 }
@@ -45,163 +45,98 @@ function scoresFromReviews(
   };
 }
 
-async function ReviewTickerSection() {
-  const reviews = await prisma.review.findMany({
-    where: { status: "approved", parentId: null, overallRating: { not: null } },
-    include: { company: { select: { id: true, name: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-  });
+async function ExplorerSection() {
+  const userId = await getSession();
 
-  if (reviews.length === 0) {
-    return null;
-  }
-
-  return (
-    <section
-      aria-label="آخرین امتیازها"
-      className="site-noise relative bg-surface-2 border-b border-line py-[14px] overflow-hidden"
-    >
-      <Marquee pauseOnHover aria-label="آخرین امتیازها" className="[--gap:2.5rem]">
-        {reviews.map((review) => (
-          <Link
-            key={review.id}
-            href={`/company/${review.company.id}#review-${review.id}`}
-            className="flex items-center gap-2 text-[11px] font-medium text-muted whitespace-nowrap font-vazirmatn hover:text-ink"
-          >
-            <span className="text-ink font-bold">{review.company.name}</span>
-            <span aria-hidden="true" className="text-accent-deep">◆</span>
-            <span className="max-w-[320px] truncate">«{review.content}»</span>
-            <span aria-hidden="true" className="text-accent-deep">◆</span>
-            <span className="text-accent-deep font-bold">
-              {toPersianDigits(review.overallRating)} از ۵
-            </span>
-          </Link>
-        ))}
-      </Marquee>
-    </section>
-  );
-}
-
-async function HeroJourneySection() {
-  // شرکتی که بیشترین پاسخ را روی نظرات تأییدشدهٔ سطح‌بالا گرفته است.
-  const groupedReplies = await prisma.review.groupBy({
-    by: ["companyId"],
-    where: { status: "approved", parentId: { not: null } },
-    _count: { companyId: true },
-    orderBy: { _count: { companyId: "desc" } },
-    take: 1,
-  });
-
-  const heroCompanyId = groupedReplies[0]?.companyId;
-
-  const [heroCompany, reviewPool] = await Promise.all([
-    // شرکت فعالِ دارای بیشترین پاسخ؛ اگر نبود، اولین شرکت فعال با دیدگاه تأییدشده
-    prisma.company.findFirst({
-      where: {
-        isActive: true,
-        ...(heroCompanyId ? { id: heroCompanyId } : {}),
-      },
-      orderBy: { createdAt: "asc" },
-      select: {
-        id: true,
-        name: true,
-        nameEn: true,
-        logoUrl: true,
-        reviews: {
-          where: { status: "approved", parentId: null },
-          select: { tag: true, overallRating: true },
-        },
-      },
-    }).then(async (company) => {
-      if (company) return company;
-      return prisma.company.findFirst({
-        where: {
-          isActive: true,
-          reviews: { some: { status: "approved", parentId: null } },
-        },
-        orderBy: { createdAt: "asc" },
+  const companies = await prisma.company.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "asc" },
+    include: {
+      reviews: {
+        where: { status: "approved", parentId: null },
+        orderBy: { createdAt: "desc" },
+        take: 3,
         select: {
           id: true,
-          name: true,
-          nameEn: true,
-          logoUrl: true,
-          reviews: {
-            where: { status: "approved", parentId: null },
-            select: { tag: true, overallRating: true },
-          },
+          content: true,
+          tag: true,
+          overallRating: true,
+          createdAt: true,
         },
-      });
-    }),
-    prisma.review.findMany({
-      where: { status: "approved", parentId: null },
-      include: { company: { select: { name: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 60,
-    }),
-  ]);
+      },
+      _count: {
+        select: {
+          reviews: { where: { status: "approved", parentId: null } },
+        },
+      },
+    },
+  });
 
-  // انتخاب ۵ تا ۶ نظر از تگ‌های مختلف (بدون تصادف، برای پایداری رندر)
-  const picked: typeof reviewPool = [];
-  const seenTags = new Set<string>();
-  for (const review of reviewPool) {
-    if (picked.length >= 6) break;
-    if (seenTags.has(review.tag)) continue;
-    seenTags.add(review.tag);
-    picked.push(review);
-  }
-  for (const review of reviewPool) {
-    if (picked.length >= 6) break;
-    if (picked.some((item) => item.id === review.id)) continue;
-    picked.push(review);
-  }
+  // امتیازهای دقیق روی همهٔ تجربه‌های تأییدشده (نه فقط ۳ تازگی)
+  const scored = await prisma.company.findMany({
+    where: { id: { in: companies.map((company) => company.id) } },
+    select: {
+      id: true,
+      reviews: {
+        where: { status: "approved", parentId: null },
+        select: { tag: true, overallRating: true },
+      },
+    },
+  });
+  const scoreMap = new Map(scored.map((company) => [company.id, scoresFromReviews(company.reviews)]));
 
-  const heroReviews = picked.map((review) => ({
-    id: review.id,
-    content: review.content.slice(0, 60),
-    tagLabel: getTagLabel(review.tag),
-    rating: review.overallRating ?? null,
-    companyName: review.company.name,
-  }));
+  // پربازدیدترین = پرتجربه‌ترین (دادهٔ view-tracking در پلتفرم وجود ندارد)
+  const ordered = [...companies]
+    .sort(
+      (a, b) =>
+        (b._count.reviews ?? 0) - (a._count.reviews ?? 0) ||
+        a.createdAt.getTime() - b.createdAt.getTime(),
+    )
+    .slice(0, 14);
 
-  const scores = scoresFromReviews(heroCompany?.reviews ?? []);
+  const data: ExplorerCompany[] = ordered.map((company) => {
+    const scores = scoreMap.get(company.id) ?? {
+      overallScore: null,
+      interviewScore: null,
+      workScore: null,
+    };
+    return {
+      id: company.id,
+      name: company.name,
+      logoUrl: company.logoUrl,
+      reviewCount: company._count.reviews ?? 0,
+      ...scores,
+      topReviews: company.reviews.map((review) => ({
+        id: review.id,
+        content: review.content,
+        tagLabel: getTagLabel(review.tag),
+        rating: review.overallRating ?? null,
+        date: formatDate(review.createdAt) ?? "—",
+      })),
+    };
+  });
 
   return (
-    <div className="bg-paper border-b border-line">
-      <HeroJourney
-        company={{
-          id: heroCompany?.id ?? "",
-          name: heroCompany?.name ?? "چینه",
-          nameEn: heroCompany?.nameEn ?? null,
-          logoUrl: heroCompany?.logoUrl ?? null,
-          overallScore: scores.overallScore,
-          interviewScore: scores.interviewScore,
-          workScore: scores.workScore,
-        }}
-        reviews={heroReviews}
-        reviewHref={heroCompany ? `/company/${heroCompany.id}` : "/reviews"}
-      />
-    </div>
-  );
-}
-
-async function SearchSection() {
-  return (
-    <section className="site-noise relative bg-paper border-b border-line py-[52px]">
+    <section id="companies" className="site-noise relative bg-paper border-b border-line py-[52px]">
       <div className="page-container">
         <Reveal>
           <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
-            01 / جست‌وجو
+            01 / کشف
           </div>
           <h2 className="font-black text-[clamp(34px,6vw,74px)] leading-[1.04] tracking-[-.05em] text-ink mt-[10px] max-w-[900px]">
             پشت نام شرکت‌ها چه می‌گذرد؟
           </h2>
           <p className="mt-4 max-w-[620px] text-[14px] leading-[2] text-muted">
-            نام شرکت یا موضوعی که دنبالش می‌گردی را بنویس: مصاحبه، همکاری، محیط کار
-            و هر چیزی که تجربه‌های واقعی دربارهٔ آن نوشته‌اند.
+            شرکت را انتخاب کن: امتیازها، تازه‌ترین تجربه‌ها و مسیر ثبت تجربهٔ خودت — همه
+            در یک نگاه. برای یافتن شرکت، نامش را بنویس.
           </p>
           <div className="mt-7">
             <LandingSearch />
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className="mt-[30px]">
+            <LandingExplorer companies={data} authed={Boolean(userId)} />
           </div>
         </Reveal>
       </div>
@@ -228,14 +163,14 @@ async function IntroSection() {
   const blocks = [
     {
       title: "چینه چیست؟",
-      body: "چینه پلتفرم تجربه‌های کاری است. روایت‌های واقعی از مصاحبه‌ها و همکاری‌ها را بخوان — قبل از اینکه تصمیم بگیری.",
+      body: "چینه پلتفرم تجربه‌های کاری است. تجربه‌های واقعی از مصاحبه‌ها و همکاری‌ها را بخوان — قبل از اینکه تصمیم بگیری.",
     },
     {
       title: "امتیازها از کجا می‌آیند؟",
       body: "هر تجربه می‌تواند از ۱ تا ۵ امتیاز بگیرد. امتیاز کل شرکت میانگین وزنی تجربه‌های تأییدشده است؛ همکاری وزن بیشتری از مصاحبه دارد.",
     },
     {
-      title: "چطور نظر بدهم؟",
+      title: "چطور تجربه ثبت کنم؟",
       body: "ورود یا ثبت‌نام → صفحه شرکت را باز کن → نوع تجربه را انتخاب کن (مصاحبه، همکاری، شنیده‌ها، سایر) → اگر تجربه مصاحبه یا همکاری است امتیاز بده و بنویس → پس از بررسی منتشر می‌شود.",
     },
     {
@@ -281,7 +216,7 @@ async function IntroSection() {
                       <strong className="block font-black text-[28px] leading-none text-ink">
                         <NumberTicker value={reviewCount} delay={0.12} />
                       </strong>
-                      <span className="mt-1 block text-[11px] text-muted">دیدگاه تأییدشده</span>
+                      <span className="mt-1 block text-[11px] text-muted">تجربهٔ تأییدشده</span>
                     </div>
                   </div>
                 )}
@@ -295,7 +230,7 @@ async function IntroSection() {
               تجربه‌ای داری؟ ثبتش کن.
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Button asChild className="bg-accent text-white hover:bg-accent-deep">
+              <Button asChild className="bg-accent text-ink hover:bg-accent-hover">
                 <Link href={reviewHref}>ثبت تجربه</Link>
               </Button>
               <Button
@@ -303,96 +238,11 @@ async function IntroSection() {
                 variant="outline"
                 className="border-line bg-transparent text-ink hover:border-accent hover:text-accent-deep"
               >
-                <Link href="/reviews">مشاهدهٔ دیدگاه‌ها</Link>
+                <Link href="/reviews">مشاهدهٔ تجربه‌ها</Link>
               </Button>
             </div>
           </div>
         </Reveal>
-      </div>
-    </section>
-  );
-}
-
-async function TopDiscussedSection() {
-  const grouped = await prisma.review.groupBy({
-    by: ["companyId"],
-    where: { status: "approved", parentId: { not: null } },
-    _count: { companyId: true },
-    orderBy: { _count: { companyId: "desc" } },
-    take: 7,
-  });
-
-  if (grouped.length === 0) {
-    return null;
-  }
-
-  const replyCounts = new Map(
-    grouped.map((row) => [row.companyId, row._count?.companyId ?? 0]),
-  );
-
-  const companies = await prisma.company.findMany({
-    where: { id: { in: grouped.map((row) => row.companyId) }, isActive: true },
-    include: {
-      reviews: {
-        where: { status: "approved", parentId: null },
-        select: { tag: true, overallRating: true },
-      },
-    },
-  });
-
-  const ordered = companies
-    .filter((company) => replyCounts.has(company.id))
-    .sort(
-      (a, b) => (replyCounts.get(b.id) ?? 0) - (replyCounts.get(a.id) ?? 0),
-    );
-
-  if (ordered.length === 0) {
-    return null;
-  }
-
-  return (
-    <section id="companies" className="site-noise bg-inkbg text-on-dark relative overflow-hidden py-[76px] pb-[82px]">
-      <div className="relative z-10 page-container">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">
-          <div>
-            <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent">
-              03 / انتخاب جامعه
-            </div>
-            <h2 className="font-black text-[clamp(34px,5vw,66px)] leading-[1.05] tracking-[-.06em] mt-[10px] text-on-dark">
-              پُرگفت‌وگوترین <br /> شرکت‌ها
-            </h2>
-            <p className="section-desc text-muted text-[12px] leading-[2] max-w-[360px] mt-[4px]">
-              شرکت‌هایی که بیشترین گفت‌وگو را در روایت‌های کاربران داشته‌اند؛ روی هر
-              کاشی برو تا امتیازها و جزئیات را ببینی.
-            </p>
-          </div>
-        </div>
-        <Reveal className="company-grid company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
-          {ordered.map((company) => {
-            const scores = scoresFromReviews(company.reviews);
-            const replyCount = replyCounts.get(company.id) ?? 0;
-            return (
-              <CompanyTile
-                key={company.id}
-                company={company}
-                overallScore={scores.overallScore}
-                interviewScore={scores.interviewScore}
-                workScore={scores.workScore}
-                ratedCount={company.reviews.filter((review) => review.overallRating !== null).length}
-                badge={`${toPersianDigits(replyCount)} پاسخ`}
-              />
-            );
-          })}
-        </Reveal>
-        <div className="section-foot flex justify-between items-center mt-[25px] text-[11px] text-muted">
-          <span>پُرگفت‌وگوترین شرکت‌ها بر اساس تعداد پاسخ‌های تأییدشده</span>
-          <Link
-            href="/ranking"
-            className="text-accent font-bold border-b border-current pb-[4px] hover:opacity-80"
-          >
-            دیدن همه شرکت‌ها ↗
-          </Link>
-        </div>
       </div>
     </section>
   );
@@ -408,16 +258,6 @@ async function LatestReviewsSection() {
       include: {
         company: { select: { id: true, name: true } },
         user: { select: { publicId: true } },
-        replies: {
-          where: { status: "approved" },
-          orderBy: { createdAt: "asc" },
-          select: {
-            id: true,
-            content: true,
-            isAnonymous: true,
-            user: { select: { publicId: true } },
-          },
-        },
         _count: { select: { likes: true } },
       },
       orderBy: getReviewOrderBy(),
@@ -441,10 +281,10 @@ async function LatestReviewsSection() {
           <div className="flex flex-col md:flex-row justify-between items-end gap-[20px] mb-[30px]">
             <div>
               <div className="kicker font-bold text-[11px] tracking-[1.5px] uppercase text-accent-deep">
-                04 / از دل تجربه‌ها
+                03 / از دل تجربه‌ها
               </div>
               <h2 className="font-black text-[clamp(34px,5vw,66px)] leading-[1.05] tracking-[-.06em] mt-[10px] text-ink">
-                تازه‌ترین <br /> روایت‌ها
+                تازه‌ترین <br /> تجربه‌ها
               </h2>
             </div>
           </div>
@@ -487,14 +327,6 @@ async function LatestReviewsSection() {
                         <RatingBarDisplay value={review.overallRating} className="mt-[2px]" />
                       )}
                     </div>
-                    <ReviewThread
-                      parentId={review.id}
-                      replies={review.replies}
-                      isAuthenticated={Boolean(userId)}
-                      loginHref={`/login?callbackUrl=${encodeURIComponent(
-                        `/company/${review.company.id}#review-${review.id}`,
-                      )}`}
-                    />
                   </div>
                   <div className="review-meta text-start text-[10px] text-muted leading-[2]">
                     ثبت: {formatDate(review.createdAt) ?? "—"}<br />
@@ -513,7 +345,7 @@ async function LatestReviewsSection() {
           </div>
           <div style={{ textAlign: "center", marginTop: "32px" }}>
             <Link href="/reviews" className="top-action inline-block">
-              مشاهده همه روایت‌ها ↗
+              مشاهده همه تجربه‌ها ↗
             </Link>
           </div>
         </Reveal>
@@ -535,41 +367,37 @@ export default async function Home({ searchParams }: HomePageProps) {
 async function HomeContent({ searchParams }: HomePageProps) {
   const { q } = await searchParams;
 
-  return q ? (
-    <div className="page-container py-[86px] text-center">
-      <h2 className="font-black text-[34px] text-ink mb-[6px]">
-        نتایج جست‌وجو برای «{q}»
-      </h2>
-      <p className="text-muted text-[14px] mb-[10px]">
-        لطفاً به صفحه شرکت‌ها مراجعه کنید یا عبارت دیگری را امتحان کنید.
-      </p>
-      <Link
-        href="/ranking"
-        className="text-accent-deep font-bold border-b border-current pb-[1px] underline decoration-accent-deep"
-      >
-        مشاهده همه شرکت‌ها ↗
-      </Link>
-    </div>
-  ) : (
+  return (
     <>
-      <Suspense fallback={<div className="bg-paper h-[420px]" />}>
-        <HeroJourneySection />
-      </Suspense>
-      <Suspense fallback={<div className="bg-paper h-[220px]" />}>
-        <SearchSection />
-      </Suspense>
-      <Suspense fallback={<div className="bg-surface-2 h-[320px]" />}>
-        <IntroSection />
-      </Suspense>
-      <Suspense fallback={<div className="bg-inkbg h-[320px]" />}>
-        <TopDiscussedSection />
-      </Suspense>
-      <Suspense fallback={<div className="bg-paper h-[320px]" />}>
-        <LatestReviewsSection />
-      </Suspense>
-      <Suspense fallback={<div className="bg-surface-2 h-[52px]" />}>
-        <ReviewTickerSection />
-      </Suspense>
+      {q ? (
+        <div className="page-container py-[86px] text-center">
+          <h2 className="font-black text-[34px] text-ink mb-[6px]">
+            نتایج جست‌وجو برای «{q}»
+          </h2>
+          <p className="text-muted text-[14px] mb-[10px]">
+            لطفاً به صفحه شرکت‌ها مراجعه کنید یا عبارت دیگری را امتحان کنید.
+          </p>
+          <Link
+            href="/ranking"
+            className="text-accent-deep font-bold border-b border-current pb-[1px] underline decoration-accent-deep"
+          >
+            مشاهده همه شرکت‌ها ↗
+          </Link>
+        </div>
+      ) : (
+        <>
+          <LoadingScreen />
+          <Suspense fallback={<div className="bg-paper h-[420px]" />}>
+            <ExplorerSection />
+          </Suspense>
+          <Suspense fallback={<div className="bg-surface-2 h-[320px]" />}>
+            <IntroSection />
+          </Suspense>
+          <Suspense fallback={<div className="bg-paper h-[320px]" />}>
+            <LatestReviewsSection />
+          </Suspense>
+        </>
+      )}
       <Footer />
     </>
   );

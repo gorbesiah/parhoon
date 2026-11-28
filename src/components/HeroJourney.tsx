@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -549,16 +550,22 @@ export default function HeroJourney({
       typeof window !== "undefined" &&
       localStorage.getItem("chineh:hero-completed") === "1",
   );
-  const baseProgress = completed ? 1 : scrollYProgress;
-  const progress = useSpring(baseProgress, {
+  const completedRef = useRef(completed);
+  useEffect(() => {
+    completedRef.current = completed;
+  }, [completed]);
+
+  const spring = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 26,
     mass: 0.35,
   });
+  // بعد از تکمیل، progress همیشه ۱ باقی می‌ماند (بازگشت به بالا صحنه را از اول اجرا نمی‌کند)
+  const progress = useTransform(spring, (v) => (completedRef.current ? 1 : v));
 
-  // علامت‌گذاری تکمیلiedy وقتی progress به ۱ می‌رسد
-  useEffect(() => {
-    if (!reduced && progress.get?.() >= 0.999) {
+  // علامت‌گذاری تکمیل وقتی progress به ۱ می‌رسد
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (v >= 0.999 && !reduced) {
       setCompleted(true);
       try {
         localStorage.setItem("chineh:hero-completed", "1");
@@ -566,7 +573,7 @@ export default function HeroJourney({
         // localStorage inaccessible
       }
     }
-  }, [progress, reduced]);
+  });
 
   const morph = useTransform(progress, (v) => ramp(v, MORPH_RANGE[0], MORPH_RANGE[1]));
   const tileOpacity = useTransform(progress, (v) => ramp(v, 0.62, 0.8));
