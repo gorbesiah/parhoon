@@ -127,8 +127,8 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {paginated.map((company) => (
+          <ul className="border-t border-line">
+            {paginated.map((company, index) => (
               <li key={company.id} className="flex">
                 <RankingTile
                   company={{
@@ -141,6 +141,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                   interviewScore={company.interviewAvg}
                   workScore={company.workAvg}
                   reviewCount={company.reviewCount}
+                  position={skip + index + 1}
                 />
               </li>
             ))}

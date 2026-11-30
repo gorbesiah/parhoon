@@ -96,7 +96,7 @@ export default async function AdminReviewDetailPage({
               )}
 
               {review.rejectionReason && (
-                <p className="mb-4 rounded-[2px] border border-earth/30 bg-earth/15 px-3 py-2 text-sm text-earth-deep">
+                <p className="mb-4 rounded-[2px] border border-g-600/30 bg-g-600/15 px-3 py-2 text-sm text-g-500">
                   {review.status === "deleted" ? "دلیل حذف: " : "دلیل: "}
                   {review.rejectionReason}
                 </p>

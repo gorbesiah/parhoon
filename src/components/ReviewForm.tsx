@@ -142,7 +142,7 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
         )}
 
         {status === "success" && message && (
-          <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+          <div className="text-sm text-g-800 bg-g-400/15 border border-g-400/30 rounded-[2px] p-3">
             {message}
           </div>
         )}

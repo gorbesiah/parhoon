@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
@@ -8,6 +9,7 @@ import { moderateReviewSchema } from "@/lib/validations";
 import { calculateCompanyRatings } from "@/lib/company-rating";
 
 export async function moderateReview(formData: FormData) {
+  await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login");
@@ -180,6 +182,7 @@ export async function getConversationWithMessages(conversationId: string) {
 }
 
 export async function replyToConversation(formData: FormData) {
+  await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login");

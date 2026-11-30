@@ -1,12 +1,23 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateCSRFToken,
   getCookieValue,
   validateCSRFToken,
   validateCSRFRequest,
+  assertSameOrigin,
   CSRF_COOKIE_NAME,
   CSRF_HEADER_NAME,
 } from "@/lib/csrf";
+
+const headersMock = vi.hoisted(() => vi.fn());
+
+vi.mock("next/headers", () => ({
+  headers: headersMock,
+}));
+
+afterEach(() => {
+  headersMock.mockReset();
+});
 
 function postRequest(headers: Record<string, string>) {
   return new Request("http://localhost:3000/api/auth/forgot-password", {
@@ -91,5 +102,41 @@ describe("cookie parsing", () => {
   it("returns null when the cookie or header is absent", () => {
     expect(getCookieValue(null, CSRF_COOKIE_NAME)).toBeNull();
     expect(getCookieValue("a=1; b=2", CSRF_COOKIE_NAME)).toBeNull();
+  });
+});
+
+describe("same-origin guard for server actions", () => {
+  function mockHeaders(values: Record<string, string>) {
+    headersMock.mockResolvedValue({
+      get: (name: string) => values[name.toLowerCase()] ?? null,
+    });
+  }
+
+  it("accepts a request whose origin matches the host", async () => {
+    mockHeaders({ origin: "http://localhost:3000", host: "localhost:3000" });
+    await expect(assertSameOrigin()).resolves.toBeUndefined();
+  });
+
+  it("accepts a request behind a proxy using x-forwarded-host", async () => {
+    mockHeaders({
+      origin: "https://chineh.example",
+      "x-forwarded-host": "chineh.example",
+    });
+    await expect(assertSameOrigin()).resolves.toBeUndefined();
+  });
+
+  it("rejects a cross-origin request", async () => {
+    mockHeaders({ origin: "https://evil.example", host: "localhost:3000" });
+    await expect(assertSameOrigin()).rejects.toThrow("ORIGIN_MISMATCH");
+  });
+
+  it("rejects a malformed origin header", async () => {
+    mockHeaders({ origin: "not-a-url", host: "localhost:3000" });
+    await expect(assertSameOrigin()).rejects.toThrow("ORIGIN_MISMATCH");
+  });
+
+  it("allows requests without an origin header (non-browser clients)", async () => {
+    mockHeaders({ host: "localhost:3000" });
+    await expect(assertSameOrigin()).resolves.toBeUndefined();
   });
 });

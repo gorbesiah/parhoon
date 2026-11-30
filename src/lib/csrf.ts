@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from "crypto";
+import { headers } from "next/headers";
 
 /**
  * محافظت CSRF با الگوی double-submit cookie:
@@ -55,4 +56,43 @@ export function validateCSRFRequest(request: Request): boolean {
   const headerToken = getCSRFTokenFromRequest(request);
   const cookieToken = getCookieValue(request.headers.get("cookie"), CSRF_COOKIE_NAME);
   return validateCSRFToken(headerToken, cookieToken);
+}
+
+/**
+ * محافظت same-origin برای Server Actions.
+ *
+ * Next.js خودش هدر Origin را با Host مقایسه می‌کند و درخواست cross-origin را رد می‌کند،
+ * اما این لایهٔ دوم صریح است و در صورت تغییر رفتار فریم‌ورک هم fail-closed می‌ماند.
+ * اگر هدر Origin غایب باشد (درخواست غیرمرورگری/کلی‌ای) چیزی برای مقایسه نیست و رد نمی‌شود.
+ */
+export async function assertSameOrigin(): Promise<void> {
+  let origin: string | null = null;
+  let host: string | null = null;
+  try {
+    const requestHeaders = await headers();
+    origin = requestHeaders.get("origin");
+    host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  } catch {
+    // خارج از بافت درخواست (مثلاً تست واحد) — چیزی برای مقایسه وجود ندارد
+    return;
+  }
+  if (!origin || !host) return;
+
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    throw new Error("ORIGIN_MISMATCH");
+  }
+
+  const allowedHosts = new Set(
+    host
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean),
+  );
+
+  if (!allowedHosts.has(originHost.toLowerCase())) {
+    throw new Error("ORIGIN_MISMATCH");
+  }
 }

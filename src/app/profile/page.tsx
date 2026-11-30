@@ -62,7 +62,7 @@ async function ProfileContent() {
           <h2 className="text-xl font-bold text-ink">تنظیمات حساب</h2>
           <div className="flex items-center gap-3">
             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-              user.emailVerified ? "bg-olive/15 text-olive-deep" : "bg-earth/15 text-earth-deep"
+              user.emailVerified ? "bg-g-400/15 text-g-800" : "bg-g-600/15 text-g-500"
             }`}>
               {user.emailVerified ? "ایمیل تأیید شده" : "ایمیل تأیید نشده"}
             </span>
@@ -132,7 +132,7 @@ async function ProfileContent() {
         ) : (
           <ul className="space-y-3">
             {pendingReviews.map((review) => (
-              <li key={review.id} className="bg-clay/20 border border-clay rounded-[2px] p-4">
+              <li key={review.id} className="bg-g-100/20 border border-g-100 rounded-[2px] p-4">
                 <div className="flex flex-wrap items-start gap-3 mb-2 text-sm text-muted font-vazirmatn">
                   <span className="font-medium text-ink">{review.company.name}</span>
                   <span>•</span>

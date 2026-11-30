@@ -193,7 +193,7 @@ export default function ProfileEditForm({
 
               <div aria-live="polite">
                 {profileStatus === "success" && (
-                  <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                  <div className="text-sm text-g-800 bg-g-400/15 border border-g-400/30 rounded-[2px] p-3">
                     {profileMessage}
                   </div>
                 )}
@@ -267,7 +267,7 @@ export default function ProfileEditForm({
 
               <div aria-live="polite">
                 {passwordStatus === "success" && (
-                  <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                  <div className="text-sm text-g-800 bg-g-400/15 border border-g-400/30 rounded-[2px] p-3">
                     {passwordMessage}
                   </div>
                 )}

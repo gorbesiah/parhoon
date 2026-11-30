@@ -125,7 +125,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
             </p>
             <Link
               href="/reviews"
-              className="mt-5 inline-flex items-center justify-center rounded-[2px] bg-accent px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent-deep"
+              className="mt-5 inline-flex items-center justify-center rounded-[2px] bg-accent-solid px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent-deep dark:hover:bg-accent-hover"
             >
               پاک‌کردن فیلترها
             </Link>

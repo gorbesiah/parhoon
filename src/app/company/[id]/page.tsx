@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Reveal from "@/components/motion/Reveal";
-import CompanyLogo from "@/components/CompanyLogo";
 import CompanyTile from "@/components/CompanyTile";
 import ReviewScroller from "@/components/ReviewScroller";
 import LikeButton from "@/components/LikeButton";
@@ -257,32 +256,18 @@ async function CompanyContent({
       </nav>
 
       <Reveal>
-      <div className="mb-8 rounded-[2px] border border-line bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-5 md:flex-row md:items-start">
-          {/* لوگوی بزرگ و بدون قاب — جایگاه همیشه رزرو است */}
-          <div className="shrink-0">
-            <CompanyLogo
-              src={company.logoUrl ?? "/uploads/companies/placeholder.svg"}
-              name={company.name}
-              mono
-              size="lg"
-              bare
-            />
-          </div>
-          <div className="flex-1">
-            <h1 className="mb-2 text-3xl font-extrabold text-ink">
-              {company.name}
-              {company.nameEn && (
-                <span className="ms-3 text-lg font-normal text-muted font-vazirmatn">
-                  ({company.nameEn})
-                </span>
-              )}
-            </h1>
-            <p className="text-[15px] leading-8 text-muted">
-              {toPersianDigits(approvedReviews.length)} تجربهٔ تأییدشده
-            </p>
-          </div>
-        </div>
+      <div className="mb-8 border border-line bg-white p-6">
+        <h1 className="mb-2 font-vazirmatn text-3xl font-extrabold text-ink">
+          {company.name}
+          {company.nameEn && (
+            <span className="ms-3 text-lg font-normal text-muted font-vazirmatn">
+              ({company.nameEn})
+            </span>
+          )}
+        </h1>
+        <p className="text-[15px] leading-8 text-muted">
+          {toPersianDigits(approvedReviews.length)} تجربهٔ تأییدشده
+        </p>
 
         {(overallScore !== null || interviewAvg !== null || workAvg !== null) && (
           <div className="mt-6 grid gap-3 sm:grid-cols-3">

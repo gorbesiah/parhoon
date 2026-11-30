@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -38,6 +39,7 @@ function maskPhone(phone: string): string {
  * محافظت‌ها: هدفِ خودِ مدیر قابل تغییر نیست، نقش admin/employer قابل تغییر نیست.
  */
 export async function changeRole(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const parsed = changeUserRoleSchema.safeParse({
@@ -100,6 +102,7 @@ export async function changeRole(formData: FormData) {
  * محافظت‌ها: خودِ مدیر قابل غیرفعال‌سازی نیست و آخرین مدیر فعال را نمی‌توان غیرفعال کرد.
  */
 export async function toggleActive(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const parsed = toggleUserActiveSchema.safeParse({

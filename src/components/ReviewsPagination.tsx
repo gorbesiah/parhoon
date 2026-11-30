@@ -105,7 +105,7 @@ export default function ReviewsPagination({
                 aria-current={item === page ? "page" : undefined}
                 className={
                   item === page
-                    ? `${base} border-accent bg-accent text-white hover:bg-accent-deep`
+                    ? `${base} border-accent-solid bg-accent-solid text-white hover:bg-accent-deep dark:hover:bg-accent-hover`
                     : `${base} border-line bg-white text-ink hover:border-accent hover:text-accent-deep`
                 }
               >

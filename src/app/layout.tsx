@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import Header from "@/components/Header";
+import SiteChrome from "@/components/SiteChrome";
 import SessionKeeper from "@/components/SessionKeeper";
 import MotionProvider from "@/components/motion/MotionProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -90,12 +90,22 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <MotionProvider>
-          <Suspense fallback={<header className="h-16 bg-paper border-b border-line sticky top-0 z-50" />}>
-            <Header />
+          <Suspense
+            fallback={
+              <>
+                <div className="fixed inset-y-0 right-0 hidden w-[96px] border-l border-line bg-paper lg:block" />
+                <div className="h-16 border-b border-line bg-paper lg:hidden" />
+              </>
+            }
+          >
+            <SiteChrome />
           </Suspense>
-          <Suspense fallback={<div className="h-16" />}>
-            {children}
-          </Suspense>
+          {/* در دسکتاپ، ریل ناوبری عمودی در سمت راست است (lg) */}
+          <div className="lg:ps-[96px]">
+            <Suspense fallback={<div className="h-16" />}>
+              {children}
+            </Suspense>
+          </div>
           <Toaster />
         </MotionProvider>
         <SessionKeeper />

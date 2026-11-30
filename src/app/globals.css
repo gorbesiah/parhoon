@@ -1,12 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "./snow-noise.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #f4f0e8;
-  --foreground: #25231f;
+  --background: #f7f7f5;
+  --foreground: #171716;
 }
 
 @theme inline {
@@ -45,195 +44,187 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
-  --color-orange: var(--orange);
+  --color-accent-solid: var(--accent-solid);
   --color-white: var(--white);
-  --color-clay: var(--clay);
-  --color-earth: var(--earth);
-  --color-olive: var(--olive);
-  --color-olive-deep: var(--olive-deep);
-  --color-earth-deep: var(--earth-deep);
-  --color-indigo: var(--indigo);
-  --color-indigo-deep: var(--indigo-deep);
+  --color-g-100: var(--g-100);
+  --color-g-600: var(--g-600);
+  --color-g-500: var(--g-500);
+  --color-g-400: var(--g-400);
+  --color-g-800: var(--g-800);
   --color-paper-shadow: var(--paper-shadow);
   --color-inkbg: var(--ink-bg);
   --color-on-dark: var(--on-dark);
   --color-surface-2: var(--surface-2);
   --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
-  --animate-shine: shine var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) infinite linear;
   @keyframes marquee {
-  from {
-    transform: translateX(0);
+    from {
+      transform: translateX(0);
     }
-  to {
-    transform: translateX(calc(-100% - var(--gap)));
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
     }
   }
   @keyframes marquee-vertical {
-  from {
-    transform: translateY(0);
+    from {
+      transform: translateY(0);
     }
-  to {
-    transform: translateY(calc(-100% - var(--gap)));
-    }
-  }
-  @keyframes shine {
-  0% {
-    background-position: 0% 0%;
-    }
-  50% {
-    background-position: 100% 100%;
-    }
-  to {
-    background-position: 0% 0%;
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
     }
   }
 }
 
-/* CHINEH design system — «دفترِ تجربه‌ها»: کاغذ استخوانی، جوهر زغالی،
-   مُهر آجری (accent)، زیتون (اعتماد) و نیلی (امتیاز/داده). همهٔ سطوح
-   کاغذی یک خانوادهٔ رنگی گرم دارند و نیلی تنها لنگر سرد است تا کنتراست
-   امتیازها از متن جدا شود. */
+/* ==========================================================================
+   CHINEH — تم مونوکروم + یک رنگ تاکید
+   منبع: chineh-design-brief-en.md (نسخهٔ نهایی) §3 و §13
+   - پایه: خنثی (سفید/آف‌وایت و نزدیک‌سیاه). بدون بافت، بدون گرین، بدون بژ.
+   - رنگ تاکید: فقط برای کنش، حالت انتخاب‌شده، فوکوس و تاکید تایپوگرافیک.
+   ========================================================================== */
 :root {
-  --orange: #b2472f;
-  --orange2: #c75a3f;
-  --ink: #232019;
-  --paper: #f1ece1;
-  --white: #faf7ef;
-  --muted: #55514a;
-  --line: rgba(35, 32, 25, 0.18);
-  --clay: #d9cab7;
-  --earth: #8b7556;
-  /* Darker earth for small text on light backgrounds (≈5.3:1 on --paper) */
-  --earth-deep: #6f5c42;
-  --olive: #5f7350;
-  /* Darker olive for small success text on light backgrounds (≈6.4:1 on --paper) */
-  --olive-deep: #44563a;
-  /* آجریِ مُهر — رنگ اصلی برند */
-  --accent: #b2472f;
-  /* Darker terracotta for small text on light backgrounds (≈6.1:1 on --paper) */
-  --accent-deep: #96371f;
-  /* نیلی — فقط برای امتیاز، نمودار و داده */
-  --indigo: #2f5570;
-  --indigo-deep: #24455d;
-  --dark: #191b17;
-  /* Background used by dark poster sections (independent from text colour) */
-  --ink-bg: #232019;
-  /* Text colour that sits on dark sections in both themes */
-  --on-dark: #faf7ef;
-  /* Secondary light surface used by the lower sections */
-  --surface-2: #e6dfd0;
-  /* سایهٔ نرم کاغذی — به‌جای سایهٔ خاکستری خنثی */
-  --paper-shadow: rgba(35, 32, 25, 0.1);
-  /* شدت بافت کاغذ در هر تم */
-  --paper-grain-opacity: 0.3;
-  --paper-rule-alpha: 0.055;
-  /* shadcn semantic tokens, mapped onto the CHINEH palette */
+  /* سطوح و متن — تم روشن */
+  --paper: #f7f7f5;
+  --white: #ffffff;
+  --ink: #171716;
+  --muted: #62625e;
+  --line: #dededa;
+  --surface-2: #f1f1ef;
+
+  /* رنگ تاکید — نارنجی (تنها رنگ مجاز در کنار خنثی‌ها) */
+  --accent: #c2410c; /* 5.18:1 روی سفید، 4.83:1 روی paper */
+  --accent-solid: #c2410c; /* پس‌زمینهٔ دکمه‌های پر — متن سفید 5.18:1 */
+  --accent-deep: #9a3412; /* متن تاکیدی کوچک روی زمینهٔ روشن — 6.81:1 */
+  --accent-strong: #9a3412;
+  --accent-hover: #9a3412; /* hover دکمه‌های پر — متن سفید 7.31:1 */
+
+  /* بخش‌های تیره */
+  --ink-bg: #101010;
+  --on-dark: #f3f3f1;
+
+  /* طیف خاکستری خنثی (بدون قهوه‌ای/بژ/خاکی) */
+  --g-100: #ecedea; /* سطح زیرین و hover */
+  --g-400: #4f4f4b; /* پس‌زمینهٔ کم‌رنگ پیام‌ها */
+  --g-500: #4a4a47; /* متن ثانویهٔ پررنگ */
+  --g-600: #62625e; /* متن ثانویه */
+  --g-800: #3a3a37; /* متن پررنگ روی سطح کم‌رنگ */
+
+  --paper-shadow: rgba(23, 23, 22, 0.12);
   --radius: 2px;
+
+  /* shadcn semantic tokens, mapped onto the CHINEH palette */
   --card: var(--white);
   --card-foreground: var(--ink);
   --popover: var(--white);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --secondary: var(--clay);
+  --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted-foreground: var(--muted);
-  --destructive: var(--accent);
-  --destructive-foreground: #faf7ef;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
   --border: var(--line);
   --input: var(--line);
   --ring: var(--accent);
-  /* Terracotta for small text on light backgrounds (contrast ≥4.5) */
-  --accent-strong: #a03f27;
-  /* Hover fill for brand surfaces; white text stays ≥4.5:1 on it */
-  --accent-hover: #96371f;
 }
 
-/* Dark palette. Applied when the user explicitly picks dark, or when the OS
-   asks for dark and the user has not made an explicit choice. */
-html[data-theme="dark"],
-:root:not([data-theme]) {
-  --background: #1d211d;
-  --foreground: #eee8dc;
-}
-
+/* تم تیره — نزدیک‌سیاه خنثی، همان نارنجی تاکید */
 html[data-theme="dark"] {
-  --ink: #efeade;
-  --paper: #191b17;
-  --white: #22251f;
-  --muted: #c7c0b4;
-  --line: rgba(239, 234, 222, 0.16);
-  --ink-bg: #12140f;
-  --on-dark: #f6f2e8;
-  --surface-2: #20231d;
-  --clay: #3a372f;
-  /* Lighter terracotta for small text on dark backgrounds (≥5:1 on --paper) */
-  --accent: #d9603f;
-  --accent-deep: #ec7a5e;
-  /* Lighter olive for small success text on dark surfaces (≥5:1 on --white) */
-  --olive: #8fa87c;
-  --olive-deep: #a3bd90;
-  /* Lighter earth for small text on dark surfaces (≥7:1 on --white) */
-  --earth: #c6b092;
-  --earth-deep: #cdb99d;
-  /* نیلی روشن برای امتیازها روی زمینهٔ تیره */
-  --indigo: #8ab3d6;
-  --indigo-deep: #a6c8e6;
-  --paper-shadow: rgba(0, 0, 0, 0.45);
-  --paper-grain-opacity: 0.42;
-  --paper-rule-alpha: 0.05;
-  --secondary: #3a372f;
-  --accent-strong: #ec7a5e;
-  --accent-hover: #b64a2e;
-  --background: #191b17;
-  --foreground: #efeade;
+  --background: #101010;
+  --foreground: #f3f3f1;
+
+  --paper: #101010;
+  --white: #181818;
+  --ink: #f3f3f1;
+  --muted: #a3a39f;
+  --line: #30302d;
+  --surface-2: #1d1d1d;
+
+  --accent: #f97316; /* متن کوچک/حاشیه: 6.79:1 روی #101010 و ≥4.9:1 روی هر سطح تیره */
+  --accent-solid: #c2410c; /* دکمهٔ پر با متن سفید — 5.18:1 */
+  --accent-deep: #fb923c; /* 8.41:1 روی #101010 */
+  --accent-strong: #fb923c;
+  --accent-hover: #9a3412; /* hover دکمهٔ پر — متن سفید 7.31:1 */
+
+  --ink-bg: #0a0a0a;
+  --on-dark: #f3f3f1;
+
+  /* طیف خاکستری خنثی — تم تیره */
+  --g-100: #232323;
+  --g-400: #b5b5b1;
+  --g-500: #c8c8c4;
+  --g-600: #a3a39f;
+  --g-800: #d4d4d0;
+
+  --paper-shadow: rgba(0, 0, 0, 0.6);
+  --secondary: #232323;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
-    --ink: #efeade;
-    --paper: #191b17;
-    --white: #22251f;
-    --muted: #c7c0b4;
-    --line: rgba(239, 234, 222, 0.16);
-    --ink-bg: #12140f;
-    --on-dark: #f6f2e8;
-    --surface-2: #20231d;
-    --clay: #3a372f;
-    --accent: #d9603f;
-    --accent-deep: #ec7a5e;
-    --olive: #8fa87c;
-    --olive-deep: #a3bd90;
-    --earth: #c6b092;
-    --earth-deep: #cdb99d;
-    --indigo: #8ab3d6;
-    --indigo-deep: #a6c8e6;
-    --paper-shadow: rgba(0, 0, 0, 0.45);
-    --paper-grain-opacity: 0.42;
-    --paper-rule-alpha: 0.05;
-    --secondary: #3a372f;
-    --accent-strong: #ec7a5e;
-    --accent-hover: #b64a2e;
-    --background: #191b17;
-    --foreground: #efeade;
+    --background: #101010;
+    --foreground: #f3f3f1;
+
+    --paper: #101010;
+    --white: #181818;
+    --ink: #f3f3f1;
+    --muted: #a3a39f;
+    --line: #30302d;
+    --surface-2: #1d1d1d;
+
+    --accent: #f97316;
+    --accent-solid: #c2410c;
+    --accent-deep: #fb923c;
+    --accent-strong: #fb923c;
+    --accent-hover: #9a3412;
+
+    --ink-bg: #0a0a0a;
+    --on-dark: #f3f3f1;
+
+    --g-100: #232323;
+    --g-400: #b5b5b1;
+    --g-500: #c8c8c4;
+    --g-600: #a3a39f;
+    --g-800: #d4d4d0;
+    
+    --paper-shadow: rgba(0, 0, 0, 0.6);
+    --secondary: #232323;
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
   }
 }
 
-/* Light palette with sufficient contrast for small text. */
+/* تم روشن صریح */
 html[data-theme="light"] {
-  --ink: #232019;
-  --paper: #f1ece1;
-  --white: #faf7ef;
-  --muted: #55514a;
-  --line: rgba(35, 32, 25, 0.18);
-  --ink-bg: #232019;
-  --on-dark: #faf7ef;
-  --surface-2: #e6dfd0;
-  --olive-deep: #44563a;
-  --earth-deep: #6f5c42;
-  --background: #f1ece1;
-  --foreground: #232019;
+  --background: #f7f7f5;
+  --foreground: #171716;
+
+  --paper: #f7f7f5;
+  --white: #ffffff;
+  --ink: #171716;
+  --muted: #62625e;
+  --line: #dededa;
+  --surface-2: #f1f1ef;
+
+  --accent: #c2410c;
+  --accent-solid: #c2410c;
+  --accent-deep: #9a3412;
+  --accent-strong: #9a3412;
+  --accent-hover: #9a3412;
+
+  --ink-bg: #101010;
+  --on-dark: #f3f3f1;
+
+  --g-100: #ecedea;
+  --g-400: #4f4f4b;
+  --g-500: #4a4a47;
+  --g-600: #62625e;
+  --g-800: #3a3a37;
+
+  --paper-shadow: rgba(23, 23, 22, 0.12);
+  --secondary: var(--surface-2);
 }
 
 body {
@@ -245,17 +236,22 @@ body {
 }
 
 /* تیترها به وزیرمتن (تصمیم کاربر ۱۴۰۵/۰۹/۰۷) */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-vazirmatn), Tahoma, sans-serif;
 }
 
-/* فونت برند/تیتر: سبک Bar دستخط (نقطه‌های ادغام‌شده) برای لوگو و عناوین گرافیکی */
+/* فونت برند/تیتر: سبک Bar دستخط (نقطه‌های ادغام‌شده) برای عنوان‌های گرافیکی */
 .font-brand {
   font-family: var(--font-dastkhat-bar), var(--font-dastkhat), Tahoma, sans-serif;
   letter-spacing: 0;
 }
 
-/* Shared page containers: landing/header use the wide 1320px grid, content pages 5xl (64rem) */
+/* Shared page containers */
 .page-container {
   width: 100%;
   max-width: 1320px;
@@ -293,44 +289,103 @@ textarea::placeholder {
   color: var(--muted) !important;
 }
 
-/* Utility classes matching the design */
-.orangetile {
-  background: #e7dfd2;
-  color: #28251f;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+/* focus سراسری — همیشه دیده شود */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* کنترل‌های کوچک: هدف لمسی حداقل ۴۸ پیکسل */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  .theme-toggle,
+  .top-action {
+    min-height: 44px;
+  }
+  .theme-toggle {
+    width: 44px;
+  }
+  /* لینک‌های فوتر و برند موبایل هم هدف لمسی کافی داشته باشند */
+  footer nav a,
+  header a[href="/"] {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* ==========================================================================
+   اجزای مشترک
+   ========================================================================== */
+
+/* کارت ساده — بدون سایه سنگین، بدون گوشه گرد */
+.paper-card {
+  background-color: var(--white);
+  border: 1px solid var(--line);
+}
+
+/* کارت شرکت — تایل مینیمال: خط مرزی نازک، خط تاکید روی hover/focus */
+.company-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background-color: var(--white);
+  color: var(--ink);
   overflow: hidden;
-  isolation: isolate;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
-.orangetile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.35'/%3E%3C/svg%3E");
-  opacity: 0.48;
-  mix-blend-mode: multiply;
-  z-index: 0;
-}
-.orangetile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  z-index: 0;
-}
-.orangetile:hover::after {
-  opacity: 0.96;
-}
-.orangetile > * {
+
+.company-card > * {
   position: relative;
   z-index: 1;
 }
 
+.company-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.company-card:hover,
+.company-card:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.company-card:hover::before,
+.company-card:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* مهر امتیاز — نسخهٔ مونوکروم */
+.score-stamp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  background-color: transparent;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* جست‌وجو */
 .searchbox {
-  background: #e8e1d6;
-  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
   display: flex;
   gap: 8px;
   padding: 8px;
@@ -346,64 +401,99 @@ textarea::placeholder {
   color: var(--ink);
 }
 .searchbox button {
-  background: var(--accent);
-  color: white;
+  background: var(--accent-solid);
+  color: #ffffff;
   border: 0;
   padding: 0 22px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.searchbox button:hover {
+  background: var(--accent-hover);
+}
+.searchbox button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.brandmark {
-  width: 25px;
-  height: 25px;
-  background: var(--ink);
-  border-radius: 1px;
-  position: relative;
-  display: inline-block;
+/* دکمه‌های تاکیدی — فشرده، بدون گوشه گرد */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--accent-solid);
+  background: var(--accent-solid);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 120ms ease;
 }
-.brandmark::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  background: var(--accent);
-  left: 8px;
-  top: 8px;
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 120ms ease;
+}
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+.btn-outline:active {
+  transform: scale(0.98);
+}
+.btn-outline:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-text {
+  color: var(--accent-deep);
+  font-weight: 700;
+  text-underline-offset: 4px;
+  transition: color 180ms ease;
+}
+.btn-text:hover {
+  color: var(--accent-hover);
 }
 
 /* Company tile grid */
 .company-tile-grid {
   gap: 12px;
-}
-.company-tile-grid .company-card {
-  min-height: 236px;
-}
-
-/* Company tile logo frame */
-.company-tile-logo-frame {
-  box-shadow: 0 8px 18px -14px var(--paper-shadow);
-}
-.company-tile-logo-frame img {
-  max-height: 100%;
-  transition:
-    filter 300ms ease,
-    opacity 300ms ease;
-}
-.company-card:hover .company-tile-logo-frame img,
-.company-card:focus-visible .company-tile-logo-frame img {
-  filter: saturate(1.08) contrast(1.03);
-}
-
-/* Company tile: monochrome logo and hover overlay */
-.mono-logo {
-  filter: grayscale(1) contrast(1.05);
-  opacity: 0.72;
-  transition: filter 0.3s ease, opacity 0.3s ease;
-}
-.group:hover .mono-logo {
-  filter: grayscale(1) contrast(1.05) brightness(1.6);
-  opacity: 1;
 }
 
 /* Landing review filter: active state */
@@ -413,12 +503,14 @@ textarea::placeholder {
   border-color: var(--ink);
 }
 
-/* Highlight for the review opened from the landing page (removed after ~2s) */
+/* Highlight for the review opened from the landing page */
 .review-target {
   scroll-margin-top: 110px;
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2px rgba(214, 75, 50, 0.25);
-  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
 .theme-toggle {
@@ -429,41 +521,127 @@ textarea::placeholder {
   color: var(--ink);
   font-size: 19px;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 0;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 .theme-toggle:hover {
-  background: rgba(37, 35, 31, 0.06);
+  background: var(--surface-2);
+  border-color: var(--muted);
 }
 
 .top-action {
   background: var(--ink);
-  color: var(--white);
+  color: var(--paper);
   border: 0;
   padding: 11px 20px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 0;
+  transition: background-color 0.2s ease;
 }
 .top-action:hover {
   background: var(--accent);
 }
 
-html[data-theme="dark"] .searchbox {
-  background: #34352e;
-  box-shadow: 6px 6px 0 #090a09;
+/* ==========================================================================
+   لندینگ — ریل ناوبری، انتخابگر شرکت، اینترو
+   ========================================================================== */
+
+/* ریل ناوبری عمودی دسکتاپ (سمت راست) */
+.nav-rail {
+  background: var(--paper);
+  border-left: 1px solid var(--line);
 }
-html[data-theme="dark"] .searchbox input {
+
+.nav-rail-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 0;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+.nav-rail-link:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.nav-rail-link[aria-current="page"] {
   color: var(--ink);
 }
-html[data-theme="dark"] .orangetile {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: #24221e;
-  color: var(--ink);
-}
-html[data-theme="dark"] .orangetile::after {
+.nav-rail-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -1px;
+  top: 50%;
+  height: 22px;
+  width: 2px;
+  transform: translateY(-50%);
   background: var(--accent);
 }
-html[data-theme="dark"] .theme-toggle:hover {
-  background: rgba(238, 232, 220, 0.08);
+
+/* انتخابگر نام شرکت‌ها — فقط متن، راست‌چین */
+.selector-name {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: start;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.selector-name:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.selector-name[data-active="true"] {
+  color: var(--ink);
+  font-weight: 800;
+  border-inline-start-color: var(--accent);
+}
+
+/* نشانگر ثابت مرکز انتخابگر */
+.selector-marker {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  pointer-events: none;
+}
+
+/* اینترو — ورود تایپوگرافیک (بدون لوگو) */
+.intro-screen {
+  background: #0a0a0a;
+  color: #f7f7f5;
+}
+
+/* فاصله‌گذاری ستون اصلی لندینگ */
+.landing-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+@media (max-width: 1023px) {
+  .landing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -11,13 +11,10 @@ const links = [
 
 export default function Footer() {
   return (
-    <footer className="site-noise relative border-t border-line bg-inkbg text-on-dark">
+    <footer className="relative border-t border-line bg-inkbg text-on-dark">
       <div className="page-container py-[26px]">
         <div className="flex flex-col gap-[18px] md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="brandmark" aria-hidden="true" />
-            <span className="text-[15px] font-black">چینه</span>
-          </div>
+          <span className="font-vazirmatn text-[15px] font-black">چینه</span>
           <p className="max-w-[420px] text-[12px] leading-[1.9] text-on-dark/70">
             ناشناس بمان. تجربه‌ات را ثبت کن. هویت نویسنده هرگز در فضای عمومی
             نمایش داده نمی‌شود.
@@ -27,7 +24,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="transition-colors hover:text-accent"
+                className="inline-flex min-h-[44px] items-center px-1 transition-colors hover:text-accent"
               >
                 {link.label}
               </Link>

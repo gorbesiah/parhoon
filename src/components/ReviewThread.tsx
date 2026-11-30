@@ -74,7 +74,7 @@ export default function ReviewThread({
 
       <details className="group">
         <summary
-          className="inline-flex cursor-pointer list-none items-center gap-2 rounded-[2px] border border-line bg-surface-2 px-4 py-2 text-[13px] font-medium text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out hover:-translate-y-px hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
+          className="inline-flex cursor-pointer list-none items-center gap-2 rounded-[2px] border border-line bg-surface-2 px-4 py-2 text-[13px] font-medium text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out hover:-translate-y-px hover:border-accent hover:bg-accent-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
           aria-label="پاسخ به این تجربه"
         >
           <ReplyIcon />

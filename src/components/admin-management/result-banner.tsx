@@ -40,7 +40,7 @@ export function ResultBanner({ params }: ResultBannerProps) {
         "mb-6 rounded-[2px] border px-4 py-3 text-sm font-vazirmatn",
         errorKey
           ? "border-accent/30 bg-accent/10 text-accent-deep"
-          : "border-olive/30 bg-olive/15 text-olive-deep",
+          : "border-g-400/30 bg-g-400/15 text-g-800",
       )}
     >
       {errorKey ? ERROR_MESSAGES[errorKey] : SUCCESS_MESSAGES[successKey!]}

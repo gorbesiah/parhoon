@@ -16,7 +16,7 @@ export default function LegalPage() {
           <p className="text-lg text-muted">چینه — لایه‌های تجربه</p>
         </header>
 
-        <section className="site-noise border border-line rounded-[2px] bg-white p-8 mb-12">
+        <section className="border border-line bg-white p-8 mb-12">
           <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
             حریم خصوصی
           </h2>
@@ -42,7 +42,7 @@ export default function LegalPage() {
           </ul>
         </section>
 
-        <section className="site-noise border border-line rounded-[2px] bg-white p-8">
+        <section className="border border-line bg-white p-8">
           <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
             قوانین ثبت نظر
           </h2>

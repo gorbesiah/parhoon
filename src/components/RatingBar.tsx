@@ -44,7 +44,7 @@ export function RatingBarDisplay({
           className="block h-full rounded-[2px] bg-accent"
           style={{ width: `${percentage}%` }}
         />
-        <span className="absolute -end-[5px] -top-[5px] text-[7px] leading-none text-accent">
+        <span className="absolute -end-[5px] -top-[5px] text-[7px] leading-none text-accent-deep">
           ◆
         </span>
       </span>
@@ -126,7 +126,7 @@ export function RatingBarInput({
           );
         })}
       </div>
-      <span aria-hidden="true" className="-ms-1 text-[7px] leading-none text-accent">
+      <span aria-hidden="true" className="-ms-1 text-[7px] leading-none text-accent-deep">
         ◆
       </span>
     </div>

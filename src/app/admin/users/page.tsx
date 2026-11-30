@@ -41,7 +41,7 @@ function UserResultBanner({
       className={
         errorKey
           ? "mb-6 rounded-[2px] border border-accent/30 bg-accent/10 px-4 py-3 text-sm font-vazirmatn text-accent-deep"
-          : "mb-6 rounded-[2px] border border-olive/30 bg-olive/15 px-4 py-3 text-sm font-vazirmatn text-olive-deep"
+          : "mb-6 rounded-[2px] border border-g-400/30 bg-g-400/15 px-4 py-3 text-sm font-vazirmatn text-g-800"
       }
     >
       {errorKey ? ERROR_MESSAGES[errorKey] : SUCCESS_MESSAGES[successKey!]}
@@ -143,7 +143,7 @@ export default async function AdminUsersPage({
                           variant="outline"
                           className={
                             u.isActive
-                              ? "bg-olive/15 text-olive-deep border-olive/30"
+                              ? "bg-g-400/15 text-g-800 border-g-400/30"
                               : "bg-surface-2 text-muted border-line"
                           }
                         >

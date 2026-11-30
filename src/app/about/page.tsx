@@ -35,7 +35,7 @@ export default function AboutPage() {
 
         {/* سکشن ۱: هدف ایجاد سایت */}
         <Reveal>
-          <section className="site-noise border border-line rounded-[2px] bg-white p-8 mb-12">
+          <section className="border border-line bg-white p-8 mb-12">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               چرا چینه ساخته شد؟
             </h2>
@@ -56,7 +56,7 @@ export default function AboutPage() {
 
         {/* سکشن ۲: ارتباط */}
         <Reveal>
-          <section className="site-noise border border-line rounded-[2px] bg-white p-8 mb-12">
+          <section className="border border-line bg-white p-8 mb-12">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               ارتباط با چینه
             </h2>
@@ -105,7 +105,7 @@ export default function AboutPage() {
 
         {/* سکشن ۳: حمایت */}
         <Reveal>
-          <section className="site-noise border border-line rounded-[2px] bg-white p-8">
+          <section className="border border-line bg-white p-8">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               حمایت از چینه
             </h2>

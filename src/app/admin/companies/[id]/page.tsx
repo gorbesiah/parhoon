@@ -69,7 +69,7 @@ export default async function AdminCompanyDetailPage({
                   variant="outline"
                   className={
                     company.isActive
-                      ? "bg-olive/15 text-olive-deep border-olive/30"
+                      ? "bg-g-400/15 text-g-800 border-g-400/30"
                       : "bg-surface-2 text-muted border-line"
                   }
                 >

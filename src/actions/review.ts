@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
@@ -7,6 +8,7 @@ import { redirect } from "next/navigation";
 import { createReviewSchema, createReplySchema } from "@/lib/validations";
 
 export async function createReview(formData: FormData) {
+  await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login?callbackUrl=/company/" + formData.get("companyId"));
@@ -81,6 +83,7 @@ export async function createReview(formData: FormData) {
  * مدیر در هیچ صفحهٔ عمومی نمایش داده نمی‌شوند.
  */
 export async function createReply(formData: FormData) {
+  await assertSameOrigin();
   const rawParentId = formData.get("parentId");
   const parentId = typeof rawParentId === "string" ? rawParentId.trim() : "";
   const rawContent = formData.get("content");
@@ -148,6 +151,7 @@ type ToggleLikeResult =
   | { success: false; error: string };
 
 export async function toggleLike(reviewId: string): Promise<ToggleLikeResult> {
+  await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login");

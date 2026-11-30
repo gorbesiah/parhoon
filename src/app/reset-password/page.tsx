@@ -165,7 +165,7 @@ export default function ResetPasswordPage() {
 
             <div aria-live="polite">
               {status === "success" && (
-                <div className="text-sm text-olive-deep bg-olive/15 border border-olive/30 rounded-[2px] p-3">
+                <div className="text-sm text-g-800 bg-g-400/15 border border-g-400/30 rounded-[2px] p-3">
                   {message}
                 </div>
               )}
@@ -188,7 +188,7 @@ export default function ResetPasswordPage() {
 
           {status === "success" && (
             <div className="mt-6 text-center">
-              <Button asChild variant="outline" className="px-6 py-2.5 hover:bg-accent hover:text-white">
+              <Button asChild variant="outline" className="px-6 py-2.5 hover:bg-accent-solid hover:text-white">
                 <Link href="/login">ورود با رمز جدید</Link>
               </Button>
             </div>

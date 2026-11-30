@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -57,6 +58,7 @@ async function generateUniqueSlug(name: string) {
 
 /** افزودن شرکت — فقط admin (ناظر فقط مشاهده و moderate دارد) */
 export async function addCompany(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const raw = {
@@ -114,6 +116,7 @@ export async function addCompany(formData: FormData) {
 
 /** ویرایش همهٔ فیلدهای شرکت — فقط admin (moderator فقط مشاهده دارد) */
 export async function updateCompany(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const parsed = updateCompanySchema.safeParse({
@@ -181,6 +184,7 @@ export async function updateCompany(formData: FormData) {
 
 /** فعال/غیرفعال کردن شرکت — فقط admin (غیرفعال‌سازی به‌جای حذف سخت) */
 export async function toggleCompanyActive(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const parsed = deleteCompanySchema.safeParse({
@@ -229,6 +233,7 @@ export async function toggleCompanyActive(formData: FormData) {
  * قابل بازیابی است.
  */
 export async function deleteCompany(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const parsed = deleteCompanySchema.safeParse({
@@ -285,6 +290,7 @@ const REVIEW_TAGS = ["work", "interview", "rumor", "other"] as const;
  * محتوایی از دیتابیس خوانده می‌شوند و دست‌نخورده باقی می‌مانند.
  */
 export async function updateReview(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("moderator");
 
   const reviewId = formData.get("reviewId") as string;
@@ -469,6 +475,7 @@ export async function updateReview(formData: FormData) {
  * hard: فقط وقتی هیچ وابستگی (reply/like/log/rating) نداشته باشد.
  */
 export async function deleteReview(formData: FormData) {
+  await assertSameOrigin();
   const staff = await requireStaff("admin");
 
   const reviewId = (formData.get("reviewId") as string) ?? "";

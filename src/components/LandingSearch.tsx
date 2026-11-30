@@ -21,7 +21,7 @@ export default function LandingSearch() {
       onSubmit={onSubmit}
       role="search"
       aria-label="جست‌وجوی شرکت یا تجربه"
-      className="flex w-full max-w-[720px] items-center gap-3 rounded-[2px] border-2 border-line bg-white px-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
+      className="flex w-full max-w-[720px] items-center gap-3 border border-line bg-white px-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
     >
       <span aria-hidden="true" className="shrink-0 text-muted">
         <svg
@@ -51,7 +51,7 @@ export default function LandingSearch() {
       />
       <button
         type="submit"
-        className="shrink-0 rounded-[2px] bg-accent px-5 py-3 text-[13px] font-bold text-white transition-colors hover:bg-accent-deep"
+        className="shrink-0 bg-accent-solid px-5 py-3 text-[13px] font-bold text-white transition-colors hover:bg-accent-hover"
       >
         جست‌وجو
       </button>

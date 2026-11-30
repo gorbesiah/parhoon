@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { validateCSRFRequest } from "@/lib/csrf";
 import { revalidatePath } from "next/cache";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
@@ -17,6 +18,11 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  // محافظت CSRF (double-submit) — مسیر تغییردهندهٔ وضعیت
+  if (!validateCSRFRequest(request)) {
+    return NextResponse.json({ error: "درخواست نامعتبر است" }, { status: 403 });
+  }
+
   // فقط admin (الگوی session/RBAC موجود پنل ادمین)
   const userId = await getSession();
   if (!userId) {

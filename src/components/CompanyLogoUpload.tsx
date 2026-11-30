@@ -27,8 +27,16 @@ export default function CompanyLogoUpload({
     const form = new FormData();
     form.append("logo", file);
     try {
+      // توکن CSRF (double-submit) از همان مسیر auth
+      const csrfRes = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+      const csrfData = (await csrfRes.json().catch(() => ({}))) as { token?: string };
+      if (!csrfData.token) {
+        toast.error("دریافت توکن امنیتی ناموفق بود");
+        return;
+      }
       const res = await fetch(`/api/companies/${companyId}/logo`, {
         method: "POST",
+        headers: { "x-csrf-token": csrfData.token },
         body: form,
       });
       const data = await res.json().catch(() => ({}));

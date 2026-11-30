@@ -75,7 +75,7 @@ export default function ReplyForm({ parentId }: ReplyFormProps) {
           </div>
         )}
         {status === "success" && message && (
-          <div className="rounded-[2px] border border-olive/30 bg-olive/15 p-3 text-sm text-olive-deep">
+          <div className="rounded-[2px] border border-g-400/30 bg-g-400/15 p-3 text-sm text-g-800">
             {message}
           </div>
         )}

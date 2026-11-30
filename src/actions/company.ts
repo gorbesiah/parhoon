@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -29,6 +30,7 @@ async function generateUniqueSlug(name: string) {
 }
 
 export async function createCompany(formData: FormData) {
+  await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login?callbackUrl=/admin");

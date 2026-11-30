@@ -100,7 +100,7 @@ async function PendingReviewsSection() {
           {reviews.map((review) => (
             <div
               key={review.id}
-              className="bg-earth/15 border border-earth/30 rounded-[2px] p-4"
+              className="bg-g-600/15 border border-g-600/30 rounded-[2px] p-4"
             >
               <div className="flex flex-wrap items-start gap-4 mb-3">
                 <div className="flex-1 min-w-[200px]">
@@ -138,7 +138,7 @@ async function PendingReviewsSection() {
                     type="submit"
                     name="action"
                     value="approve"
-                    className="bg-olive hover:bg-olive/90 text-white"
+                    className="bg-g-400 hover:bg-g-400/90 text-white"
                   >
                     تأیید
                   </Button>
@@ -157,7 +157,7 @@ async function PendingReviewsSection() {
                     type="submit"
                     name="action"
                     value="revision_requested"
-                    className="bg-earth hover:bg-earth/90 text-white"
+                    className="bg-g-600 hover:bg-g-600/90 text-white"
                   >
                     درخواست اصلاح
                     {review.rejectionReason && (

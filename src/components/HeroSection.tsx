@@ -57,7 +57,7 @@ export default function HeroSection() {
               />
               <button
                 onClick={handleSearch}
-                className="bg-accent text-white px-[22px] font-bold cursor-pointer"
+                className="bg-accent-solid text-white px-[22px] font-bold cursor-pointer"
               >
                 جست‌وجو ↗
               </button>
