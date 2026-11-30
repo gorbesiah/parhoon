@@ -5,8 +5,8 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #f7f5f0;
-  --foreground: #0a0a0a;
+  --background: #f4f0e8;
+  --foreground: #25231f;
 }
 
 @theme inline {
@@ -94,40 +94,37 @@
    مُهر آجری (accent)، زیتون (اعتماد) و نیلی (امتیاز/داده). همهٔ سطوح
    کاغذی یک خانوادهٔ رنگی گرم دارند و نیلی تنها لنگر سرد است تا کنتراست
    امتیازها از متن جدا شود. */
-/* تم مونوکروم + نارنجی نئونی (تصمیم کاربر ۱۴۰۵/۰۹/۰۷) — بافت کاغذی
-   روشن/تیره حفظ شده؛ نارنجی تنها رنگ برند است و بقیهٔ طیف خاکستری خنثی. */
 :root {
-  --orange: #ff3b00;
-  --orange2: #ff6a2e;
-  --ink: #0a0a0a;
-  --paper: #f7f5f0;
-  --white: #fbfaf7;
-  --muted: #5d5c58;
-  --line: rgba(10, 10, 10, 0.14);
-  --clay: #dedcd6;
-  --earth: #6f6a63;
-  /* Darker neutral for small text on light backgrounds (≈5.3:1 on --paper) */
-  --earth-deep: #57534c;
-  --olive: #70706b;
-  /* Darker neutral for small success text on light backgrounds (≈6.4:1 on --paper) */
-  --olive-deep: #57574f;
-  /* نارنجی نئونی — رنگ اصلی برند (برای border/focus/indicator/عنصر کوچک؛
-     متن کوچک با --accent-deep، دکمهٔ اصلی: foreground تیره روی نارنجی ≈5.9:1) */
-  --accent: #ff3b00;
-  /* Darker orange for small text on light backgrounds (≈4.5:1 on --paper) */
-  --accent-deep: #c24400;
-  /* خنثی تیره — فقط برای امتیاز، نمودار و داده */
-  --indigo: #3f3f3c;
-  --indigo-deep: #262624;
-  --dark: #141413;
+  --orange: #b2472f;
+  --orange2: #c75a3f;
+  --ink: #232019;
+  --paper: #f1ece1;
+  --white: #faf7ef;
+  --muted: #55514a;
+  --line: rgba(35, 32, 25, 0.18);
+  --clay: #d9cab7;
+  --earth: #8b7556;
+  /* Darker earth for small text on light backgrounds (≈5.3:1 on --paper) */
+  --earth-deep: #6f5c42;
+  --olive: #5f7350;
+  /* Darker olive for small success text on light backgrounds (≈6.4:1 on --paper) */
+  --olive-deep: #44563a;
+  /* آجریِ مُهر — رنگ اصلی برند */
+  --accent: #b2472f;
+  /* Darker terracotta for small text on light backgrounds (≈6.1:1 on --paper) */
+  --accent-deep: #96371f;
+  /* نیلی — فقط برای امتیاز، نمودار و داده */
+  --indigo: #2f5570;
+  --indigo-deep: #24455d;
+  --dark: #191b17;
   /* Background used by dark poster sections (independent from text colour) */
-  --ink-bg: #141413;
+  --ink-bg: #232019;
   /* Text colour that sits on dark sections in both themes */
-  --on-dark: #f5f4f1;
+  --on-dark: #faf7ef;
   /* Secondary light surface used by the lower sections */
-  --surface-2: #eceae4;
-  /* سایهٔ نرم خنثی */
-  --paper-shadow: rgba(10, 10, 10, 0.08);
+  --surface-2: #e6dfd0;
+  /* سایهٔ نرم کاغذی — به‌جای سایهٔ خاکستری خنثی */
+  --paper-shadow: rgba(35, 32, 25, 0.1);
   /* شدت بافت کاغذ در هر تم */
   --paper-grain-opacity: 0.3;
   --paper-rule-alpha: 0.055;
@@ -147,50 +144,50 @@
   --border: var(--line);
   --input: var(--line);
   --ring: var(--accent);
-  /* Orange for small text on light backgrounds (contrast ≥4.5) */
-  --accent-strong: #c24400;
+  /* Terracotta for small text on light backgrounds (contrast ≥4.5) */
+  --accent-strong: #a03f27;
   /* Hover fill for brand surfaces; white text stays ≥4.5:1 on it */
-  --accent-hover: #b23e00;
+  --accent-hover: #96371f;
 }
 
 /* Dark palette. Applied when the user explicitly picks dark, or when the OS
    asks for dark and the user has not made an explicit choice. */
 html[data-theme="dark"],
 :root:not([data-theme]) {
-  --background: #0e0e0e;
-  --foreground: #f0ede8;
+  --background: #1d211d;
+  --foreground: #eee8dc;
 }
 
 html[data-theme="dark"] {
-  --ink: #f0ede8;
-  --paper: #0e0e0e;
-  --white: #1a1a18;
-  --muted: #a09c94;
-  --line: rgba(240, 237, 232, 0.14);
-  --ink-bg: #0a0a0a;
-  --on-dark: #f2f0ec;
-  --surface-2: #151513;
-  --clay: #2a2a27;
-  /* نارنجی نئونی روشن برای متن کوچک روی زمینهٔ تیره */
-  --accent: #ff5a2a;
-  --accent-deep: #ff8a45;
-  /* خنثی روشن برای متن موفقیت روی سطوح تیره */
-  --olive: #8a8a84;
-  --olive-deep: #9c9c95;
-  /* خنثی روشن برای متن داده روی سطوح تیره */
-  --earth: #a8a29a;
-  --earth-deep: #b3ada4;
-  /* خنثی روشن برای امتیازها روی زمینهٔ تیره */
-  --indigo: #b9b6b0;
-  --indigo-deep: #cfcac2;
-  --paper-shadow: rgba(0, 0, 0, 0.5);
+  --ink: #efeade;
+  --paper: #191b17;
+  --white: #22251f;
+  --muted: #c7c0b4;
+  --line: rgba(239, 234, 222, 0.16);
+  --ink-bg: #12140f;
+  --on-dark: #f6f2e8;
+  --surface-2: #20231d;
+  --clay: #3a372f;
+  /* Lighter terracotta for small text on dark backgrounds (≥5:1 on --paper) */
+  --accent: #d9603f;
+  --accent-deep: #ec7a5e;
+  /* Lighter olive for small success text on dark surfaces (≥5:1 on --white) */
+  --olive: #8fa87c;
+  --olive-deep: #a3bd90;
+  /* Lighter earth for small text on dark surfaces (≥7:1 on --white) */
+  --earth: #c6b092;
+  --earth-deep: #cdb99d;
+  /* نیلی روشن برای امتیازها روی زمینهٔ تیره */
+  --indigo: #8ab3d6;
+  --indigo-deep: #a6c8e6;
+  --paper-shadow: rgba(0, 0, 0, 0.45);
   --paper-grain-opacity: 0.42;
   --paper-rule-alpha: 0.05;
-  --secondary: #2a2a27;
-  --accent-strong: #ff8a45;
-  --accent-hover: #e04a1e;
-  --background: #0e0e0e;
-  --foreground: #f0ede8;
+  --secondary: #3a372f;
+  --accent-strong: #ec7a5e;
+  --accent-hover: #b64a2e;
+  --background: #191b17;
+  --foreground: #efeade;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -250,25 +247,6 @@ body {
 /* تیترها به وزیرمتن (تصمیم کاربر ۱۴۰۵/۰۹/۰۷) */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-vazirmatn), Tahoma, sans-serif;
-}
-
-/* نوار لودینگ — progress نارنجی نئونی (از راست به چپ) */
-@keyframes loading-bar {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.loading-bar {
-  animation: loading-bar 1.35s cubic-bezier(0.3, 0.8, 0.3, 1) forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .loading-bar {
-    animation: none;
-    transform: scaleX(1);
-  }
 }
 
 /* فونت برند/تیتر: سبک Bar دستخط (نقطه‌های ادغام‌شده) برای لوگو و عناوین گرافیکی */
