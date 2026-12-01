@@ -5,17 +5,25 @@ import { Button } from "@/components/ui/button";
 import Reveal from "@/components/motion/Reveal";
 import { getSession } from "@/lib/session";
 import { createConversation } from "@/actions/conversation";
+import CsrfField from "@/components/admin-management/csrf-field";
+import { ResultBanner } from "@/components/admin-management/result-banner";
 import { redirect } from "next/navigation";
 
-async function NewConversationPage() {
+async function NewConversationPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const userId = await getSession();
   if (!userId) {
     redirect("/login?callbackUrl=/admin/conversations/new");
   }
+  const sp = await searchParams;
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="page-container-content py-10">
+        <ResultBanner params={sp} />
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
             پیام جدید به ادمین
@@ -28,6 +36,7 @@ async function NewConversationPage() {
         <Reveal>
         <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
           <form action={createConversation} className="space-y-5">
+            <CsrfField />
             <div>
               <Label htmlFor="conversation-title" className="text-ink mb-1.5">
                 موضوع (اختیاری)

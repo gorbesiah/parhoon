@@ -12,7 +12,12 @@ interface ConfirmDeleteFormProps {
   children: ReactNode;
 }
 
-/** فرم action با confirm مرورگری قبل از ارسال (حذف‌های تخریبی پنل) */
+/**
+ * فرم action با confirm مرورگری قبل از ارسال (حذف‌های تخریبی پنل).
+ *
+ * برای اکشن‌های محافظت‌شده، توکن CSRF باید داخل `fields` با کلید `csrfToken`
+ * پاس داده شود (مقدارش از `createCsrfToken(userId)` ساخته می‌شود).
+ */
 export function ConfirmDeleteForm({ action, fields, message, children }: ConfirmDeleteFormProps) {
   return (
     <form

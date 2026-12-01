@@ -13,6 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import Reveal from "@/components/motion/Reveal";
 import CompanyLogoUpload from "@/components/CompanyLogoUpload";
+import CsrfField from "@/components/admin-management/csrf-field";
+import { ResultBanner } from "@/components/admin-management/result-banner";
 
 async function checkAdminAccess() {
   const userId = await getSession();
@@ -126,6 +128,7 @@ async function PendingReviewsSection() {
                 return moderateReview(formData);
               }} className="flex flex-wrap gap-3 items-center">
                 <input type="hidden" name="reviewId" value={review.id} />
+                <CsrfField />
                 <Input
                   type="text"
                   name="reason"
@@ -227,12 +230,18 @@ async function ConversationsSection() {
   );
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await checkAdminAccess();
+  const sp = await searchParams;
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="page-container-content py-10">
+        <ResultBanner params={sp} />
         <div className="mb-10">
           <h1 className="text-3xl font-extrabold text-ink mb-3 tracking-tight">
             پنل مدیریت
@@ -269,6 +278,7 @@ export default async function AdminPage() {
           </h2>
 
           <form action={createCompany} className="space-y-5">
+            <CsrfField />
             <div>
               <Label htmlFor="company-name" className="text-ink mb-1.5">
                 نام شرکت *

@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { headers } from "next/headers";
 
 /**
@@ -56,6 +56,111 @@ export function validateCSRFRequest(request: Request): boolean {
   const headerToken = getCSRFTokenFromRequest(request);
   const cookieToken = getCookieValue(request.headers.get("cookie"), CSRF_COOKIE_NAME);
   return validateCSRFToken(headerToken, cookieToken);
+}
+
+/**
+ * محافظت CSRF فرم‌های پنل مدیریت (الگوی synchronizer token وابسته به نشست).
+ *
+ * برای فرم‌های HTML نمی‌توان از هدر استفاده کرد، بنابراین توکن در فیلد مخفی
+ * `csrfToken` رندر می‌شود. توکن با HMAC از شناسهٔ کاربر و یک بازهٔ زمانی ساخته
+ * می‌شود؛ یعنی:
+ *  ۱) مهاجم بین‌سایتی نمی‌تواند آن را بسازد (کلید فقط روی سرور است)،
+ *  ۲) توکن یک کاربر برای کاربر دیگر معتبر نیست،
+ *  ۳) توکن به‌صورت ساعتی می‌چرخد و یک بازهٔ Grace دارد تا فرمِ بازِ کاربر
+ *     با تأخیر ارسال شود و بی‌دلیل رد نشود.
+ */
+export const CSRF_FORM_FIELD = "csrfToken";
+const CSRF_TOKEN_VERSION = "v1";
+/** طول هر بازهٔ چرخش توکن: یک ساعت */
+const CSRF_TOKEN_BUCKET_SECONDS = 60 * 60;
+/** تعداد بازه‌های قبلی که هنوز پذیرفته می‌شوند (تحمل تأخیر رندر → ارسال) */
+const CSRF_TOKEN_GRACE_BUCKETS = 1;
+
+/** کلید امضای توکن: از env خوانده می‌شود و در production اجباری است. */
+function csrfSecret(): string {
+  const explicit = process.env.CSRF_SECRET?.trim();
+  if (explicit) return explicit;
+  const jwtSecret = process.env.JWT_ACCESS_SECRET?.trim();
+  if (jwtSecret) return jwtSecret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CSRF_SECRET or JWT_ACCESS_SECRET must be set in production");
+  }
+  return "parhoon-csrf-secret-change-this-in-production";
+}
+
+function tokenBucket(now: number): number {
+  return Math.floor(now / (CSRF_TOKEN_BUCKET_SECONDS * 1000));
+}
+
+function signToken(userId: string, bucket: number): string {
+  return createHmac("sha256", csrfSecret())
+    .update(`${CSRF_TOKEN_VERSION}:${userId}:${bucket}`)
+    .digest("hex");
+}
+
+/** ساخت توکن CSRF وابسته به نشست کاربر */
+export function createCsrfToken(userId: string, now: number = Date.now()): string {
+  return signToken(userId, tokenBucket(now));
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const aBytes = Buffer.from(a, "utf8");
+  const bBytes = Buffer.from(b, "utf8");
+  if (aBytes.length !== bBytes.length) return false;
+  return timingSafeEqual(aBytes, bBytes);
+}
+
+/** اعتبارسنجی توکن (بازهٔ جاری + یک بازهٔ Grace) */
+export function validateCsrfToken(
+  token: string | null | undefined,
+  userId: string,
+  now: number = Date.now(),
+): boolean {
+  if (!token) return false;
+  const bucket = tokenBucket(now);
+  for (let i = 0; i <= CSRF_TOKEN_GRACE_BUCKETS; i += 1) {
+    if (safeEqual(token, signToken(userId, bucket - i))) return true;
+  }
+  return false;
+}
+
+/**
+ * بررسی توکن CSRF موجود در FormData.
+ * در صورت نبودن/نامعتبر بودن ⇒ throw (fail-closed) تا هیچ تغییری در دیتابیس رخ ندهد.
+ */
+export function assertCsrfToken(
+  formData: FormData,
+  userId: string,
+  now: number = Date.now(),
+): void {
+  const raw = formData.get(CSRF_FORM_FIELD);
+  const token = typeof raw === "string" ? raw : null;
+  if (!validateCsrfToken(token, userId, now)) {
+    throw new Error("CSRF_TOKEN_INVALID");
+  }
+}
+
+/**
+ * نسخهٔ «مهربان» بررسی توکن: به‌جای خطای ۵۰۰، کاربر به صفحهٔ مبدأ با کد خطای
+ * `csrf` هدایت می‌شود. `onInvalid` معمولاً یک redirect است.
+ * در هر حال fail-closed است: اگر `onInvalid` به هر دلیل برنگردد، خطا throw می‌شود.
+ */
+export function assertCsrfTokenOr(
+  formData: FormData,
+  userId: string,
+  onInvalid: () => void,
+): void {
+  let valid = false;
+  try {
+    assertCsrfToken(formData, userId);
+    valid = true;
+  } catch {
+    // توکن نامعتبر ⇒ مسیر هدایت به کاربر
+  }
+  if (!valid) {
+    onInvalid();
+    throw new Error("CSRF_TOKEN_INVALID");
+  }
 }
 
 /**

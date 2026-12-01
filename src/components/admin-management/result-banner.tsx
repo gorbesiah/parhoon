@@ -17,6 +17,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   "hard-has-deps": "این نظر وابستگی (پاسخ/لایک/لاگ/امتیاز) دارد — حذف کامل انجام نشد.",
   "already-deleted": "این نظر قبلاً حذف شده است.",
   "reason-required": "برای رد یا درخواست اصلاح، وارد کردن دلیل الزامی است.",
+  csrf: "درخواست نامعتبر یا منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید.",
 };
 
 interface ResultBannerProps {

@@ -5,6 +5,7 @@ import { getUserDetail, changeRole, toggleActive } from "@/actions/admin-users";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import CsrfField from "@/components/admin-management/csrf-field";
 import Reveal from "@/components/motion/Reveal";
 import { toPersianDigits, formatDate } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   "invalid-role": "تنها تغییر نقش بین «کاربر» و «ناظر» مجاز است.",
   "same-role": "کاربر از قبل همین نقش را دارد.",
   "last-admin": "آخرین مدیر فعال را نمی‌توان غیرفعال کرد.",
+  csrf: "درخواست نامعتبر یا منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید.",
 };
 
 function UserResultBanner({
@@ -195,6 +197,7 @@ export default async function AdminUserDetailPage({
               <div className="flex flex-wrap items-end gap-4">
                 <form action={changeRole} className="flex flex-wrap items-end gap-3">
                   <input type="hidden" name="userId" value={user.id} />
+                  <CsrfField />
                   <div>
                     <Label htmlFor="role" className="text-ink mb-1.5">
                       تغییر نقش (کاربر ↔ ناظر)
@@ -221,6 +224,7 @@ export default async function AdminUserDetailPage({
 
                 <form action={toggleActive} className="inline">
                   <input type="hidden" name="userId" value={user.id} />
+                  <CsrfField />
                   <Button
                     type="submit"
                     variant="outline"

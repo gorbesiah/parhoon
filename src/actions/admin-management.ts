@@ -1,6 +1,6 @@
 "use server";
 
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertCsrfTokenOr, assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -61,6 +61,9 @@ async function generateUniqueSlug(name: string) {
 export async function addCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl("/admin/companies", { ok: "error", code: "csrf" })),
+  );
   if (!rateLimit(actorRateLimitKey("addCompany", staff.id), { limit: 20 }).ok) {
     redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
   }
@@ -122,6 +125,10 @@ export async function addCompany(formData: FormData) {
 export async function updateCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  const companyIdHint = String(formData.get("companyId") ?? "");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl(`/admin/companies/${companyIdHint}`, { ok: "error", code: "csrf" })),
+  );
   if (!rateLimit(actorRateLimitKey("updateCompany", staff.id), { limit: 30 }).ok) {
     redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
   }
@@ -146,12 +153,43 @@ export async function updateCompany(formData: FormData) {
     redirect(backUrl(`/admin/companies/${companyId}`, { ok: "error", code: "invalid" }));
   }
 
-  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { id: true } });
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: {
+      id: true,
+      name: true,
+      nameEn: true,
+      description: true,
+      address: true,
+      phone: true,
+      website: true,
+      instagram: true,
+      linkedin: true,
+      logoUrl: true,
+      latitude: true,
+      longitude: true,
+    },
+  });
   if (!company) {
     redirect(backUrl(`/admin/companies/${companyId}`, { ok: "error", code: "notfound" }));
   }
 
   const d = parsed.data;
+
+  /** M2: نام فیلدهای تغییرکرده در لاگ ثبت می‌شود (بدون ذخیرهٔ مقدار PII) */
+  const changedFields: string[] = [];
+  if (company.name !== d.name.trim()) changedFields.push("name");
+  if ((company.nameEn ?? null) !== (d.nameEn?.trim() || null)) changedFields.push("nameEn");
+  if ((company.description ?? null) !== (d.description?.trim() || null)) changedFields.push("description");
+  if ((company.address ?? null) !== (d.address?.trim() || null)) changedFields.push("address");
+  if ((company.phone ?? null) !== (d.phone?.trim() || null)) changedFields.push("phone");
+  if ((company.website ?? null) !== (d.website?.trim() || null)) changedFields.push("website");
+  if ((company.instagram ?? null) !== (d.instagram?.trim() || null)) changedFields.push("instagram");
+  if ((company.linkedin ?? null) !== (d.linkedin?.trim() || null)) changedFields.push("linkedin");
+  if ((company.logoUrl ?? null) !== (d.logoUrl?.trim() || null)) changedFields.push("logoUrl");
+  if ((company.latitude ?? null) !== (d.latitude ?? null)) changedFields.push("latitude");
+  if ((company.longitude ?? null) !== (d.longitude ?? null)) changedFields.push("longitude");
+
   await prisma.$transaction(async (tx) => {
     await tx.company.update({
       where: { id: companyId },
@@ -176,6 +214,7 @@ export async function updateCompany(formData: FormData) {
         targetType: "company",
         targetId: companyId,
         action: "update",
+        meta: JSON.stringify({ fields: changedFields }),
       },
     });
   });
@@ -193,6 +232,9 @@ export async function updateCompany(formData: FormData) {
 export async function toggleCompanyActive(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl("/admin/companies", { ok: "error", code: "csrf" })),
+  );
   if (!rateLimit(actorRateLimitKey("toggleCompanyActive", staff.id), { limit: 30 }).ok) {
     redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
   }
@@ -245,6 +287,9 @@ export async function toggleCompanyActive(formData: FormData) {
 export async function deleteCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl("/admin/companies", { ok: "error", code: "csrf" })),
+  );
   if (!rateLimit(actorRateLimitKey("deleteCompany", staff.id), { limit: 20 }).ok) {
     redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
   }
@@ -305,6 +350,10 @@ const REVIEW_TAGS = ["work", "interview", "rumor", "other"] as const;
 export async function updateReview(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("moderator");
+  const reviewIdHint = String(formData.get("reviewId") ?? "");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl(`/admin/reviews/${reviewIdHint}`, { ok: "error", code: "csrf" })),
+  );
 
   if (!rateLimit(actorRateLimitKey("updateReview", staff.id), { limit: 30 }).ok) {
     redirect(backUrl("/admin/reviews", { ok: "error", code: "rate-limited" }));
@@ -417,6 +466,18 @@ export async function updateReview(formData: FormData) {
     (review.overallRating ?? null) !== overallRating ||
     review.companyId !== companyId;
 
+  /**
+   * M3: لاگ تغییر محتوای نظر — نام فیلدهای تغییرکرده ثبت می‌شود (نه خودِ محتوا،
+   * تا داده‌های کاربر/نویسنده در لاگ تکرار نشود) + وضعیت قبلی/جدید.
+   */
+  const changedFields: string[] = [];
+  if (review.content !== content) changedFields.push("content");
+  if (review.tag !== tag) changedFields.push("tag");
+  if ((review.overallRating ?? null) !== overallRating) changedFields.push("overallRating");
+  if (review.companyId !== companyId) changedFields.push("companyId");
+  if (review.status !== status) changedFields.push("status");
+  if (review.rejectionReason !== rejectionReason) changedFields.push("rejectionReason");
+
   let logAction: string | null = null;
   if (statusChanged || contentChanged) {
     logAction = "update";
@@ -462,6 +523,12 @@ export async function updateReview(formData: FormData) {
           targetType: "review",
           targetId: reviewId,
           action: logAction,
+          meta: JSON.stringify({
+            fields: changedFields,
+            fromStatus: review.status,
+            toStatus: status,
+            contentChanged,
+          }),
         },
       });
     }
@@ -494,6 +561,10 @@ export async function updateReview(formData: FormData) {
 export async function deleteReview(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  const reviewIdHint = String(formData.get("reviewId") ?? "");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl(`/admin/reviews/${reviewIdHint}`, { ok: "error", code: "csrf" })),
+  );
   if (!rateLimit(actorRateLimitKey("deleteReview", staff.id), { limit: 20 }).ok) {
     redirect(backUrl("/admin/reviews", { ok: "error", code: "rate-limited" }));
   }

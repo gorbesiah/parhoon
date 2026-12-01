@@ -88,6 +88,7 @@ import {
   getUserDetail,
 } from "@/actions/admin-users";
 import { login } from "@/actions/auth";
+import { CSRF_FORM_FIELD, createCsrfToken } from "@/lib/csrf";
 
 const ACTOR_ID = "cu111111111111111111111111";
 const TARGET_ID = "cu222222222222222222222222";
@@ -113,6 +114,7 @@ function withTarget(
 function userForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   data.set("userId", TARGET_ID);
+  data.set(CSRF_FORM_FIELD, createCsrfToken(ACTOR_ID));
   Object.entries(overrides).forEach(([k, v]) => data.set(k, v));
   return data;
 }

@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { AdminPagination } from "@/components/admin-management/admin-pagination";
+import CsrfField from "@/components/admin-management/csrf-field";
 import { ResultBanner } from "@/components/admin-management/result-banner";
 import Reveal from "@/components/motion/Reveal";
 import { toPersianDigits, formatDate } from "@/lib/utils";
@@ -110,8 +111,12 @@ export default async function AdminCompaniesPage({
                         {c._count.reviews} نظر · ثبت: {formatDate(c.createdAt)}
                       </div>
                       <div className="text-xs text-muted mt-1 flex flex-wrap gap-3">
-                        {c.phone && <span>تلفن: {c.phone}</span>}
-                        {c.website && <span>وبسایت: {c.website}</span>}
+                        {staff.role === "admin" && c.phone && (
+                          <span>تلفن: {c.phone}</span>
+                        )}
+                        {staff.role === "admin" && c.website && (
+                          <span>وبسایت: {c.website}</span>
+                        )}
                       </div>
                     </div>
 
@@ -125,6 +130,7 @@ export default async function AdminCompaniesPage({
                       {staff.role === "admin" && (
                         <form action={toggleCompanyActive} className="inline">
                           <input type="hidden" name="companyId" value={c.id} />
+                          <CsrfField />
                           <Button type="submit" variant="outline" size="sm">
                             {c.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
                           </Button>

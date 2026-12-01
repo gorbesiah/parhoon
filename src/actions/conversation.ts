@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertCsrfTokenOr, assertSameOrigin } from "@/lib/csrf";
 import { createConversationSchema, sendMessageSchema } from "@/lib/validations";
 import { actorRateLimitKey, rateLimit } from "@/lib/rate-limit";
 import { redirect } from "next/navigation";
@@ -20,6 +20,9 @@ export async function createConversation(formData: FormData) {
   if (!userId) {
     redirect("/login?callbackUrl=/admin/conversations/new");
   }
+  assertCsrfTokenOr(formData, userId, () =>
+    redirect("/admin/conversations/new?error=csrf"),
+  );
 
   if (!rateLimit(actorRateLimitKey("createConversation", userId), { limit: 5 }).ok) {
     redirect("/profile?error=rate-limited");

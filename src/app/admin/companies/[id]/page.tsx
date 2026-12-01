@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ReviewStatusBadge } from "@/components/admin-management/review-status-badge";
+import CsrfField from "@/components/admin-management/csrf-field";
 import { ResultBanner } from "@/components/admin-management/result-banner";
 import Reveal from "@/components/motion/Reveal";
 import CompanyLogo from "@/components/CompanyLogo";
@@ -144,6 +145,7 @@ export default async function AdminCompanyDetailPage({
                 <div className="mt-6 pt-4 border-t border-line flex flex-wrap items-center gap-3">
                   <form action={toggleCompanyActive} className="inline">
                     <input type="hidden" name="companyId" value={company.id} />
+                    <CsrfField />
                     <Button type="submit" variant="outline" size="sm">
                       {company.isActive ? "غیرفعال‌سازی شرکت" : "فعال‌سازی شرکت"}
                     </Button>
@@ -163,6 +165,7 @@ export default async function AdminCompanyDetailPage({
               <h2 className="text-lg font-bold text-ink mb-4">ویرایش</h2>
               <form action={updateCompany} className="space-y-4">
                 <input type="hidden" name="companyId" value={company.id} />
+                <CsrfField />
 
                 <div>
                   <Label htmlFor="edit-name" className="text-ink mb-1.5">

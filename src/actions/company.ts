@@ -1,6 +1,6 @@
 "use server";
 
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertCsrfTokenOr, assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -34,6 +34,7 @@ export async function createCompany(formData: FormData) {
   await assertSameOrigin();
   // فقط مدیر — هم‌راستا با addCompany در admin-management.ts
   const staff = await requireStaff("admin");
+  assertCsrfTokenOr(formData, staff.id, () => redirect("/admin?error=csrf"));
 
   if (!rateLimit(actorRateLimitKey("createCompany", staff.id), { limit: 20 }).ok) {
     redirect("/admin?error=rate-limited");

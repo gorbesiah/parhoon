@@ -1,6 +1,6 @@
 "use server";
 
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertCsrfTokenOr, assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
@@ -22,6 +22,7 @@ export async function moderateReview(formData: FormData) {
   if (!user || (user.role !== "admin" && user.role !== "moderator")) {
     redirect("/");
   }
+  assertCsrfTokenOr(formData, userId, () => redirect("/admin?error=csrf"));
 
   const rawReason = formData.get("reason") as string | null;
   const raw = {
@@ -195,9 +196,12 @@ export async function replyToConversation(formData: FormData) {
   if (!user || (user.role !== "admin" && user.role !== "moderator")) {
     redirect("/");
   }
-
   const conversationId = formData.get("conversationId") as string;
   const content = formData.get("content") as string;
+
+  assertCsrfTokenOr(formData, userId, () =>
+    redirect(`/admin/conversations/${conversationId ?? ""}?error=csrf`),
+  );
 
   if (!conversationId || !content || content.trim().length === 0) return;
 

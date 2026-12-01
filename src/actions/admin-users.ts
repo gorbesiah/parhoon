@@ -1,6 +1,6 @@
 "use server";
 
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertCsrfTokenOr, assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -41,6 +41,10 @@ function maskPhone(phone: string): string {
 export async function changeRole(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  const targetHint = String(formData.get("userId") ?? "");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl(`/admin/users/${targetHint}`, { ok: "error", code: "csrf" })),
+  );
 
   const parsed = changeUserRoleSchema.safeParse({
     userId: formData.get("userId"),
@@ -104,6 +108,10 @@ export async function changeRole(formData: FormData) {
 export async function toggleActive(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  const targetHint = String(formData.get("userId") ?? "");
+  assertCsrfTokenOr(formData, staff.id, () =>
+    redirect(backUrl(`/admin/users/${targetHint}`, { ok: "error", code: "csrf" })),
+  );
 
   const parsed = toggleUserActiveSchema.safeParse({
     userId: formData.get("userId"),

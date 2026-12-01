@@ -7,10 +7,13 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getConversationWithMessages } from "@/actions/admin";
+import CsrfField from "@/components/admin-management/csrf-field";
+import { ResultBanner } from "@/components/admin-management/result-banner";
 import { prisma } from "@/lib/prisma";
 
 type Props = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 async function checkAdminAccess() {
@@ -93,6 +96,7 @@ async function ConversationDetail({ id }: { id: string }) {
         await replyToConversation(formData);
       }} className="bg-surface border border-line rounded-[2px] p-6">
         <input type="hidden" name="conversationId" value={id} />
+        <CsrfField />
         <Label htmlFor="reply-content" className="text-ink mb-1.5 block">
           پاسخ شما *
         </Label>
@@ -115,13 +119,15 @@ async function ConversationDetail({ id }: { id: string }) {
   );
 }
 
-export default async function ConversationPage({ params }: Props) {
+export default async function ConversationPage({ params, searchParams }: Props) {
   await checkAdminAccess();
   const { id } = await params;
+  const sp = await searchParams;
 
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="page-container-content py-10">
+        <ResultBanner params={sp} />
         <Suspense fallback={<div className="text-muted">در حال بارگذاری مکالمه...</div>}>
           <ConversationDetail id={id} />
         </Suspense>

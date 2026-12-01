@@ -75,20 +75,29 @@ import {
   updateReview,
   deleteReview,
 } from "@/actions/admin-management";
+import { CSRF_FORM_FIELD, createCsrfToken } from "@/lib/csrf";
+
+const ACTOR_ID = "actor-1";
 
 function asRole(role: string) {
-  mocks.getSession.mockResolvedValue("actor-1");
-  mocks.userFindUnique.mockResolvedValue({ id: "actor-1", role });
+  mocks.getSession.mockResolvedValue(ACTOR_ID);
+  mocks.userFindUnique.mockResolvedValue({ id: ACTOR_ID, role });
 }
 
 const COMP_ID = "cx123456789012345678901234";
 const COMP_ID_2 = "cx123456789012345678901236";
 const REV_ID = "cx123456789012345678901235";
 
+/** توکن CSRF معتبر برای کاربرِ کنش‌گر (الزام لایهٔ دوم ضد CSRF) */
+function csrfToken(): string {
+  return createCsrfToken(ACTOR_ID);
+}
+
 function companyForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   data.set("companyId", COMP_ID);
   data.set("name", "شرکت تستی");
+  data.set(CSRF_FORM_FIELD, csrfToken());
   Object.entries(overrides).forEach(([k, v]) => data.set(k, v));
   return data;
 }
@@ -101,6 +110,7 @@ function reviewForm(overrides: Record<string, string> = {}): FormData {
   data.set("overallRating", "4");
   data.set("status", "approved");
   data.set("companyId", COMP_ID);
+  data.set(CSRF_FORM_FIELD, csrfToken());
   Object.entries(overrides).forEach(([k, v]) => data.set(k, v));
   return data;
 }
@@ -148,6 +158,42 @@ describe("RBAC دروازهٔ مشترک (از طریق actionها)", () => {
   });
 });
 
+describe("لایهٔ دوم CSRF (توکن نشست‌محور)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("بدون توکن CSRF درخواست رد می‌شود و هیچ تغییری رخ نمی‌دهد", async () => {
+    asRole("admin");
+    mocks.companyFindUnique.mockResolvedValue({ id: COMP_ID, isActive: true });
+
+    const data = companyForm();
+    data.delete(CSRF_FORM_FIELD);
+
+    await expect(toggleCompanyActive(data)).rejects.toThrow(/REDIRECT:.*csrf/);
+    expect(mocks.companyUpdate).not.toHaveBeenCalled();
+  });
+
+  it("توکن متعلق به کاربر دیگر پذیرفته نمی‌شود", async () => {
+    asRole("admin");
+    mocks.companyFindUnique.mockResolvedValue({ id: COMP_ID, isActive: true });
+
+    const data = companyForm();
+    data.set(CSRF_FORM_FIELD, createCsrfToken("another-user"));
+
+    await expect(toggleCompanyActive(data)).rejects.toThrow(/REDIRECT:.*csrf/);
+    expect(mocks.companyUpdate).not.toHaveBeenCalled();
+  });
+
+  it("با توکن معتبر، عملیات انجام می‌شود", async () => {
+    asRole("admin");
+    mocks.companyFindUnique.mockResolvedValue({ id: COMP_ID, isActive: true });
+
+    await expect(toggleCompanyActive(companyForm())).rejects.toThrow(
+      /REDIRECT:\/admin\/companies\/[^?]+\?company-toggled=1/,
+    );
+    expect(mocks.companyUpdate).toHaveBeenCalled();
+  });
+});
+
 describe("addCompany", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -159,6 +205,7 @@ describe("addCompany", () => {
     const data = new FormData();
     data.set("name", "شرکت نوین");
     data.set("nameEn", "Novin Co");
+    data.set(CSRF_FORM_FIELD, csrfToken());
 
     await expect(addCompany(data)).rejects.toThrow(
       /REDIRECT:\/admin\/companies\?company-added=1/,
@@ -174,6 +221,7 @@ describe("addCompany", () => {
     asRole("admin");
     const data = new FormData();
     data.set("name", "آ");
+    data.set(CSRF_FORM_FIELD, csrfToken());
     await expect(addCompany(data)).rejects.toThrow(/error=invalid/);
     expect(mocks.companyCreate).not.toHaveBeenCalled();
   });

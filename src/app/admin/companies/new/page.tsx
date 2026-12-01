@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Reveal from "@/components/motion/Reveal";
+import CsrfField from "@/components/admin-management/csrf-field";
 
 export default async function NewCompanyPage() {
   await requireStaff("admin");
@@ -26,6 +27,7 @@ export default async function NewCompanyPage() {
         <Reveal>
           <section className="bg-surface border border-line rounded-[2px] p-8 shadow-sm max-w-3xl">
             <form action={addCompany} className="space-y-5">
+              <CsrfField />
               <div>
                 <Label htmlFor="company-name" className="text-ink mb-1.5">
                   نام شرکت *

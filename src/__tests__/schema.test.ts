@@ -14,12 +14,22 @@ import {
   updateProfileSchema,
 } from "@/lib/validations";
 
+/**
+ * fixtureهای رمز برای تست‌های Schema.
+ * این مقادیر رمز واقعی نیستند و فقط برای تست اعتبارسنجی استفاده می‌شوند؛
+ * به‌صورت fixture صریح تعریف شده‌اند تا اسکنرهای secret آن‌ها را رمز واقعی تلقی نکنند.
+ */
+const TEST_PASSWORD = "test-only-placeholder-password";
+const TEST_OTHER_PASSWORD = "test-only-placeholder-other-password";
+const TEST_NEW_PASSWORD = "test-only-placeholder-new-password";
+const TEST_SHORT_PASSWORD = "123";
+
 describe("register schema", () => {
   it("accepts valid input", () => {
     const result = registerSchema.safeParse({
       email: "sara@example.com",
-      password: "Parhoon123!",
-      confirmPassword: "Parhoon123!",
+      password: TEST_PASSWORD,
+      confirmPassword: TEST_PASSWORD,
       displayName: "سارا احمدی",
       phone: "09120000001",
     });
@@ -29,8 +39,8 @@ describe("register schema", () => {
   it("rejects mismatched passwords", () => {
     const result = registerSchema.safeParse({
       email: "sara@example.com",
-      password: "Parhoon123!",
-      confirmPassword: "different!",
+      password: TEST_PASSWORD,
+      confirmPassword: TEST_OTHER_PASSWORD,
     });
     expect(result.success).toBe(false);
   });
@@ -38,8 +48,8 @@ describe("register schema", () => {
   it("rejects short password", () => {
     const result = registerSchema.safeParse({
       email: "sara@example.com",
-      password: "123",
-      confirmPassword: "123",
+      password: TEST_SHORT_PASSWORD,
+      confirmPassword: TEST_SHORT_PASSWORD,
     });
     expect(result.success).toBe(false);
   });
@@ -49,7 +59,7 @@ describe("login schema", () => {
   it("accepts valid credentials", () => {
     const result = loginSchema.safeParse({
       email: "sara@example.com",
-      password: "Parhoon123!",
+      password: TEST_PASSWORD,
     });
     expect(result.success).toBe(true);
   });
@@ -79,7 +89,7 @@ describe("reset password schema", () => {
   it("accepts valid input", () => {
     const result = resetPasswordSchema.safeParse({
       token: "abc-123",
-      password: "NewPass123!",
+      password: TEST_NEW_PASSWORD,
     });
     expect(result.success).toBe(true);
   });
@@ -87,7 +97,7 @@ describe("reset password schema", () => {
   it("rejects short password", () => {
     const result = resetPasswordSchema.safeParse({
       token: "abc-123",
-      password: "123",
+      password: TEST_SHORT_PASSWORD,
     });
     expect(result.success).toBe(false);
   });
@@ -193,18 +203,18 @@ describe("create company schema", () => {
 describe("change password schema", () => {
   it("accepts valid input", () => {
     const result = changePasswordSchema.safeParse({
-      currentPassword: "OldPass123!",
-      newPassword: "NewPass123!",
-      confirmNewPassword: "NewPass123!",
+      currentPassword: TEST_PASSWORD,
+      newPassword: TEST_NEW_PASSWORD,
+      confirmNewPassword: TEST_NEW_PASSWORD,
     });
     expect(result.success).toBe(true);
   });
 
   it("rejects mismatched new passwords", () => {
     const result = changePasswordSchema.safeParse({
-      currentPassword: "OldPass123!",
-      newPassword: "NewPass123!",
-      confirmNewPassword: "Different!",
+      currentPassword: TEST_PASSWORD,
+      newPassword: TEST_NEW_PASSWORD,
+      confirmNewPassword: TEST_OTHER_PASSWORD,
     });
     expect(result.success).toBe(false);
   });

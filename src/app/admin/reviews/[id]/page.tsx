@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ReviewStatusBadge } from "@/components/admin-management/review-status-badge";
+import CsrfField from "@/components/admin-management/csrf-field";
 import { ResultBanner } from "@/components/admin-management/result-banner";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import Reveal from "@/components/motion/Reveal";
@@ -185,6 +186,7 @@ export default async function AdminReviewDetailPage({
                 )}
                 <form action={updateReview} className="space-y-4">
                   <input type="hidden" name="reviewId" value={review.id} />
+                  <CsrfField />
 
                   {isAdmin ? (
                     <>
@@ -312,6 +314,7 @@ export default async function AdminReviewDetailPage({
                   </p>
                   <form action={deleteReview} className="space-y-4">
                     <input type="hidden" name="reviewId" value={review.id} />
+                    <CsrfField />
                     <div>
                       <Label htmlFor="delete-reason" className="text-ink mb-1.5">
                         دلیل حذف *

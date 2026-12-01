@@ -5,6 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { AdminPagination } from "@/components/admin-management/admin-pagination";
+import CsrfField from "@/components/admin-management/csrf-field";
 import Reveal from "@/components/motion/Reveal";
 import { toPersianDigits, formatDate } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   "invalid-role": "تنها تغییر نقش بین «کاربر» و «ناظر» مجاز است.",
   "same-role": "کاربر از قبل همین نقش را دارد.",
   "last-admin": "آخرین مدیر فعال را نمی‌توان غیرفعال کرد.",
+  csrf: "درخواست نامعتبر یا منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید.",
 };
 
 function UserResultBanner({
@@ -192,6 +194,7 @@ export default async function AdminUsersPage({
                       {staff.role === "admin" && (
                         <form action={toggleActive} className="inline">
                           <input type="hidden" name="userId" value={u.id} />
+                          <CsrfField />
                           <Button type="submit" variant="outline" size="sm">
                             {u.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
                           </Button>
