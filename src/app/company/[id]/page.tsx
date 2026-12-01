@@ -260,7 +260,7 @@ async function CompanyContent({
           {toPersianDigits(approvedReviews.length)} تجربهٔ تأییدشده
         </p>
 
-        {(overallScore !== null || interviewAvg !== null || workAvg !== null) && (
+        {score.isSupported && (overallScore !== null || interviewAvg !== null || workAvg !== null) && (
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {overallScore !== null && (
               <div className="rounded-[2px] border border-line bg-paper p-4">
