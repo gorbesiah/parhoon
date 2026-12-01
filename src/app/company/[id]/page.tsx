@@ -449,28 +449,54 @@ async function CompanyContent({
         </div>
 
         {visibleReviews.length === 0 ? (
-          <EmptyExperienceState
-            companyName={company.name}
-            isAuthenticated={isAuthenticated}
-            loginHref={loginHref}
-            action={
-              isAuthenticated ? (
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button className="hover:bg-accent hover:border-accent">
-                      ثبت تجربه
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-h-[90vh] overflow-y-auto bg-paper text-ink sm:max-w-lg">
-                    <DialogHeader>
-                      <DialogTitle className="text-ink">ثبت تجربه</DialogTitle>
-                    </DialogHeader>
-                    <ReviewForm companyId={company.id} />
-                  </DialogContent>
-                </Dialog>
-              ) : undefined
-            }
-          />
+          approvedReviews.length > 0 ? (
+            // حالت «فیلتر نتیجه‌ای ندارد» — متفاوت از «هنوز تجربه‌ای ثبت نشده»
+            <div className="rounded-[2px] border border-line bg-paper px-6 py-12 text-center">
+              <span
+                aria-hidden="true"
+                className="mx-auto mb-5 block h-[3px] w-14 rounded-[2px] bg-accent"
+              />
+              <h3 className="text-xl font-extrabold tracking-tight text-ink">
+                با این فیلتر تجربه‌ای پیدا نشد
+              </h3>
+              <p className="mx-auto mt-3 max-w-md text-[15px] leading-8 text-muted">
+                برای این شرکت {toPersianDigits(approvedReviews.length)} تجربهٔ
+                تأییدشده وجود دارد، اما هیچ‌کدام با فیلتر انتخابی هم‌خوان
+                نیست.
+              </p>
+              <div className="mt-6 flex justify-center">
+                <Link
+                  href={`/company/${company.id}`}
+                  className="inline-flex items-center justify-center rounded-[2px] bg-accent-solid px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent-deep dark:hover:bg-accent-hover"
+                >
+                  پاک‌کردن فیلترها
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <EmptyExperienceState
+              companyName={company.name}
+              isAuthenticated={isAuthenticated}
+              loginHref={loginHref}
+              action={
+                isAuthenticated ? (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="hover:bg-accent hover:border-accent">
+                        ثبت تجربه
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[90vh] overflow-y-auto bg-paper text-ink sm:max-w-lg">
+                      <DialogHeader>
+                        <DialogTitle className="text-ink">ثبت تجربه</DialogTitle>
+                      </DialogHeader>
+                      <ReviewForm companyId={company.id} />
+                    </DialogContent>
+                  </Dialog>
+                ) : undefined
+              }
+            />
+          )
         ) : (
           <div className="space-y-4">
             {visibleReviews.map((review) => (

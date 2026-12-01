@@ -60,8 +60,9 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
 
       return {
         ...company,
-        workAvg: score.workAvg,
-        interviewAvg: score.interviewAvg,
+        // وقتی داده کافی نیست، هیچ میانگینی (حتی per-tag) نمایش داده نمی‌شود
+        workAvg: score.isSupported ? score.workAvg : null,
+        interviewAvg: score.isSupported ? score.interviewAvg : null,
         weightedAvg: score.isSupported ? score.overallScore : null,
         ratedCount: score.ratedCount,
         reviewCount,
@@ -179,7 +180,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
           level={1}
           kicker="فهرست شرکت‌ها"
           title="شرکت‌هایی که تجربه دارند"
-          description="شرکت‌ها بر اساس تعداد تجربه‌های تأییدشده مرتب شده‌اند؛ هر تایل میانگین امتیاز مصاحبه و همکاری را هم نشان می‌دهد."
+          description="شرکت‌ها بر اساس تعداد تجربه‌های تأییدشده مرتب شده‌اند؛ میانگین امتیاز فقط وقتی نمایش داده می‌شود که تعداد تجربه‌های امتیازدار کافی باشد."
         />
 
         <form action="/ranking" method="GET" className="mb-8 flex gap-3">

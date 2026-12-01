@@ -56,12 +56,21 @@ export default function CompanyLogoUpload({
 
   return (
     <div className="mt-3 flex items-center gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element -- لوگوی آپلودشده کاربر، خارج از دامنه */}
-      <img
-        src={currentLogo ?? "/uploads/companies/placeholder.svg"}
-        alt={`لوگوی فعلی`}
-        className="h-10 w-10 rounded-[2px] border border-line bg-paper object-contain p-1"
-      />
+      {currentLogo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- لوگوی آپلودشده کاربر، خارج از دامنه
+        <img
+          src={currentLogo}
+          alt="لوگوی فعلی"
+          className="h-10 w-10 rounded-[2px] border border-line bg-paper object-contain p-1"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 items-center justify-center rounded-[2px] border border-dashed border-line bg-paper text-xs text-muted"
+        >
+          —
+        </span>
+      )}
       <input
         ref={inputRef}
         type="file"

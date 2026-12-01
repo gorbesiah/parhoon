@@ -17,7 +17,6 @@ const SITE_CONFIG = {
   telegram: "t.me/chineh_app",
   instagram: "instagram.com/chineh_app",
   email: "hello@chineh.example",
-  supportLink: "#", // لینک درگاه پرداخت ارز دیجیتال (از کاربر دریافت شود)
   usdtTrx: "TSampleUSDTTRC20Placeholder1234567890ABCDEF",
 } as const;
 
@@ -64,45 +63,42 @@ export default function AboutPage() {
               هر وقت خواستید بگویید، سؤال بپرسید یا خبری دارید — از این مسیرها
               در دسترسیم.
             </p>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-[2px] border border-line bg-paper px-3 py-1.5 text-[12px] text-muted font-vazirmatn">
+              <span className="rounded-[2px] bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-ink">
+                نمونه
+              </span>
+              نشانی‌های زیر هنوز نهایی نشده‌اند و پیش از اعلام رسمی فعال
+              نیستند.
+            </p>
             <dl className="space-y-4 font-vazirmatn">
               <div className="flex flex-col sm:flex-row sm:items-start gap-2">
                 <dt className="shrink-0 text-muted text-sm">تلگرام</dt>
                 <dd className="text-ink">
-                  <a
-                    href={`https://${SITE_CONFIG.telegram}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center text-accent hover:underline"
-                  >
+                  <span className="inline-flex min-h-[44px] items-center text-muted">
                     {SITE_CONFIG.telegram}
-                  </a>
+                  </span>
                 </dd>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-start gap-2">
                 <dt className="shrink-0 text-muted text-sm">اینستاگرام</dt>
                 <dd className="text-ink">
-                  <a
-                    href={`https://${SITE_CONFIG.instagram}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center text-accent hover:underline"
-                  >
+                  <span className="inline-flex min-h-[44px] items-center text-muted">
                     {SITE_CONFIG.instagram}
-                  </a>
+                  </span>
                 </dd>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-start gap-2">
                 <dt className="shrink-0 text-muted text-sm">ایمیل</dt>
                 <dd className="text-ink">
-                  <a href={`mailto:${SITE_CONFIG.email}`} className="inline-flex min-h-[44px] items-center text-accent hover:underline">
+                  <span className="inline-flex min-h-[44px] items-center text-muted">
                     {SITE_CONFIG.email}
-                  </a>
+                  </span>
                 </dd>
               </div>
             </dl>
             <p className="mt-4 text-[12px] leading-7 text-muted font-vazirmatn">
-              نشانی‌های بالا هنوز نهایی نشده‌اند. تا زمان اعلام رسمی، برای
-              تماس با ما از فرم بازخوردِ داخل پنل مدیریت استفاده کنید.
+              تا زمان اعلام نشانی‌های رسمی، برای تماس با ما از فرم بازخوردِ
+              داخل پنل مدیریت استفاده کنید.
             </p>
           </section>
         </Reveal>
@@ -121,12 +117,15 @@ export default function AboutPage() {
               <span className="text-muted font-vazirmatn">
                 آدرس کیف پول USDT (TRC20):
               </span>
-              <span className="font-mono text-xs text-ink break-all sm:break-normal">
+              <span className="font-mono text-xs text-muted break-all sm:break-normal">
                 {SITE_CONFIG.usdtTrx}
               </span>
             </div>
-            <p className="mt-3 text-[11px] text-muted font-vazirmatn">
-              آدرس فعلی نمایشی است و برای واریز قابل استفاده نیست؛ آدرس رسمی
+            <p className="mt-3 text-[11px] leading-7 text-muted font-vazirmatn">
+              <span className="me-1 rounded-[2px] bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                نمونه
+              </span>
+              آدرس بالا نمایشی است و برای واریز قابل استفاده نیست؛ آدرس رسمی
               به‌زودی جایگزین خواهد شد. تا آن زمان لطفاً به این آدرس وجهی واریز
               نکنید.
             </p>

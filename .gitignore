@@ -45,6 +45,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# لوگوی شرکت‌های آپلودشده در پنل مدیریت — دادهٔ runtime، نباید در گیت باشد
+/public/uploads/companies/*
+!/public/uploads/companies/.gitkeep
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
