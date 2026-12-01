@@ -85,12 +85,20 @@ export default async function AdminUserDetailPage({
 
   const isSelf = user.id === staff.id;
 
+  /**
+   * حفاظت از دادهٔ شخصی (PII): ناظر فقط نقش و وضعیت را می‌بیند؛
+   * ایمیل و شمارهٔ تماس فقط برای مدیر کامل نمایش داده می‌شود.
+   */
+  const canSeeContactInfo = staff.role === "admin";
+  const maskContact = (value: string | null | undefined) =>
+    value ? `${value.slice(0, 2)}***` : "";
+
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
       <div className="page-container-content py-10">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-ink mb-2 tracking-tight">
-            {user.displayName || user.anonymousName || user.email}
+            {user.displayName || user.anonymousName || user.publicId}
           </h1>
           <p className="text-muted">
             <Link href="/admin" className="text-accent-deep hover:underline">پنل مدیریت</Link>
@@ -102,17 +110,25 @@ export default async function AdminUserDetailPage({
         <UserResultBanner params={sp} />
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6 mb-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6 mb-6">
             <h2 className="text-lg font-bold text-ink mb-4">اطلاعات حساب</h2>
 
             <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <div className="flex gap-2">
                 <dt className="text-muted">ایمیل:</dt>
-                <dd className="text-ink">{user.email}</dd>
+                <dd className="text-ink">
+                  {canSeeContactInfo ? user.email : maskContact(user.email)}
+                </dd>
               </div>
               <div className="flex gap-2">
                 <dt className="text-muted">موبایل:</dt>
-                <dd className="text-ink">{user.phone ?? "—"}</dd>
+                <dd className="text-ink">
+                  {canSeeContactInfo
+                    ? (user.phone ?? "—")
+                    : user.phone
+                      ? maskContact(user.phone)
+                      : "—"}
+                </dd>
               </div>
               <div className="flex gap-2">
                 <dt className="text-muted">شناسهٔ عمومی:</dt>
@@ -167,7 +183,7 @@ export default async function AdminUserDetailPage({
 
         {staff.role === "admin" && (
           <Reveal>
-            <section className="bg-white border border-line rounded-[2px] p-6 mb-6">
+            <section className="bg-surface border border-line rounded-[2px] p-6 mb-6">
               <h2 className="text-lg font-bold text-ink mb-4">اقدامات مدیریتی</h2>
 
               {isSelf && (
@@ -188,7 +204,7 @@ export default async function AdminUserDetailPage({
                       name="role"
                       defaultValue={user.role === "moderator" ? "moderator" : "user"}
                       disabled={isSelf || (user.role !== "user" && user.role !== "moderator")}
-                      className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn disabled:opacity-60"
+                      className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn disabled:opacity-60"
                     >
                       <option value="user">کاربر</option>
                       <option value="moderator">ناظر</option>
@@ -220,7 +236,7 @@ export default async function AdminUserDetailPage({
         )}
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6 mb-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6 mb-6">
             <h2 className="text-lg font-bold text-ink mb-4">
               آخرین نظرها ({toPersianDigits(user.recentReviews.length)})
             </h2>
@@ -250,7 +266,7 @@ export default async function AdminUserDetailPage({
         </Reveal>
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6">
             <h2 className="text-lg font-bold text-ink mb-4">تاریخچهٔ اقدامات مدیریتی</h2>
             {user.actionLogs.length === 0 ? (
               <p className="text-muted text-sm">اقدامی روی این کاربر ثبت نشده است.</p>

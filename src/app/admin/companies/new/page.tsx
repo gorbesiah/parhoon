@@ -24,7 +24,7 @@ export default async function NewCompanyPage() {
         </div>
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-8 shadow-sm max-w-3xl">
+          <section className="bg-surface border border-line rounded-[2px] p-8 shadow-sm max-w-3xl">
             <form action={addCompany} className="space-y-5">
               <div>
                 <Label htmlFor="company-name" className="text-ink mb-1.5">

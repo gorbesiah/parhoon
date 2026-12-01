@@ -45,8 +45,7 @@
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
   --color-accent-solid: var(--accent-solid);
-  --color-white: var(--white);
-  --color-g-100: var(--g-100);
+    --color-g-100: var(--g-100);
   --color-g-600: var(--g-600);
   --color-g-500: var(--g-500);
   --color-g-400: var(--g-400);
@@ -55,6 +54,7 @@
   --color-inkbg: var(--ink-bg);
   --color-on-dark: var(--on-dark);
   --color-surface-2: var(--surface-2);
+  --color-surface: var(--surface);
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) infinite linear;
   @keyframes marquee {
@@ -84,7 +84,7 @@
 :root {
   /* سطوح و متن — تم روشن */
   --paper: #f7f7f5;
-  --white: #ffffff;
+  --surface: #ffffff;
   --ink: #171716;
   --muted: #62625e;
   --line: #dededa;
@@ -112,9 +112,9 @@
   --radius: 2px;
 
   /* shadcn semantic tokens, mapped onto the CHINEH palette */
-  --card: var(--white);
+  --card: var(--surface);
   --card-foreground: var(--ink);
-  --popover: var(--white);
+  --popover: var(--surface);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
   --primary-foreground: var(--paper);
@@ -134,7 +134,7 @@ html[data-theme="dark"] {
   --foreground: #f3f3f1;
 
   --paper: #101010;
-  --white: #181818;
+  --surface: #181818;
   --ink: #f3f3f1;
   --muted: #a3a39f;
   --line: #30302d;
@@ -168,7 +168,7 @@ html[data-theme="dark"] {
     --foreground: #f3f3f1;
 
     --paper: #101010;
-    --white: #181818;
+    --surface: #181818;
     --ink: #f3f3f1;
     --muted: #a3a39f;
     --line: #30302d;
@@ -202,7 +202,7 @@ html[data-theme="light"] {
   --foreground: #171716;
 
   --paper: #f7f7f5;
-  --white: #ffffff;
+  --surface: #ffffff;
   --ink: #171716;
   --muted: #62625e;
   --line: #dededa;
@@ -274,6 +274,37 @@ h6 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* گذار صفحه و نمایش تدریجی: استایل اولیهٔ inline خنثی شود تا محتوا فوراً دیده شود */
+  [data-page-transition],
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   هدف لمسی — حداقل ۴۴×۴۴ پیکسل در موبایل (WCAG 2.5.5)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  button,
+  [role="button"],
+  input:not([type="hidden"]),
+  select,
+  textarea,
+  .btn-text,
+  [data-slot="button"],
+  [data-slot="pagination-link"] {
+    min-height: 44px;
+  }
+
+  button,
+  [role="button"],
+  select,
+  [data-slot="button"],
+  [data-slot="pagination-link"] {
+    min-width: 44px;
+  }
 }
 
 /* Fix form fields readability */
@@ -281,7 +312,7 @@ input,
 textarea,
 select {
   color: var(--ink) !important;
-  background-color: var(--white) !important;
+  background-color: var(--surface) !important;
 }
 
 input::placeholder,
@@ -321,7 +352,7 @@ textarea::placeholder {
 
 /* کارت ساده — بدون سایه سنگین، بدون گوشه گرد */
 .paper-card {
-  background-color: var(--white);
+  background-color: var(--surface);
   border: 1px solid var(--line);
 }
 
@@ -333,7 +364,7 @@ textarea::placeholder {
   gap: 10px;
   padding: 16px;
   border: 1px solid var(--line);
-  background-color: var(--white);
+  background-color: var(--surface);
   color: var(--ink);
   overflow: hidden;
   transition:
@@ -384,7 +415,7 @@ textarea::placeholder {
 
 /* جست‌وجو */
 .searchbox {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   display: flex;
   gap: 8px;
@@ -514,14 +545,17 @@ textarea::placeholder {
 }
 
 .theme-toggle {
-  height: 40px;
-  width: 40px;
+  height: 44px;
+  width: 44px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
   font-size: 19px;
   cursor: pointer;
   border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
@@ -529,6 +563,19 @@ textarea::placeholder {
 .theme-toggle:hover {
   background: var(--surface-2);
   border-color: var(--muted);
+}
+
+/* آیکن تم با CSS سوییچ می‌شود تا در رندر اولیه پرش رنگی نداشته باشیم */
+.theme-icon {
+  display: none;
+  line-height: 1;
+}
+:root[data-theme="light"] .theme-icon-light,
+:root:not([data-theme="dark"]) .theme-icon-light {
+  display: inline;
+}
+:root[data-theme="dark"] .theme-icon-dark {
+  display: inline;
 }
 
 .top-action {

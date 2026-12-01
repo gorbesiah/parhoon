@@ -256,7 +256,7 @@ async function CompanyContent({
       </nav>
 
       <Reveal>
-      <div className="mb-8 border border-line bg-white p-6">
+      <div className="mb-8 border border-line bg-surface p-6">
         <h1 className="mb-2 font-vazirmatn text-3xl font-extrabold text-ink">
           {company.name}
           {company.nameEn && (
@@ -330,7 +330,7 @@ async function CompanyContent({
                       href={item.href}
                       target={item.kind === "phone" ? undefined : "_blank"}
                       rel="noopener noreferrer"
-                      className="text-accent-deep hover:underline break-all"
+                      className="inline-flex min-h-[44px] items-center text-accent-deep hover:underline break-all"
                     >
                       {item.value}
                     </a>

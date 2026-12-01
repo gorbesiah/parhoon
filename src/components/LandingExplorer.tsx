@@ -118,7 +118,7 @@ export default function LandingExplorer({ companies, authed }: LandingExplorerPr
 
   if (companies.length === 0) {
     return (
-      <div className="border border-line bg-white p-8 text-center">
+      <div className="border border-line bg-surface p-8 text-center">
         <p className="text-[14px] text-muted">هنوز شرکتی با تجربهٔ تأییدشده ثبت نشده است.</p>
         <Link href="/ranking" className="btn-text mt-3 inline-block underline">
           مشاهدهٔ شرکت‌ها
@@ -182,7 +182,7 @@ export default function LandingExplorer({ companies, authed }: LandingExplorerPr
                 borderColor: company.id === active?.id ? "var(--accent)" : "var(--line)",
                 color: company.id === active?.id ? "var(--ink)" : "var(--muted)",
                 fontWeight: company.id === active?.id ? 800 : 400,
-                background: company.id === active?.id ? "var(--white)" : "transparent",
+                background: company.id === active?.id ? "var(--surface)" : "transparent",
               }}
             >
               {company.name}
@@ -197,7 +197,7 @@ export default function LandingExplorer({ companies, authed }: LandingExplorerPr
           {active && (
             <motion.article
               key={active.id}
-              initial={reduced ? false : { opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }}
@@ -233,7 +233,7 @@ export default function LandingExplorer({ companies, authed }: LandingExplorerPr
                 </div>
 
                 {active.experiences.length === 0 ? (
-                  <p className="mt-4 border border-line bg-white p-6 text-[13px] leading-[2] text-muted">
+                  <p className="mt-4 border border-line bg-surface p-6 text-[13px] leading-[2] text-muted">
                     هنوز تجربه‌ای برای این شرکت منتشر نشده. اگر تجربه‌ای داری، اولین نفری باش که
                     آن را ثبت می‌کند.
                   </p>

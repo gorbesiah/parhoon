@@ -4,8 +4,9 @@ import { assertSameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { requireStaff } from "@/lib/admin-access";
 import { createCompanySchema } from "@/lib/validations";
+import { actorRateLimitKey, rateLimit } from "@/lib/rate-limit";
 
 /** اسلاگ یکتا: در صورت تکرار، پسوند -2، -3 ... می‌گیرد */
 async function generateUniqueSlug(name: string) {
@@ -31,17 +32,11 @@ async function generateUniqueSlug(name: string) {
 
 export async function createCompany(formData: FormData) {
   await assertSameOrigin();
-  const userId = await getSession();
-  if (!userId) {
-    redirect("/login?callbackUrl=/admin");
-  }
+  // فقط مدیر — هم‌راستا با addCompany در admin-management.ts
+  const staff = await requireStaff("admin");
 
-  const actingUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true },
-  });
-  if (!actingUser || (actingUser.role !== "admin" && actingUser.role !== "moderator")) {
-    redirect("/");
+  if (!rateLimit(actorRateLimitKey("createCompany", staff.id), { limit: 20 }).ok) {
+    redirect("/admin?error=rate-limited");
   }
 
   const raw = {

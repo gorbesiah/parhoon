@@ -60,7 +60,7 @@ async function ConversationDetail({ id }: { id: string }) {
       </div>
 
       <Reveal>
-      <div className="bg-white border border-line rounded-[2px] p-6 max-h-[500px] overflow-y-auto space-y-4">
+      <div className="bg-surface border border-line rounded-[2px] p-6 max-h-[500px] overflow-y-auto space-y-4">
         {conversation.messages.map((message) => (
           <div
             key={message.id}
@@ -91,7 +91,7 @@ async function ConversationDetail({ id }: { id: string }) {
         "use server";
         const { replyToConversation } = await import("@/actions/admin");
         await replyToConversation(formData);
-      }} className="bg-white border border-line rounded-[2px] p-6">
+      }} className="bg-surface border border-line rounded-[2px] p-6">
         <input type="hidden" name="conversationId" value={id} />
         <Label htmlFor="reply-content" className="text-ink mb-1.5 block">
           پاسخ شما *

@@ -63,7 +63,7 @@ export default function ReviewsPagination({
 
   const pages = pageWindow(page, totalPages);
   const base =
-    "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-[2px] border px-3 text-[12px] font-medium transition-colors";
+    "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-[2px] border px-3 text-[12px] font-medium transition-colors max-lg:min-h-[44px] max-lg:min-w-[44px]";
 
   return (
     <nav aria-label="صفحه‌بندی دیدگاه‌ها" className="mt-6 flex justify-center">
@@ -73,7 +73,7 @@ export default function ReviewsPagination({
             <Link
               href={hrefFor(page - 1)}
               rel="prev"
-              className={`${base} border-line bg-white text-ink hover:border-accent hover:text-accent-deep`}
+              className={`${base} border-line bg-surface text-ink hover:border-accent hover:text-accent-deep`}
             >
               <Chevron direction="prev" />
               <span>قبلی</span>
@@ -106,7 +106,7 @@ export default function ReviewsPagination({
                 className={
                   item === page
                     ? `${base} border-accent-solid bg-accent-solid text-white hover:bg-accent-deep dark:hover:bg-accent-hover`
-                    : `${base} border-line bg-white text-ink hover:border-accent hover:text-accent-deep`
+                    : `${base} border-line bg-surface text-ink hover:border-accent hover:text-accent-deep`
                 }
               >
                 {toPersianDigits(item)}
@@ -120,7 +120,7 @@ export default function ReviewsPagination({
             <Link
               href={hrefFor(page + 1)}
               rel="next"
-              className={`${base} border-line bg-white text-ink hover:border-accent hover:text-accent-deep`}
+              className={`${base} border-line bg-surface text-ink hover:border-accent hover:text-accent-deep`}
             >
               <span>بعدی</span>
               <Chevron direction="next" />

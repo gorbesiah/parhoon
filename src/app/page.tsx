@@ -86,7 +86,8 @@ async function Landing() {
           </h1>
           <p className="mt-3 max-w-[58ch] text-[14px] leading-[2] text-muted">
             نام شرکت را انتخاب کن و تجربه‌های تأییدشدهٔ افراد را دربارهٔ مصاحبه و همکاری بخوان.
-            همه‌چیز ناشناس است؛ هر روایت از زبان کسی می‌آید که خودش نوشته.
+            ناشناسی اختیاری است؛ هر روایت از زبان کسی می‌آید که خودش نوشته و هویت واقعی‌اش
+            هرگز در فضای عمومی نمایش داده نمی‌شود.
           </p>
           <div className="mt-5">
             <LandingSearch />
@@ -128,13 +129,13 @@ async function Landing() {
           </div>
 
           <dl className="grid grid-cols-2 gap-px self-start border border-line bg-line">
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <dt className="text-[12px] text-muted">شرکت‌های فعال</dt>
               <dd className="mt-1 font-vazirmatn text-[28px] font-black text-ink">
                 {toPersianDigits(companies.length)}
               </dd>
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <dt className="text-[12px] text-muted">تجربه‌های تأییدشده</dt>
               <dd className="mt-1 font-vazirmatn text-[28px] font-black text-ink">
                 {toPersianDigits(
@@ -151,28 +152,37 @@ async function Landing() {
   );
 }
 
-export default async function Home({ searchParams }: HomePageProps) {
-  const { q } = await searchParams;
-
+export default function Home({ searchParams }: HomePageProps) {
   return (
     <main className="min-h-screen bg-paper font-vazirmatn">
       <Suspense fallback={<div className="bg-paper min-h-[400px]" />}>
-        {q ? (
-          <div className="page-container py-[86px] text-center">
-            <h2 className="font-vazirmatn text-[30px] font-black text-ink">
-              نتایج جست‌وجو برای «{q}»
-            </h2>
-            <p className="mt-2 text-[14px] text-muted">
-              برای دیدن نتیجه‌ها صفحهٔ شرکت‌ها را باز کن یا عبارت دیگری را امتحان کن.
-            </p>
-            <Link href="/ranking" className="btn-text mt-4 inline-block underline">
-              مشاهدهٔ شرکت‌ها
-            </Link>
-          </div>
-        ) : (
-          <Landing />
-        )}
+        <HomeContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
+}
+
+/**
+ * محتوای صفحه داخل مرز Suspense تا دسترسی به `searchParams` جریانِ پیش‌رندر را متوقف نکند.
+ */
+async function HomeContent({ searchParams }: HomePageProps) {
+  const { q } = await searchParams;
+
+  if (q) {
+    return (
+      <div className="page-container py-[86px] text-center">
+        <h2 className="font-vazirmatn text-[30px] font-black text-ink">
+          نتایج جست‌وجو برای «{q}»
+        </h2>
+        <p className="mt-2 text-[14px] text-muted">
+          برای دیدن نتیجه‌ها صفحهٔ شرکت‌ها را باز کن یا عبارت دیگری را امتحان کن.
+        </p>
+        <Link href="/ranking" className="btn-text mt-4 inline-block underline">
+          مشاهدهٔ شرکت‌ها
+        </Link>
+      </div>
+    );
+  }
+
+  return <Landing />;
 }

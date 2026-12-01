@@ -21,7 +21,7 @@ export default function LandingSearch() {
       onSubmit={onSubmit}
       role="search"
       aria-label="جست‌وجوی شرکت یا تجربه"
-      className="flex w-full max-w-[720px] items-center gap-3 border border-line bg-white px-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
+      className="flex w-full max-w-[720px] items-center gap-3 border border-line bg-surface px-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
     >
       <span aria-hidden="true" className="shrink-0 text-muted">
         <svg

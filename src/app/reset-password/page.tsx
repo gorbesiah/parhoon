@@ -104,7 +104,7 @@ export default function ResetPasswordPage() {
     return (
       <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
         <div className="page-container-content flex justify-center">
-          <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm text-center">
+          <div className="w-full max-w-md bg-surface border border-line rounded-[2px] p-8 shadow-sm text-center">
             <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8 text-accent-deep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -124,7 +124,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
       <div className="page-container-content flex justify-center">
-        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm">
+        <div className="w-full max-w-md bg-surface border border-line rounded-[2px] p-8 shadow-sm">
           <div className="mb-8 text-center">
             <h1 className="text-2xl font-bold text-ink">تنظیم رمز عبور جدید</h1>
             <p className="text-muted mt-2">رمز عبور جدید خود را وارد کنید</p>

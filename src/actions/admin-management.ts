@@ -14,6 +14,7 @@ import {
   REVIEW_STATUSES,
 } from "@/lib/validations";
 import { calculateCompanyRatings } from "@/lib/company-rating";
+import { actorRateLimitKey, rateLimit } from "@/lib/rate-limit";
 
 const PER_PAGE = 10;
 
@@ -60,6 +61,9 @@ async function generateUniqueSlug(name: string) {
 export async function addCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  if (!rateLimit(actorRateLimitKey("addCompany", staff.id), { limit: 20 }).ok) {
+    redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
+  }
 
   const raw = {
     name: formData.get("name") as string,
@@ -118,6 +122,9 @@ export async function addCompany(formData: FormData) {
 export async function updateCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  if (!rateLimit(actorRateLimitKey("updateCompany", staff.id), { limit: 30 }).ok) {
+    redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
+  }
 
   const parsed = updateCompanySchema.safeParse({
     companyId: formData.get("companyId") as string,
@@ -186,6 +193,9 @@ export async function updateCompany(formData: FormData) {
 export async function toggleCompanyActive(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  if (!rateLimit(actorRateLimitKey("toggleCompanyActive", staff.id), { limit: 30 }).ok) {
+    redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
+  }
 
   const parsed = deleteCompanySchema.safeParse({
     companyId: formData.get("companyId") as string,
@@ -235,6 +245,9 @@ export async function toggleCompanyActive(formData: FormData) {
 export async function deleteCompany(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  if (!rateLimit(actorRateLimitKey("deleteCompany", staff.id), { limit: 20 }).ok) {
+    redirect(backUrl("/admin/companies", { ok: "error", code: "rate-limited" }));
+  }
 
   const parsed = deleteCompanySchema.safeParse({
     companyId: formData.get("companyId") as string,
@@ -292,6 +305,10 @@ const REVIEW_TAGS = ["work", "interview", "rumor", "other"] as const;
 export async function updateReview(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("moderator");
+
+  if (!rateLimit(actorRateLimitKey("updateReview", staff.id), { limit: 30 }).ok) {
+    redirect(backUrl("/admin/reviews", { ok: "error", code: "rate-limited" }));
+  }
 
   const reviewId = formData.get("reviewId") as string;
   if (!deleteReviewSchema.shape.reviewId.safeParse(reviewId).success) {
@@ -477,6 +494,9 @@ export async function updateReview(formData: FormData) {
 export async function deleteReview(formData: FormData) {
   await assertSameOrigin();
   const staff = await requireStaff("admin");
+  if (!rateLimit(actorRateLimitKey("deleteReview", staff.id), { limit: 20 }).ok) {
+    redirect(backUrl("/admin/reviews", { ok: "error", code: "rate-limited" }));
+  }
 
   const reviewId = (formData.get("reviewId") as string) ?? "";
   const parsed = deleteReviewSchema.safeParse({

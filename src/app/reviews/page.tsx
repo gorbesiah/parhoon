@@ -100,7 +100,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
   return (
     <Reveal className="space-y-6">
       <ReviewScroller />
-      <div className="rounded-[2px] border border-line bg-white p-6">
+      <div className="rounded-[2px] border border-line bg-surface p-6">
         <ReviewChipFilter
           tag={tag}
           sort={sort}
@@ -117,7 +117,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
 
       <ReviewResultsShell>
         {reviews.length === 0 ? (
-          <div className="rounded-[2px] border border-line bg-white p-10 text-center">
+          <div className="rounded-[2px] border border-line bg-surface p-10 text-center">
             <span aria-hidden="true" className="mx-auto mb-5 block h-[3px] w-14 rounded-[2px] bg-accent" />
             <p className="text-lg font-extrabold text-ink">تجربه‌ای با این فیلتر پیدا نشد</p>
             <p className="mt-2 text-[15px] leading-8 text-muted">
@@ -137,7 +137,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                 <article
                   key={review.id}
                   id={`review-${review.id}`}
-                  className="block rounded-[2px] border border-line bg-white p-5 transition-colors hover:border-accent scroll-mt-28"
+                  className="block rounded-[2px] border border-line bg-surface p-5 transition-colors hover:border-accent scroll-mt-28"
                 >
                   <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] leading-7 text-muted">
                     <span className="font-medium text-ink">
@@ -196,7 +196,8 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
   );
 }
 
-export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
+/** آمار بالای صفحه — دادهٔ پویا، باید داخل Suspense باشد تا prerender مسدود نشود */
+async function ReviewsStats() {
   const [reviewCount, companyRows] = await Promise.all([
     prisma.review.count({ where: { status: "approved", parentId: null } }),
     prisma.review.findMany({
@@ -208,6 +209,14 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   const companyCount = companyRows.length;
 
   return (
+    <p className="-mt-4 mb-8 text-[15px] leading-8 text-muted">
+      {toPersianDigits(reviewCount)} تجربه از {toPersianDigits(companyCount)} شرکت
+    </p>
+  );
+}
+
+export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
+  return (
     <main className="min-h-screen bg-paper">
       <div className="page-container-content py-10">
         <SectionTitle
@@ -217,13 +226,17 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
           description="تجربهٔ واقعی آدم‌ها را قبل از مصاحبه یا شروع همکاری بخوان؛ هر تجربه پس از بررسی، همراه با امتیاز و پاسخ‌ها نمایش داده می‌شود."
         />
 
-        <p className="-mt-4 mb-8 text-[15px] leading-8 text-muted">
-          {toPersianDigits(reviewCount)} تجربه از {toPersianDigits(companyCount)} شرکت
-        </p>
+        <Suspense
+          fallback={
+            <p className="-mt-4 mb-8 text-[15px] leading-8 text-muted">در حال بارگذاری…</p>
+          }
+        >
+          <ReviewsStats />
+        </Suspense>
 
         <Suspense
           fallback={
-            <div className="rounded-[2px] border border-line bg-white p-8 text-muted">
+            <div className="rounded-[2px] border border-line bg-surface p-8 text-muted">
               در حال بارگذاری تجربه‌ها...
             </div>
           }

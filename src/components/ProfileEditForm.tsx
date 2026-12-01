@@ -162,7 +162,7 @@ export default function ProfileEditForm({
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
-          <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+          <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
             <h2 className="text-xl font-bold text-ink mb-6">اطلاعات پروفایل</h2>
             <form onSubmit={handleProfileSubmit} className="space-y-5">
               <div>
@@ -215,7 +215,7 @@ export default function ProfileEditForm({
             </form>
           </section>
 
-          <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+          <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
             <h2 className="text-xl font-bold text-ink mb-6">تغییر رمز عبور</h2>
             <form onSubmit={handlePasswordSubmit} className="space-y-5">
               <div>

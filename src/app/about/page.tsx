@@ -35,7 +35,7 @@ export default function AboutPage() {
 
         {/* سکشن ۱: هدف ایجاد سایت */}
         <Reveal>
-          <section className="border border-line bg-white p-8 mb-12">
+          <section className="border border-line bg-surface p-8 mb-12">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               چرا چینه ساخته شد؟
             </h2>
@@ -56,7 +56,7 @@ export default function AboutPage() {
 
         {/* سکشن ۲: ارتباط */}
         <Reveal>
-          <section className="border border-line bg-white p-8 mb-12">
+          <section className="border border-line bg-surface p-8 mb-12">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               ارتباط با چینه
             </h2>
@@ -72,7 +72,7 @@ export default function AboutPage() {
                     href={`https://${SITE_CONFIG.telegram}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-accent hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-accent hover:underline"
                   >
                     {SITE_CONFIG.telegram}
                   </a>
@@ -85,7 +85,7 @@ export default function AboutPage() {
                     href={`https://${SITE_CONFIG.instagram}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-accent hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-accent hover:underline"
                   >
                     {SITE_CONFIG.instagram}
                   </a>
@@ -94,7 +94,7 @@ export default function AboutPage() {
               <div className="flex flex-col sm:flex-row sm:items-start gap-2">
                 <dt className="shrink-0 text-muted text-sm">ایمیل</dt>
                 <dd className="text-ink">
-                  <a href={`mailto:${SITE_CONFIG.email}`} className="text-accent hover:underline">
+                  <a href={`mailto:${SITE_CONFIG.email}`} className="inline-flex min-h-[44px] items-center text-accent hover:underline">
                     {SITE_CONFIG.email}
                   </a>
                 </dd>
@@ -105,7 +105,7 @@ export default function AboutPage() {
 
         {/* سکشن ۳: حمایت */}
         <Reveal>
-          <section className="border border-line bg-white p-8">
+          <section className="border border-line bg-surface p-8">
             <h2 className="text-2xl font-bold text-ink mb-5 font-vazirmatn">
               حمایت از چینه
             </h2>
@@ -139,7 +139,7 @@ export default function AboutPage() {
         <div className="mt-12 border-t border-line pt-6">
           <Link
             href="/"
-            className="text-sm font-medium text-accent hover:underline font-vazirmatn"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-accent hover:underline font-vazirmatn"
           >
             بازگشت به صفحهٔ اصلی
           </Link>

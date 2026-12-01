@@ -50,7 +50,7 @@ export default function IntroScreen({ onEnter }: IntroScreenProps) {
               className={`block text-[clamp(40px,9vw,86px)] leading-[1.1] tracking-[-0.03em] ${
                 index === 0 ? "font-vazirmatn font-black" : "text-[clamp(13px,2.4vw,18px)] tracking-[0.42em] text-white/60"
               }`}
-              initial={reduced ? false : { y: "110%" }}
+              initial={{ y: "110%" }}
               animate={{ y: 0 }}
               transition={{
                 duration: reduced ? 0 : 0.7,

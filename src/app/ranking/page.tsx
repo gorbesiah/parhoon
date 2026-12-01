@@ -122,7 +122,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
       )}
 
       {paginated.length === 0 ? (
-        <div className="rounded-[2px] border border-line bg-white p-10 text-center text-muted">
+        <div className="rounded-[2px] border border-line bg-surface p-10 text-center text-muted">
           {q ? "شرکتی با این کلمه یافت نشد." : "هنوز شرکتی ثبت نشده است."}
         </div>
       ) : (
@@ -227,7 +227,7 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
 
         <Suspense
           fallback={
-            <div className="rounded-[2px] border border-line bg-white p-8 text-muted">
+            <div className="rounded-[2px] border border-line bg-surface p-8 text-muted">
               در حال بارگذاری...
             </div>
           }

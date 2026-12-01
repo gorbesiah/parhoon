@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
       <div className="page-container-content flex justify-center">
-        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm">
+        <div className="w-full max-w-md bg-surface border border-line rounded-[2px] p-8 shadow-sm">
           <div className="mb-8 text-center">
             <h1 className="text-2xl font-bold text-ink">بازنشانی رمز عبور</h1>
             <p className="text-muted mt-2">ایمیل خود را وارد کنید تا لینک بازنشانی ارسال شود</p>

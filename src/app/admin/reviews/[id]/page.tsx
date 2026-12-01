@@ -72,7 +72,7 @@ export default async function AdminReviewDetailPage({
         <div className="grid lg:grid-cols-2 gap-6 items-start">
           {/* جزئیات */}
           <Reveal>
-            <section className="bg-white border border-line rounded-[2px] p-6">
+            <section className="bg-surface border border-line rounded-[2px] p-6">
               <div className="flex items-center gap-2 flex-wrap mb-4">
                 <Link
                   href={`/company/${review.company.id}`}
@@ -174,7 +174,7 @@ export default async function AdminReviewDetailPage({
           {/* ویرایش + حذف */}
           <div className="space-y-6">
             <Reveal>
-              <section className="bg-white border border-line rounded-[2px] p-6">
+              <section className="bg-surface border border-line rounded-[2px] p-6">
                 <h2 className="text-lg font-bold text-ink mb-1">
                   {isAdmin ? "ویرایش نظر" : "Moderate کردن"}
                 </h2>
@@ -212,7 +212,7 @@ export default async function AdminReviewDetailPage({
                             id="edit-tag"
                             name="tag"
                             defaultValue={review.tag}
-                            className="h-9 w-full rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+                            className="h-9 w-full rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
                           >
                             {TAG_OPTIONS.map((o) => (
                               <option key={o.value} value={o.value}>{o.label}</option>
@@ -227,7 +227,7 @@ export default async function AdminReviewDetailPage({
                             id="edit-rating"
                             name="overallRating"
                             defaultValue={review.overallRating ?? ""}
-                            className="h-9 w-full rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+                            className="h-9 w-full rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
                           >
                             <option value="">بدون امتیاز</option>
                             {[1, 2, 3, 4, 5].map((n) => (
@@ -260,7 +260,7 @@ export default async function AdminReviewDetailPage({
                       id="edit-status"
                       name="status"
                       defaultValue={review.status}
-                      className="h-9 w-full rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+                      className="h-9 w-full rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
                     >
                       {(isAdmin
                         ? [
@@ -304,7 +304,7 @@ export default async function AdminReviewDetailPage({
 
             {isAdmin && (
               <Reveal>
-                <section className="bg-white border border-line rounded-[2px] p-6">
+                <section className="bg-surface border border-line rounded-[2px] p-6">
                   <h2 className="text-lg font-bold text-ink mb-1">حذف</h2>
                   <p className="text-xs text-muted mb-4">
                     حذف نرم قابل بازیابی است (وضعیت → حذفشده، دلیل ثبت می‌شود). حذف کامل فقط وقتی
@@ -366,7 +366,7 @@ function ReviewCompanySelect({
       name={name}
       defaultValue={defaultValue}
       aria-label="شرکت نظر"
-      className="h-9 w-full rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn max-w-full"
+      className="h-9 w-full rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn max-w-full"
     >
       <option value={defaultValue}>{options.find((o) => o.id === defaultValue)?.name ?? "—"}</option>
       {options

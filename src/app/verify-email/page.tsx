@@ -38,7 +38,7 @@ export default function VerifyEmailPage() {
   return (
     <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
       <div className="page-container-content flex justify-center">
-        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm text-center">
+        <div className="w-full max-w-md bg-surface border border-line rounded-[2px] p-8 shadow-sm text-center">
           {displayStatus === "loading" && (
             <>
               <div className="w-16 h-16 border-4 border-ink border-t-transparent rounded-full animate-spin mx-auto mb-6" />

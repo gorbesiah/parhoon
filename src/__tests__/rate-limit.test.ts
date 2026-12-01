@@ -61,9 +61,9 @@ describe("rate limit window", () => {
 });
 
 describe("client ip extraction", () => {
-  it("takes the first value of x-forwarded-for", () => {
+  it("takes the last (proxy-appended) value of x-forwarded-for to avoid spoofing", () => {
     const headers = new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" });
-    expect(getClientIp(headers)).toBe("203.0.113.7");
+    expect(getClientIp(headers)).toBe("10.0.0.1");
   });
 
   it("falls back to x-real-ip and then unknown", () => {

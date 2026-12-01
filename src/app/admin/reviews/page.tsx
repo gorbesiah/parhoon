@@ -86,7 +86,7 @@ export default async function AdminReviewsPage({
             name="status"
             defaultValue={status}
             aria-label="فیلتر وضعیت"
-            className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+            className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
           >
             {STATUS_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -96,7 +96,7 @@ export default async function AdminReviewsPage({
             name="companyId"
             defaultValue={companyId}
             aria-label="فیلتر شرکت"
-            className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn max-w-[220px]"
+            className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn max-w-[220px]"
           >
             <option value="">همه شرکت‌ها</option>
             {companies.map((c) => (
@@ -107,7 +107,7 @@ export default async function AdminReviewsPage({
             name="tag"
             defaultValue={tag}
             aria-label="فیلتر تگ"
-            className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+            className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
           >
             {TAG_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -122,7 +122,7 @@ export default async function AdminReviewsPage({
         </form>
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6">
             <h2 className="text-lg font-bold text-ink mb-4">
               نظرات ({toPersianDigits(total)})
             </h2>

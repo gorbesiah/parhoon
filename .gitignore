@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-stale-root/
 /out/
 
 # production
@@ -23,6 +24,14 @@
 # misc
 .DS_Store
 *.pem
+
+# پایگاه‌دادهٔ محلی — حاوی دادهٔ کاربران واقعی، هرگز نباید در گیت باشد
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+prisma/*.sqlite
+prisma/*.sqlite3
 
 # debug
 npm-debug.log*

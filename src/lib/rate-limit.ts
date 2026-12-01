@@ -67,15 +67,27 @@ export function resetRateLimits(): void {
   lastSweepAt = 0;
 }
 
-/** آدرس IP کلاینت: اولین مقدار x-forwarded-for، سپس x-real-ip، سپس unknown */
+/**
+ * آدرس IP کلاینت.
+ *
+ * `x-forwarded-for` را فقط وقتی معتبر می‌دانیم که پروکسی معتبر آن را
+ * افزوده باشد؛ در غیر این صورت کاربر می‌تواند هدر را جعل کند و
+ * محدودیت نرخ را دور بزند. به همین دلیل کلید سطل همیشه با ایمیل/کاربر
+ * ترکیب می‌شود و IP فقط نقش مکمل دارد.
+ */
 export function getClientIp(headers: Headers): string {
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    // فقط آخرین hop که معمولاً توسط پروکسی معتبر افزوده می‌شود
+    const parts = forwarded.split(",").map((v) => v.trim()).filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last) return last;
   }
-  const realIp = headers.get("x-real-ip")?.trim();
-  return realIp || "unknown";
+
+  return "unknown";
 }
 
 import { createHash } from "crypto";
@@ -94,4 +106,13 @@ export function loginRateLimitKey(ip: string, email: string): string {
     .update(email.trim().toLowerCase())
     .digest("hex");
   return `auth:login:${ip}:${digest}`;
+}
+
+/**
+ * کلید محدودیت نرخ بر پایهٔ کنشگر (کاربر احراز‌شده).
+ * برای اکشن‌های مدیریتی استفاده می‌شود تا یک کاربر مجاز نتواند بی‌نهایت
+ * درخواست تکرار کند، بدون اینکه کاربران پشت یک IP مشترک قفل شوند.
+ */
+export function actorRateLimitKey(action: string, actorId: string): string {
+  return `actor:${action}:${actorId}`;
 }

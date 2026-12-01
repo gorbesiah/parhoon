@@ -16,9 +16,10 @@ export default function ReviewResultsShell({ children }: { children: React.React
   return (
     <motion.div
       key={queryKey}
-      initial={reduced ? false : { opacity: 0, y: 10 }}
+      data-reveal
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: reduced ? 0 : 0.24, ease: [0.2, 0.8, 0.2, 1] }}
     >
       {children}
     </motion.div>

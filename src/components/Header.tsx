@@ -20,7 +20,7 @@ export default function Header({ links, signedIn }: HeaderProps) {
       <div className="page-container flex h-16 items-center justify-between">
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center font-vazirmatn text-[20px] font-black tracking-tight text-ink"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-vazirmatn text-[20px] font-black tracking-tight text-ink"
         >
           چینه
         </Link>

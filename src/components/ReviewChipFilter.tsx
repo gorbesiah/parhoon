@@ -38,14 +38,16 @@ export default function ReviewChipFilter({
     router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
   }
 
-  const chipMotion = (active: boolean) =>
-    reduced
-      ? {}
-      : {
-          animate: { scale: active ? 1.03 : 1 },
-          whileTap: { scale: active ? 1.03 : 0.96 },
-          transition: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] as const },
-        };
+  // `initial`/style باید روی سرور و کلاینت یکسان باشد؛ فقط مدت انیمیشن
+  // بر پایهٔ ترجیح کاهش حرکت تغییر می‌کند (وگرنه خطای hydration رخ می‌دهد).
+  const chipMotion = (active: boolean) => ({
+    animate: { scale: active ? 1.03 : 1 },
+    whileTap: { scale: active ? 1.03 : 0.96 },
+    transition: {
+      duration: reduced ? 0 : 0.18,
+      ease: [0.2, 0.8, 0.2, 1] as const,
+    },
+  });
 
   const tagChips = TAG_FILTER_OPTIONS.map((option) => {
     const active = (tag ?? "") === option.key;
@@ -110,6 +112,6 @@ function cnChip(active: boolean): string {
   return `${CHIP_CLASS} ${
     active
       ? "border-ink bg-ink text-paper hover:bg-accent hover:border-accent"
-      : "border-line bg-white text-ink hover:border-accent hover:text-accent-deep"
+      : "border-line bg-surface text-ink hover:border-accent hover:text-accent-deep"
   }`;
 }

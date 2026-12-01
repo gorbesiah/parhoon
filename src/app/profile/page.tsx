@@ -57,7 +57,7 @@ async function ProfileContent() {
   return (
     <div className="grid gap-6">
       <Reveal>
-      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+      <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-ink">تنظیمات حساب</h2>
           <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ async function ProfileContent() {
       </Reveal>
 
       <Reveal>
-      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+      <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           نظرات تأییدشده ({toPersianDigits(myReviews.length)})
         </h2>
@@ -123,7 +123,7 @@ async function ProfileContent() {
       </Reveal>
 
       <Reveal>
-      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+      <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           در انتظار تأیید ({toPersianDigits(pendingReviews.length)})
         </h2>
@@ -147,7 +147,7 @@ async function ProfileContent() {
       </Reveal>
 
       <Reveal>
-      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+      <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           رد شده / نیاز به اصلاح ({toPersianDigits(rejectedReviews.length)})
         </h2>
@@ -178,7 +178,7 @@ async function ProfileContent() {
       </Reveal>
 
       <Reveal>
-      <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
+      <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
         <h2 className="text-xl font-bold text-ink mb-4">
           پیام به ادمین
         </h2>

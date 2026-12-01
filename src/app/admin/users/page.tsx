@@ -69,6 +69,14 @@ export default async function AdminUsersPage({
 
   const { items, total, page: curPage, totalPages } = await listUsers({ page, q, role });
 
+  /**
+   * حفاظت از دادهٔ شخصی (PII): ناظر فقط نقش و وضعیت را می‌بیند؛
+   * ایمیل و شمارهٔ تماس فقط برای مدیر کامل نمایش داده می‌شود.
+   */
+  const canSeeContactInfo = staff.role === "admin";
+  const maskContact = (value: string | null | undefined) =>
+    value ? `${value.slice(0, 2)}***` : "";
+
   const baseUrl = `/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}${role !== "all" ? `${q ? "&" : "?"}role=${encodeURIComponent(role)}` : ""}`;
 
   return (
@@ -105,7 +113,7 @@ export default async function AdminUsersPage({
             name="role"
             defaultValue={role}
             aria-label="فیلتر نقش"
-            className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+            className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
           >
             <option value="all">همه نقش‌ها</option>
             <option value="user">کاربر</option>
@@ -117,7 +125,7 @@ export default async function AdminUsersPage({
         </form>
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6">
             <h2 className="text-lg font-bold text-ink mb-4">
               کاربران ({toPersianDigits(total)})
             </h2>
@@ -134,7 +142,7 @@ export default async function AdminUsersPage({
                           href={`/admin/users/${u.id}`}
                           className="font-medium text-ink hover:text-accent-deep hover:underline"
                         >
-                          {u.displayName || u.anonymousName || u.email}
+                          {u.displayName || u.anonymousName || u.publicId}
                         </Link>
                         <Badge variant="outline" className="border-line bg-surface-2 text-muted">
                           {roleLabel(u.role)}
@@ -156,8 +164,17 @@ export default async function AdminUsersPage({
                         )}
                       </div>
                       <div className="text-sm text-muted mt-1">
-                        {u.email}
-                        {u.phone ? ` · ${u.phone}` : ""}
+                        {canSeeContactInfo ? (
+                          <>
+                            {u.email}
+                            {u.phone ? ` · ${u.phone}` : ""}
+                          </>
+                        ) : (
+                          <span title="اطلاعات تماس فقط برای مدیر قابل مشاهده است">
+                            {maskContact(u.email)}
+                            {u.phone ? ` · ${maskContact(u.phone)}` : ""}
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-muted mt-1 flex flex-wrap gap-3">
                         <span>نظرها: {toPersianDigits(u._count.reviews)}</span>

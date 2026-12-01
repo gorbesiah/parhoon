@@ -65,7 +65,7 @@ export default async function AdminCompaniesPage({
             name="active"
             defaultValue={active}
             aria-label="فیلتر وضعیت"
-            className="h-9 rounded-[2px] border border-line bg-white px-3 text-sm text-ink font-vazirmatn"
+            className="h-9 rounded-[2px] border border-line bg-surface px-3 text-sm text-ink font-vazirmatn"
           >
             <option value="all">همه وضعیت‌ها</option>
             <option value="active">فعال</option>
@@ -75,7 +75,7 @@ export default async function AdminCompaniesPage({
         </form>
 
         <Reveal>
-          <section className="bg-white border border-line rounded-[2px] p-6">
+          <section className="bg-surface border border-line rounded-[2px] p-6">
             <h2 className="text-lg font-bold text-ink mb-4">
               شرکت‌ها ({toPersianDigits(total)})
             </h2>

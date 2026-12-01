@@ -58,7 +58,7 @@ export default async function AdminCompanyDetailPage({
         <div className="grid lg:grid-cols-2 gap-6 items-start">
           {/* جزئیات */}
           <Reveal>
-            <section className="bg-white border border-line rounded-[2px] p-6">
+            <section className="bg-surface border border-line rounded-[2px] p-6">
               <h2 className="text-lg font-bold text-ink mb-4">جزئیات</h2>
 
               <div className="mb-4 flex items-center gap-4">
@@ -159,7 +159,7 @@ export default async function AdminCompanyDetailPage({
           {/* فرم ویرایش — فقط admin (moderator فقط مشاهده دارد) */}
           {isAdmin && (
           <Reveal>
-            <section className="bg-white border border-line rounded-[2px] p-6">
+            <section className="bg-surface border border-line rounded-[2px] p-6">
               <h2 className="text-lg font-bold text-ink mb-4">ویرایش</h2>
               <form action={updateCompany} className="space-y-4">
                 <input type="hidden" name="companyId" value={company.id} />

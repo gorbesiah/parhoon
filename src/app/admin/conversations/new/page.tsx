@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import Reveal from "@/components/motion/Reveal";
 import { getSession } from "@/lib/session";
+import { createConversation } from "@/actions/conversation";
 import { redirect } from "next/navigation";
 
 async function NewConversationPage() {
@@ -25,40 +26,8 @@ async function NewConversationPage() {
         </div>
 
         <Reveal>
-        <section className="bg-white border border-line rounded-[2px] p-6 shadow-sm">
-          <form action={async (formData: FormData) => {
-            "use server";
-            const { getSession } = await import("@/lib/session");
-            const { prisma } = await import("@/lib/prisma");
-            const { redirect } = await import("next/navigation");
-
-            const userId = await getSession();
-            if (!userId) redirect("/login");
-
-            const title = formData.get("title") as string;
-            const content = formData.get("content") as string;
-
-            if (!content || content.trim().length === 0) return;
-
-            const conversation = await prisma.conversation.create({
-              data: {
-                title: title?.trim() || null,
-                participants: {
-                  create: { userId: userId! },
-                },
-              },
-            });
-
-            await prisma.message.create({
-              data: {
-                conversationId: conversation.id,
-                senderId: userId!,
-                content: content.trim(),
-              },
-            });
-
-            redirect(`/admin/conversations/${conversation.id}`);
-          }} className="space-y-5">
+        <section className="bg-surface border border-line rounded-[2px] p-6 shadow-sm">
+          <form action={createConversation} className="space-y-5">
             <div>
               <Label htmlFor="conversation-title" className="text-ink mb-1.5">
                 موضوع (اختیاری)

@@ -34,7 +34,7 @@ async function CompaniesList() {
   });
 
   return (
-    <section className="bg-white border border-line rounded-[2px] p-6">
+    <section className="bg-surface border border-line rounded-[2px] p-6">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         لیست شرکت‌ها ({toPersianDigits(companies.length)})
       </h2>
@@ -86,7 +86,7 @@ async function PendingReviewsSection() {
   const reviews = await getPendingReviews();
 
   return (
-    <section className="bg-white border border-line rounded-[2px] p-6 mb-10">
+    <section className="bg-surface border border-line rounded-[2px] p-6 mb-10">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         نظرات در انتظار بررسی ({toPersianDigits(reviews.length)})
       </h2>
@@ -138,7 +138,7 @@ async function PendingReviewsSection() {
                     type="submit"
                     name="action"
                     value="approve"
-                    className="bg-g-400 hover:bg-g-400/90 text-white"
+                    className="bg-g-400 hover:bg-g-400/90 text-ink"
                   >
                     تأیید
                   </Button>
@@ -157,7 +157,7 @@ async function PendingReviewsSection() {
                     type="submit"
                     name="action"
                     value="revision_requested"
-                    className="bg-g-600 hover:bg-g-600/90 text-white"
+                    className="bg-g-600 hover:bg-g-600/90 text-ink"
                   >
                     درخواست اصلاح
                     {review.rejectionReason && (
@@ -178,7 +178,7 @@ async function ConversationsSection() {
   const conversations = await getConversations();
 
   return (
-    <section className="bg-white border border-line rounded-[2px] p-6">
+    <section className="bg-surface border border-line rounded-[2px] p-6">
       <h2 className="text-xl font-bold text-ink mb-6 font-vazirmatn">
         پیام‌های کاربران ({toPersianDigits(conversations.length)})
       </h2>
@@ -243,19 +243,19 @@ export default async function AdminPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/admin/companies"
-              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
             >
               مدیریت شرکت‌ها
             </Link>
             <Link
               href="/admin/reviews"
-              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
             >
               مدیریت نظرات
             </Link>
             <Link
               href="/admin/users"
-              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+              className="inline-flex h-9 items-center rounded-[2px] border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
             >
               مدیریت کاربران
             </Link>
@@ -263,7 +263,7 @@ export default async function AdminPage() {
         </div>
 
         <Reveal>
-        <section className="bg-white border border-line rounded-[2px] p-8 mb-10 shadow-sm">
+        <section className="bg-surface border border-line rounded-[2px] p-8 mb-10 shadow-sm">
           <h2 className="text-xl font-bold text-ink mb-6">
             افزودن شرکت جدید
           </h2>
@@ -390,7 +390,7 @@ export default async function AdminPage() {
         <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
+            <div className="bg-surface border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری نظرات در انتظار...
             </div>
           }
@@ -402,7 +402,7 @@ export default async function AdminPage() {
         <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
+            <div className="bg-surface border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری پیام‌ها...
             </div>
           }
@@ -414,7 +414,7 @@ export default async function AdminPage() {
         <Reveal>
         <Suspense
           fallback={
-            <div className="bg-white border border-line rounded-[2px] p-6 text-muted">
+            <div className="bg-surface border border-line rounded-[2px] p-6 text-muted">
               در حال بارگذاری لیست شرکت‌ها...
             </div>
           }

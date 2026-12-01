@@ -56,7 +56,7 @@ function LoginForm() {
   return (
     <main className="min-h-screen bg-paper flex items-center justify-center font-vazirmatn">
       <div className="page-container-content flex justify-center">
-        <div className="w-full max-w-md bg-white border border-line rounded-[2px] p-8 shadow-sm">
+        <div className="w-full max-w-md bg-surface border border-line rounded-[2px] p-8 shadow-sm">
           <div className="flex justify-center mb-6">
             <h1 className="text-2xl font-bold text-ink">
               {mode === "login" ? "ورود به حساب" : "ثبت‌نام"}
@@ -78,7 +78,7 @@ function LoginForm() {
               onClick={() => selectTab("login")}
               className={`flex-1 py-2.5 text-sm font-medium rounded-[2px] transition-colors ${
                 mode === "login"
-                  ? "bg-white text-ink shadow-sm"
+                  ? "bg-surface text-ink shadow-sm"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -93,7 +93,7 @@ function LoginForm() {
               onClick={() => selectTab("register")}
               className={`flex-1 py-2.5 text-sm font-medium rounded-[2px] transition-colors ${
                 mode === "register"
-                  ? "bg-white text-ink shadow-sm"
+                  ? "bg-surface text-ink shadow-sm"
                   : "text-muted hover:text-ink"
               }`}
             >
