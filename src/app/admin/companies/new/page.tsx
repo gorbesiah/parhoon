@@ -127,9 +127,11 @@ export default async function NewCompanyPage() {
                   </Label>
                   <Input
                     id="company-linkedin"
-                    type="url"
+                    // شناسه/اسلاگ لینکدین (نه لینک کامل)
+                    type="text"
                     name="linkedin"
-                    placeholder="https://linkedin.com/company/..."
+                    placeholder="company-slug یا linkedin.com/company/..."
+                    maxLength={120}
                   />
                 </div>
               </div>
@@ -140,7 +142,8 @@ export default async function NewCompanyPage() {
                 </Label>
                 <Input
                   id="company-logoUrl"
-                  type="url"
+                  // مسیر داخلی آپلودشده (/uploads/companies/...) یا URL کامل
+                  type="text"
                   name="logoUrl"
                   placeholder="https://example.com/logo.png"
                 />
@@ -148,6 +151,20 @@ export default async function NewCompanyPage() {
                   پس از ثبت، لوگو را از صفحهٔ شرکت آپلود کنید (فقط مدیر).
                 </p>
               </div>
+
+              <label className="flex items-start gap-3 rounded-[2px] border border-line bg-paper p-3">
+                <input
+                  type="checkbox"
+                  name="isSample"
+                  value="1"
+                  className="mt-1 h-4 w-4 accent-[var(--accent)]"
+                />
+                <span className="text-[13px] leading-7 text-muted">
+                  داده‌های این شرکت <strong className="text-ink">نمایشی/تأییدنشده</strong> است؛
+                  در صفحات عمومی با برچسب «نمونه» مشخص می‌شود. برای شرکت‌های
+                  واقعی این گزینه را خاموش بگذارید.
+                </span>
+              </label>
 
               <div className="flex items-center gap-3">
                 <Button type="submit" className="hover:bg-accent">

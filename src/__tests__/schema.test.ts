@@ -174,6 +174,25 @@ describe("create review schema", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("accepts a seed_demo company id", () => {
+    const result = createReviewSchema.safeParse({
+      companyId: "seed_demo_company_1",
+      content: "محیط کار خوب بود و همکاران خوب بودند.",
+      tag: "work",
+      overallRating: 4,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a malformed company id", () => {
+    const result = createReviewSchema.safeParse({
+      companyId: "not-a-cuid",
+      content: "محیط کار خوب بود و همکاران خوب بودند.",
+      tag: "work",
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("create company schema", () => {
@@ -197,6 +216,19 @@ describe("create company schema", () => {
       website: "not-a-url",
     });
     expect(result.success).toBe(false);
+  });
+
+  it("rejects javascript: and data: websites", () => {
+    for (const dangerous of [
+      "javascript:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+    ]) {
+      const result = createCompanySchema.safeParse({
+        name: "شرکت تست",
+        website: dangerous,
+      });
+      expect(result.success, `website should reject ${dangerous}`).toBe(false);
+    }
   });
 });
 

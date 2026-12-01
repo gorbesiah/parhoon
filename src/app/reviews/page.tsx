@@ -10,6 +10,7 @@ import ReviewThread from "@/components/ReviewThread";
 import LikeButton from "@/components/LikeButton";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import ReviewResultsShell from "@/components/ReviewResultsShell";
+import SampleBadge from "@/components/SampleBadge";
 import SectionTitle from "@/components/SectionTitle";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
@@ -49,7 +50,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
     prisma.review.findMany({
       where,
       include: {
-        company: { select: { id: true, name: true } },
+        company: { select: { id: true, name: true, isSample: true } },
         user: { select: { displayName: true, publicId: true } },
         replies: replySelect,
         _count: { select: { likes: true } },
@@ -75,7 +76,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
     const target = await prisma.review.findFirst({
       where: { id: targetReviewId, status: "approved", parentId: null },
       include: {
-        company: { select: { id: true, name: true } },
+        company: { select: { id: true, name: true, isSample: true } },
         user: { select: { displayName: true, publicId: true } },
         replies: replySelect,
         _count: { select: { likes: true } },
@@ -152,6 +153,7 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<{ page?: st
                     >
                       {review.company.name}
                     </Link>
+                    {review.company.isSample ? <SampleBadge /> : null}
                     {/* rumor/other بدون امتیاز است: هیچ نشانه‌ای نمایش داده نمی‌شود */}
                     {review.overallRating !== null && review.overallRating !== undefined && (
                       <>

@@ -102,6 +102,14 @@ describe("moderateReview schema — invalid data", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("accepts seed_demo review ids (شناسهٔ دادهٔ نمایشی)", () => {
+    const result = moderateReviewSchema.safeParse({
+      reviewId: "seed_demo_review_1_2",
+      action: "approve",
+    });
+    expect(result.success).toBe(true);
+  });
 });
 
 describe("status transitions", () => {

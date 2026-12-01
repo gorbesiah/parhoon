@@ -41,23 +41,26 @@ export async function createCompany(formData: FormData) {
   }
 
   const raw = {
-    name: formData.get("name") as string,
-    nameEn: formData.get("nameEn") as string | null,
-    description: formData.get("description") as string,
-    address: formData.get("address") as string,
-    phone: formData.get("phone") as string,
-    website: formData.get("website") as string,
-    instagram: formData.get("instagram") as string,
-    linkedin: formData.get("linkedin") as string,
-    logoUrl: formData.get("logoUrl") as string | null,
+    name: (formData.get("name") as string | null) ?? "",
+    nameEn: (formData.get("nameEn") as string | null) || null,
+    description: (formData.get("description") as string | null) || null,
+    address: (formData.get("address") as string | null) || null,
+    phone: (formData.get("phone") as string | null) || null,
+    website: (formData.get("website") as string | null) || null,
+    instagram: (formData.get("instagram") as string | null) || null,
+    linkedin: (formData.get("linkedin") as string | null) || null,
+    logoUrl: (formData.get("logoUrl") as string | null) || null,
+    // چک‌باکس: اگر تیک نخورده باشد، مقدار null می‌آید و یعنی false
+    isSample: formData.get("isSample") === "1",
   };
 
   const parsed = createCompanySchema.safeParse(raw);
   if (!parsed.success) {
-    return;
+    // به‌جای بازگشت بی‌خبر، خطا به کاربر نمایش داده می‌شود
+    redirect("/admin?error=invalid");
   }
 
-  const { name, nameEn, description, address, phone, website, instagram, linkedin, logoUrl } = parsed.data;
+  const { name, nameEn, description, address, phone, website, instagram, linkedin, logoUrl, isSample } = parsed.data;
 
   const slug = await generateUniqueSlug(name);
 
@@ -73,10 +76,13 @@ export async function createCompany(formData: FormData) {
       instagram: instagram?.trim() || null,
       linkedin: linkedin?.trim() || null,
       logoUrl: logoUrl?.trim() || null,
+      isSample,
     },
   });
 
   revalidatePath("/");
   revalidatePath("/ranking");
   revalidatePath("/admin");
+  revalidatePath("/admin/companies");
+  redirect("/admin?company-added=1");
 }

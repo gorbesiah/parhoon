@@ -131,6 +131,14 @@ describe("moderation schema enforces role-equivalent policy gates", () => {
       });
       expect(r.success).toBe(false);
     });
+
+    it("accepts seed_demo review ids used by demo data", () => {
+      const r = moderateReviewSchema.safeParse({
+        reviewId: "seed_demo_review_1_2",
+        action: "approve",
+      });
+      expect(r.success).toBe(true);
+    });
   });
 });
 

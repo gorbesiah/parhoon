@@ -105,6 +105,11 @@ export default async function AdminCompaniesPage({
                         >
                           {c.isActive ? "فعال" : "غیرفعال"}
                         </Badge>
+                        {c.isSample ? (
+                          <span className="rounded-[2px] border border-line bg-surface-2 px-1.5 py-[2px] text-[10px] font-bold text-muted">
+                            دادهٔ نمونه
+                          </span>
+                        ) : null}
                       </div>
                       <div className="text-sm text-muted mt-1">
                         {c.nameEn ? `${c.nameEn} · ` : ""}

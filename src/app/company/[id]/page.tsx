@@ -15,8 +15,16 @@ import ReviewThread from "@/components/ReviewThread";
 import ReviewChipFilter from "@/components/ReviewChipFilter";
 import EmptyExperienceState from "@/components/EmptyExperienceState";
 import SectionTitle from "@/components/SectionTitle";
+import SampleBadge from "@/components/SampleBadge";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
+import {
+  instagramDisplayLabel,
+  linkedinDisplayLabel,
+  normalizeCompanyInstagram,
+  normalizeCompanyLinkedin,
+  normalizeCompanyWebsite,
+} from "@/lib/company-links";
 import { getReviewOrderBy } from "@/lib/review-filters";
 import { scoreFromReviews } from "@/lib/company-score";
 import type { Metadata } from "next";
@@ -45,16 +53,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
     },
   };
-}
-
-function normalizeUrl(value: string): string {
-  if (/^https?:\/\//i.test(value)) return value;
-  return `https://${value}`;
-}
-
-function normalizeSocial(value: string, host: string): string {
-  if (/^https?:\/\//i.test(value)) return value;
-  return `https://${host}/${value.replace(/^@/, "")}`;
 }
 
 function ContactIcon({ kind }: { kind: "address" | "phone" | "website" | "instagram" | "linkedin" }) {
@@ -194,6 +192,13 @@ async function CompanyContent({
   const interviewAvg = score.interviewAvg;
   const overallScore = score.isSupported ? score.overallScore : null;
 
+  /**
+   * لینک‌های تماس از همان helper مشترک (`src/lib/company-links.ts`) ساخته
+   * می‌شوند که در اعتبارسنجی هم استفاده می‌شود؛ بنابراین:
+   * - `linkedin.com/company/aria-tech` دوباره‌شدن مسیر نمی‌گیرد،
+   * - `@handle` و اسلاگ خام درست به آدرس واقعی تبدیل می‌شوند،
+   * - مقادیر ناامن (`javascript:`/`data:`) اصلاً به `href` تبدیل نمی‌شوند.
+   */
   const contactItems = [
     company.address
       ? { kind: "address" as const, label: "آدرس", value: company.address, href: null }
@@ -206,23 +211,23 @@ async function CompanyContent({
           kind: "website" as const,
           label: "وبسایت",
           value: company.website,
-          href: normalizeUrl(company.website),
+          href: normalizeCompanyWebsite(company.website),
         }
       : null,
     company.instagram
       ? {
           kind: "instagram" as const,
           label: "اینستاگرام",
-          value: company.instagram,
-          href: normalizeSocial(company.instagram, "instagram.com"),
+          value: instagramDisplayLabel(company.instagram) ?? company.instagram,
+          href: normalizeCompanyInstagram(company.instagram),
         }
       : null,
     company.linkedin
       ? {
           kind: "linkedin" as const,
           label: "لینکدین",
-          value: company.linkedin,
-          href: normalizeSocial(company.linkedin, "linkedin.com/company"),
+          value: linkedinDisplayLabel(company.linkedin) ?? company.linkedin,
+          href: normalizeCompanyLinkedin(company.linkedin),
         }
       : null,
   ].filter((item): item is NonNullable<typeof item> => item !== null);
@@ -248,16 +253,18 @@ async function CompanyContent({
 
       <Reveal>
       <div className="mb-8 border border-line bg-surface p-6">
-        <h1 className="mb-2 font-vazirmatn text-3xl font-extrabold text-ink">
-          {company.name}
+        <h1 className="mb-2 flex flex-wrap items-center gap-3 font-vazirmatn text-3xl font-extrabold text-ink">
+          <span>{company.name}</span>
+          {company.isSample ? <SampleBadge /> : null}
           {company.nameEn && (
-            <span className="ms-3 text-lg font-normal text-muted font-vazirmatn">
+            <span className="text-lg font-normal text-muted font-vazirmatn">
               ({company.nameEn})
             </span>
           )}
         </h1>
         <p className="text-[15px] leading-8 text-muted">
           {toPersianDigits(approvedReviews.length)} تجربهٔ تأییدشده
+          {company.isSample ? " — داده‌های این شرکت نمایشی است و تأییدنشده." : ""}
         </p>
 
         {score.isSupported && (overallScore !== null || interviewAvg !== null || workAvg !== null) && (
@@ -304,7 +311,7 @@ async function CompanyContent({
           <p className="mt-4 text-[13px] leading-7 text-muted">
             برای این شرکت {toPersianDigits(score.ratedCount)} تجربهٔ امتیازدار ثبت شده است.
             تا وقتی تعداد تجربه‌های امتیازدار به {toPersianDigits(3)} یا بیشتر برسد، میانگین
-            امتیاز نشان داده نمی‌شود تا بر پایهٔ چند روایت، عددی قطعی به نظر نرسد.
+            امتیاز نشان داده نمی‌شود تا بر پایهٔ چند تجربه، عددی قطعی به نظر نرسد.
           </p>
         )}
       </div>

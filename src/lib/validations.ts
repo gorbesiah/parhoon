@@ -1,4 +1,49 @@
 import { z } from "zod";
+import {
+  normalizeCompanyInstagram,
+  normalizeCompanyLinkedin,
+  normalizeCompanyLogo,
+  normalizeCompanyWebsite,
+} from "@/lib/company-links";
+
+/**
+ * شناسهٔ معتبر برای موجودیت‌های دیتابیس.
+ *
+ * علاوه بر cuid استاندارد، شناسه‌های seed دمو (`seed_demo_*`) هم پذیرفته
+ * می‌شوند؛ چون داده‌های نمایشی عمداً با شناسهٔ خوانا ساخته شده‌اند و
+ * اعتبارسنجی آن‌ها با cuid باعث رد شدن کل مسیر نوشتنی می‌شد.
+ * شناسهٔ کاربر/گفتگو/پیام همچنان فقط cuid است.
+ */
+const entityIdSchema = z
+  .string()
+  .trim()
+  .refine(
+    (v) => /^[cC][0-9a-z]{6,}$/.test(v) || /^seed_demo_[a-z0-9_]+$/.test(v),
+    "شناسه نامعتبر است",
+  );
+
+/** رشتهٔ خالی فرم → null (پیش از اعتبارسنجی) */
+const emptyToNull = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? null : value;
+
+/**
+ * فیلد لینک شرکت: مقدار خالی → null، مقدار نامعتبر → خطا، و مقدار معتبر
+ * به شکل نرمال‌شده (handle/slug → URL کامل) برگردانده می‌شود.
+ * `javascript:` و `data:` هرگز پذیرفته نمی‌شوند.
+ */
+const linkField = (
+  max: number,
+  error: string,
+  normalize: (value: string) => string | null,
+) =>
+  z
+    .preprocess(emptyToNull, z.string().trim().max(max, error).nullable().optional())
+    .superRefine((value, ctx) => {
+      if (value != null && normalize(value) === null) {
+        ctx.addIssue({ code: "custom", message: error });
+      }
+    })
+    .transform((value) => (value == null ? null : normalize(value)!));
 
 const emailSchema = z.string().email("ایمیل معتبر نیست");
 const passwordSchema = z
@@ -43,7 +88,7 @@ export const verifyEmailSchema = z.object({
 });
 
 export const createReviewSchema = z.object({
-  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  companyId: entityIdSchema,
   content: z.string().trim().min(10, "متن نظر باید حداقل ۱۰ کاراکتر باشد"),
   tag: z.enum(["work", "interview", "rumor", "other"]),
   isAnonymous: z.boolean().optional().default(false),
@@ -64,10 +109,12 @@ export const createCompanySchema = z.object({
   description: z.string().trim().optional().nullable(),
   address: z.string().trim().optional().nullable(),
   phone: z.string().trim().optional().nullable(),
-  website: z.string().trim().url("وبسایت معتبر نیست").optional().nullable(),
-  instagram: z.string().trim().optional().nullable(),
-  linkedin: z.string().trim().optional().nullable(),
-  logoUrl: z.string().trim().url("لینک لوگو معتبر نیست").optional().nullable(),
+  website: linkField(300, "وبسایت معتبر نیست", normalizeCompanyWebsite),
+  instagram: linkField(160, "لینک اینستاگرام معتبر نیست", normalizeCompanyInstagram),
+  linkedin: linkField(200, "لینک لینکدین معتبر نیست", normalizeCompanyLinkedin),
+  logoUrl: linkField(400, "لینک لوگو معتبر نیست", normalizeCompanyLogo),
+  /** دادهٔ نمایشی/تأییدنشده — در صفحات عمومی «نمونه» برچسب می‌خورد */
+  isSample: z.boolean().optional().default(false),
 });
 
 export const changePasswordSchema = z
@@ -82,7 +129,7 @@ export const changePasswordSchema = z
   });
 
 export const moderateReviewSchema = z.object({
-  reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
+  reviewId: entityIdSchema,
   action: z.enum(["approve", "reject", "revision_requested"]),
   reason: z.string().trim().optional(),
 }).refine((data) => {
@@ -130,45 +177,51 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 /** رشتهٔ خالی فرم → null؛ وگرنه coerce به عدد */
 const coordField = (min: number, max: number, minMsg: string, maxMsg: string) =>
   z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    (v) =>
+      v === undefined || v === null || (typeof v === "string" && v.trim() === "")
+        ? null
+        : v,
     z.coerce
       .number()
       .min(min, minMsg)
       .max(max, maxMsg)
-      .nullable(),
+      .nullable()
+      .optional(),
   );
 
 export const updateCompanySchema = z.object({
-  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  companyId: entityIdSchema,
   name: z.string().trim().min(2, "نام شرکت باید حداقل ۲ کاراکتر باشد").max(120, "نام شرکت بیش از حد بلند است"),
   nameEn: z.string().trim().max(120, "نام انگلیسی بیش از حد بلند است").optional().nullable(),
   description: z.string().trim().max(2000, "توضیحات بیش از حد بلند است").optional().nullable(),
   address: z.string().trim().max(300, "آدرس بیش از حد بلند است").optional().nullable(),
   phone: z.string().trim().max(40, "شماره تلفن معتبر نیست").optional().nullable(),
-  website: z.string().trim().url("وبسایت معتبر نیست").optional().nullable(),
-  instagram: z.string().trim().max(120, "لینک اینستاگرام معتبر نیست").optional().nullable(),
-  linkedin: z.string().trim().url("لینک لینکدین معتبر نیست").optional().nullable(),
-  logoUrl: z.string().trim().url("لینک لوگو معتبر نیست").optional().nullable(),
+  website: linkField(300, "وبسایت معتبر نیست", normalizeCompanyWebsite),
+  instagram: linkField(160, "لینک اینستاگرام معتبر نیست", normalizeCompanyInstagram),
+  linkedin: linkField(200, "لینک لینکدین معتبر نیست", normalizeCompanyLinkedin),
+  logoUrl: linkField(400, "لینک لوگو معتبر نیست", normalizeCompanyLogo),
   latitude: coordField(-90, 90, "عرض جغرافیایی نامعتبر است", "عرض جغرافیایی نامعتبر است"),
   longitude: coordField(-180, 180, "طول جغرافیایی نامعتبر است", "طول جغرافیایی نامعتبر است"),
+  /** دادهٔ نمایشی/تأییدنشده — در صفحات عمومی «نمونه» برچسب می‌خورد */
+  isSample: z.boolean().optional().default(false),
 });
 
 export const deleteCompanySchema = z.object({
-  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  companyId: entityIdSchema,
 });
 
 export const updateReviewSchema = z.object({
-  reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
+  reviewId: entityIdSchema,
   content: z.string().trim().min(10, "متن نظر باید حداقل ۱۰ کاراکتر باشد").max(5000, "متن نظر بیش از حد بلند است"),
   tag: z.enum(["work", "interview", "rumor", "other"]),
   overallRating: z.number().int().min(1, "امتیاز باید ۱ تا ۵ باشد").max(5, "امتیاز باید ۱ تا ۵ باشد").nullable(),
   status: z.enum(REVIEW_STATUSES),
-  companyId: z.string().cuid("شناسه شرکت نامعتبر است"),
+  companyId: entityIdSchema,
   rejectionReason: z.string().trim().max(500, "دلیل بیش از حد بلند است").optional().nullable(),
 });
 
 export const deleteReviewSchema = z.object({
-  reviewId: z.string().cuid("شناسه نظر نامعتبر است"),
+  reviewId: entityIdSchema,
   reason: z.string().trim().min(5, "دلیل حذف الزامی است (حداقل ۵ کاراکتر)").max(500, "دلیل بیش از حد بلند است"),
   hard: z.boolean(),
 });

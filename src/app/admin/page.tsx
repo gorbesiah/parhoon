@@ -52,8 +52,15 @@ async function CompaniesList() {
               key={company.id}
               className="bg-paper border rounded-[2px] p-4 hover:bg-surface-2 transition-colors"
             >
-              <div className="font-medium text-ink font-vazirmatn">
-                {company.name}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="font-medium text-ink font-vazirmatn">
+                  {company.name}
+                </div>
+                {company.isSample ? (
+                  <span className="rounded-[2px] border border-line bg-surface-2 px-1.5 py-[2px] text-[10px] font-bold text-muted">
+                    دادهٔ نمونه
+                  </span>
+                ) : null}
               </div>
               {company.description && (
                 <p className="text-sm text-muted mt-1 line-clamp-2 font-vazirmatn">
@@ -384,7 +391,8 @@ export default async function AdminPage({
               </Label>
               <Input
                 id="company-logoUrl"
-                type="url"
+                // مسیر داخلی آپلودشده (/uploads/companies/...) یا URL کامل
+                type="text"
                 name="logoUrl"
                 placeholder="https://example.com/logo.png"
               />

@@ -211,7 +211,8 @@ async function main() {
   ];
 
   const companies = await Promise.all(
-    companyData.map((c) => prisma.company.create({ data: c })),
+    // داده‌های این شرکت‌ها ساختگی‌اند؛ در صفحات عمومی «نمونه» برچسب می‌خورند
+    companyData.map((c) => prisma.company.create({ data: { ...c, isSample: true } })),
   );
 
   // ---- Reviews ----

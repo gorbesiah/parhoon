@@ -110,6 +110,7 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                     id: company.id,
                     name: company.name,
                     nameEn: company.nameEn,
+                    isSample: company.isSample,
                   }}
                   overallScore={company.weightedAvg}
                   interviewScore={company.interviewAvg}

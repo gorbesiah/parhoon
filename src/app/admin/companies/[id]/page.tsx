@@ -62,7 +62,7 @@ export default async function AdminCompanyDetailPage({
             <section className="bg-surface border border-line rounded-[2px] p-6">
               <h2 className="text-lg font-bold text-ink mb-4">جزئیات</h2>
 
-              <div className="mb-4 flex items-center gap-4">
+              <div className="mb-4 flex flex-wrap items-center gap-4">
                 <div className="shrink-0">
                   <CompanyLogo src={company.logoUrl ?? undefined} name={company.name} />
                 </div>
@@ -76,6 +76,11 @@ export default async function AdminCompanyDetailPage({
                 >
                   {company.isActive ? "فعال" : "غیرفعال"}
                 </Badge>
+                {company.isSample ? (
+                  <span className="rounded-[2px] border border-line bg-surface-2 px-2 py-0.5 text-[11px] font-bold text-muted">
+                    دادهٔ نمونه
+                  </span>
+                ) : null}
               </div>
 
               <dl className="space-y-2 text-sm font-vazirmatn">
@@ -266,9 +271,12 @@ export default async function AdminCompanyDetailPage({
                     </Label>
                     <Input
                       id="edit-linkedin"
-                      type="url"
+                      // شناسه/اسلاگ لینکدین (نه لینک کامل) — همان چیزی که
+                      // در صفحهٔ عمومی به آدرس لینکدین تبدیل می‌شود.
+                      type="text"
                       name="linkedin"
                       defaultValue={company.linkedin ?? ""}
+                      maxLength={120}
                     />
                   </div>
                 </div>
@@ -279,7 +287,8 @@ export default async function AdminCompanyDetailPage({
                   </Label>
                   <Input
                     id="edit-logoUrl"
-                    type="url"
+                    // مسیر داخلی آپلودشده (/uploads/companies/...) یا URL کامل
+                    type="text"
                     name="logoUrl"
                     defaultValue={company.logoUrl ?? ""}
                   />
@@ -315,6 +324,21 @@ export default async function AdminCompanyDetailPage({
                     />
                   </div>
                 </div>
+
+                <label className="flex items-start gap-3 rounded-[2px] border border-line bg-paper p-3">
+                  <input
+                    type="checkbox"
+                    name="isSample"
+                    value="1"
+                    defaultChecked={company.isSample}
+                    className="mt-1 h-4 w-4 accent-[var(--accent)]"
+                  />
+                  <span className="text-[13px] leading-7 text-muted">
+                    داده‌های این شرکت <strong className="text-ink">نمایشی/تأییدنشده</strong> است؛
+                    در صفحات عمومی با برچسب «نمونه» مشخص می‌شود. برای شرکت‌های
+                    واقعی این گزینه را خاموش بگذارید.
+                  </span>
+                </label>
 
                 <Button type="submit" className="hover:bg-accent">
                   ذخیرهٔ تغییرات

@@ -209,6 +209,8 @@ async function main() {
           instagram: company.instagram,
           linkedin: company.linkedin,
           isActive: true,
+          // داده‌های این شرکت‌ها ساختگی‌اند؛ در صفحات عمومی «نمونه» برچسب می‌خورند
+          isSample: true,
         },
         create: {
           id: `seed_demo_company_${index + 1}`,
@@ -222,6 +224,7 @@ async function main() {
           instagram: company.instagram,
           linkedin: company.linkedin,
           isActive: true,
+          isSample: true,
         },
       }),
     );

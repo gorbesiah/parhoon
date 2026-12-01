@@ -14,6 +14,12 @@ import {
   REVIEW_STATUSES,
 } from "@/lib/validations";
 import { calculateCompanyRatings } from "@/lib/company-rating";
+import {
+  normalizeCompanyInstagram,
+  normalizeCompanyLinkedin,
+  normalizeCompanyLogo,
+  normalizeCompanyWebsite,
+} from "@/lib/company-links";
 import { actorRateLimitKey, rateLimit } from "@/lib/rate-limit";
 
 const PER_PAGE = 10;
@@ -78,6 +84,8 @@ export async function addCompany(formData: FormData) {
     instagram: (formData.get("instagram") as string | null) || null,
     linkedin: (formData.get("linkedin") as string | null) || null,
     logoUrl: (formData.get("logoUrl") as string | null) || null,
+    // چک‌باکس: اگر تیک نخورده باشد، مقدار null می‌آید و یعنی false
+    isSample: formData.get("isSample") === "1",
   };
 
   const parsed = createCompanySchema.safeParse(raw);
@@ -85,7 +93,7 @@ export async function addCompany(formData: FormData) {
     redirect(backUrl("/admin/companies", { ok: "error", code: "invalid" }));
   }
 
-  const { name, nameEn, description, address, phone, website, instagram, linkedin, logoUrl } = parsed.data;
+  const { name, nameEn, description, address, phone, website, instagram, linkedin, logoUrl, isSample } = parsed.data;
   const slug = await generateUniqueSlug(name);
 
   await prisma.$transaction(async (tx) => {
@@ -101,6 +109,7 @@ export async function addCompany(formData: FormData) {
         instagram: instagram?.trim() || null,
         linkedin: linkedin?.trim() || null,
         logoUrl: logoUrl?.trim() || null,
+        isSample,
       },
     });
 
@@ -146,6 +155,8 @@ export async function updateCompany(formData: FormData) {
     logoUrl: (formData.get("logoUrl") as string | null) || null,
     latitude: formData.get("latitude") ?? null,
     longitude: formData.get("longitude") ?? null,
+    // چک‌باکس: اگر تیک نخورده باشد، مقدار null می‌آید و یعنی false
+    isSample: formData.get("isSample") === "1",
   });
 
   const companyId = parsed.success ? parsed.data.companyId : (formData.get("companyId") as string);
@@ -168,6 +179,7 @@ export async function updateCompany(formData: FormData) {
       logoUrl: true,
       latitude: true,
       longitude: true,
+      isSample: true,
     },
   });
   if (!company) {
@@ -183,12 +195,19 @@ export async function updateCompany(formData: FormData) {
   if ((company.description ?? null) !== (d.description?.trim() || null)) changedFields.push("description");
   if ((company.address ?? null) !== (d.address?.trim() || null)) changedFields.push("address");
   if ((company.phone ?? null) !== (d.phone?.trim() || null)) changedFields.push("phone");
-  if ((company.website ?? null) !== (d.website?.trim() || null)) changedFields.push("website");
-  if ((company.instagram ?? null) !== (d.instagram?.trim() || null)) changedFields.push("instagram");
-  if ((company.linkedin ?? null) !== (d.linkedin?.trim() || null)) changedFields.push("linkedin");
-  if ((company.logoUrl ?? null) !== (d.logoUrl?.trim() || null)) changedFields.push("logoUrl");
+  // لینک‌ها با شکل نرمال‌شده مقایسه می‌شوند تا صرفِ هم‌فرمت شدن
+  // (مثلاً "@handle" → URL کامل) به‌عنوان «تغییر» ثبت نشود.
+  if (normalizeCompanyWebsite(company.website) !== (d.website ?? null))
+    changedFields.push("website");
+  if (normalizeCompanyInstagram(company.instagram) !== (d.instagram ?? null))
+    changedFields.push("instagram");
+  if (normalizeCompanyLinkedin(company.linkedin) !== (d.linkedin ?? null))
+    changedFields.push("linkedin");
+  if (normalizeCompanyLogo(company.logoUrl) !== (d.logoUrl ?? null))
+    changedFields.push("logoUrl");
   if ((company.latitude ?? null) !== (d.latitude ?? null)) changedFields.push("latitude");
   if ((company.longitude ?? null) !== (d.longitude ?? null)) changedFields.push("longitude");
+  if (company.isSample !== d.isSample) changedFields.push("isSample");
 
   await prisma.$transaction(async (tx) => {
     await tx.company.update({
@@ -205,6 +224,7 @@ export async function updateCompany(formData: FormData) {
         logoUrl: d.logoUrl?.trim() || null,
         latitude: d.latitude ?? null,
         longitude: d.longitude ?? null,
+        isSample: d.isSample,
       },
     });
 
@@ -661,6 +681,8 @@ export interface CompanyListItem {
   phone: string | null;
   website: string | null;
   isActive: boolean;
+  /** دادهٔ نمایشی/تأییدنشده — در صفحات عمومی «نمونه» برچسب می‌خورد */
+  isSample: boolean;
   createdAt: Date;
   _count: { reviews: number; companyRatings: number };
 }
@@ -691,6 +713,7 @@ export async function listCompanies(opts: {
         phone: true,
         website: true,
         isActive: true,
+        isSample: true,
         createdAt: true,
         _count: { select: { reviews: true, companyRatings: true } },
       },

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { RatingBarDisplay } from "@/components/RatingBar";
+import SampleBadge from "@/components/SampleBadge";
 import { toPersianDigits } from "@/lib/utils";
 
 interface CompanyTileProps {
@@ -9,6 +10,8 @@ interface CompanyTileProps {
     id: string;
     name: string;
     nameEn?: string | null;
+    /** دادهٔ نمایشی/تأییدنشده — با برچسب «نمونه» مشخص می‌شود */
+    isSample?: boolean;
   };
   overallScore: number | null;
   interviewScore: number | null;
@@ -45,8 +48,11 @@ export default function CompanyTile({
         </span>
       ) : null}
 
-      <span className="font-vazirmatn text-[15px] font-bold leading-tight text-ink">
-        {company.name}
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="font-vazirmatn text-[15px] font-bold leading-tight text-ink">
+          {company.name}
+        </span>
+        {company.isSample ? <SampleBadge /> : null}
       </span>
 
       <div className="mt-auto flex flex-col gap-2 border-t border-line pt-3">

@@ -48,6 +48,9 @@ model Company {
   latitude    Float?
   longitude   Float?
   isActive    Boolean  @default(true)
+  // شرکت با دادهٔ نمایشی/تأییدنشده — در صفحات عمومی با برچسب «نمونه» مشخص می‌شود
+  // (Design Brief §13: دادهٔ نمونه نباید به‌عنوان واقعیت نمایش داده شود).
+  isSample    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
