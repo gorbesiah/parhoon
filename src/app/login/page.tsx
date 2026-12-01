@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useState, Suspense, useRef, type KeyboardEvent } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { login, register } from "@/actions/auth";
+import { getCsrfCookieToken, clearCsrfTokenCache } from "@/lib/csrf-client";
+import { CSRF_FORM_FIELD } from "@/lib/csrf-constants";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -41,15 +43,32 @@ function LoginForm() {
     setError("");
     setLoading(true);
 
-    const result =
-      mode === "login" ? await login(formData) : await register(formData);
-
-    if (!result.success) {
-      setError(result.error);
+    // لایهٔ دوم ضد CSRF (double-submit cookie): توکن با کوکی هم‌نشان مقایسه می‌شود
+    const csrfToken = await getCsrfCookieToken();
+    if (!csrfToken) {
+      setError("دریافت توکن امنیتی ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.");
       setLoading(false);
-    } else {
-      router.push(callbackUrl);
-      router.refresh();
+      return;
+    }
+    formData.set(CSRF_FORM_FIELD, csrfToken);
+
+    try {
+      const result =
+        mode === "login" ? await login(formData) : await register(formData);
+
+      if (!result.success) {
+        setError(result.error);
+        setLoading(false);
+      } else {
+        // نشست تازه ساخته شد؛ توکن CSRF نشست‌محورِ قبلی بی‌اعتبار است
+        clearCsrfTokenCache();
+        router.push(callbackUrl);
+        router.refresh();
+      }
+    } catch {
+      // نمونه: ناهماهنگی Origin/Host یا خطای غیرمنتظرهٔ سرور
+      setError("درخواست ناموفق بود. لطفاً صفحه را تازه‌سازی و دوباره تلاش کنید.");
+      setLoading(false);
     }
   }
 

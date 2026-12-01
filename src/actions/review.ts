@@ -1,6 +1,7 @@
 "use server";
 
-import { assertSameOrigin } from "@/lib/csrf";
+import { assertSameOrigin, validateCsrfToken } from "@/lib/csrf";
+import { CSRF_FORM_FIELD } from "@/lib/csrf-constants";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
@@ -13,6 +14,25 @@ export async function createReview(formData: FormData) {
   if (!userId) {
     redirect("/login?callbackUrl=/company/" + formData.get("companyId"));
   }
+
+  // لایهٔ دوم ضد CSRF: توکن نشست‌محور باید با نشست کاربر بخواند
+  const csrfToken = formData.get(CSRF_FORM_FIELD);
+  if (
+    !validateCsrfToken(
+      typeof csrfToken === "string" ? csrfToken : null,
+      userId,
+    )
+  ) {
+    return {
+      success: false,
+      errors: {
+        form: ["نشست شما منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید."],
+      },
+    };
+  }
+
+  // فیلد توکن نباید در اعتبارسنجی Schema دیده شود
+  formData.delete(CSRF_FORM_FIELD);
 
   const companyId = formData.get("companyId") as string;
   const content = formData.get("content") as string;
@@ -113,6 +133,22 @@ export async function createReply(formData: FormData) {
     );
   }
 
+  // لایهٔ دوم ضد CSRF: توکن نشست‌محور باید با نشست کاربر بخواند
+  const csrfToken = formData.get(CSRF_FORM_FIELD);
+  if (
+    !validateCsrfToken(
+      typeof csrfToken === "string" ? csrfToken : null,
+      userId,
+    )
+  ) {
+    return {
+      success: false,
+      errors: {
+        form: ["نشست شما منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید."],
+      },
+    };
+  }
+
   // پاسخ به پاسخ مجاز نیست؛ فقط نظرهای سطح‌بالا پاسخ‌پذیرند.
   if (parent.parentId) {
     return {
@@ -150,11 +186,27 @@ type ToggleLikeResult =
   | { success: true; liked: boolean; count: number }
   | { success: false; error: string };
 
-export async function toggleLike(reviewId: string): Promise<ToggleLikeResult> {
+/**
+ * لایک/برداشتن لایک یک نظر.
+ *
+ * توکن CSRF نشست‌محور از سمت کلاینت ارسال می‌شود (کلاینت پیش از فراخوانی
+ * آن را از سرور می‌گیرد) تا مهاجم بین‌سایتی نتواند لایک جعلی ثبت کند.
+ */
+export async function toggleLike(
+  reviewId: string,
+  csrfToken: string | null = null,
+): Promise<ToggleLikeResult> {
   await assertSameOrigin();
   const userId = await getSession();
   if (!userId) {
     redirect("/login");
+  }
+
+  if (!validateCsrfToken(csrfToken, userId)) {
+    return {
+      success: false,
+      error: "نشست شما منقضی شده است — صفحه را تازه کنید و دوباره تلاش کنید.",
+    };
   }
 
   const review = await prisma.review.findUnique({

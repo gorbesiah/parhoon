@@ -1,5 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { CSRF_FORM_FIELD } from "./csrf-constants";
+
+export { CSRF_FORM_FIELD };
 
 /**
  * محافظت CSRF با الگوی double-submit cookie:
@@ -69,7 +72,6 @@ export function validateCSRFRequest(request: Request): boolean {
  *  ۳) توکن به‌صورت ساعتی می‌چرخد و یک بازهٔ Grace دارد تا فرمِ بازِ کاربر
  *     با تأخیر ارسال شود و بی‌دلیل رد نشود.
  */
-export const CSRF_FORM_FIELD = "csrfToken";
 const CSRF_TOKEN_VERSION = "v1";
 /** طول هر بازهٔ چرخش توکن: یک ساعت */
 const CSRF_TOKEN_BUCKET_SECONDS = 60 * 60;
@@ -160,6 +162,27 @@ export function assertCsrfTokenOr(
   if (!valid) {
     onInvalid();
     throw new Error("CSRF_TOKEN_INVALID");
+  }
+}
+
+/**
+ * بررسی double-submit برای فرم‌هایی که توکن را در فیلد فرم می‌فرستند.
+ *
+ * مرجع مقایسه، کوکی `csrf_token` است (که توسط روت `/api/auth/csrf` صادر می‌شود).
+ * مهاجم بین‌سایتی نه می‌تواند کوکی کاربر را بخواند و نه آن را جایگزین کند،
+ * بنابراین نمی‌تواند جفت «کوکی + فیلد» را بسازد.
+ */
+export async function validateCsrfFormToken(formData: FormData): Promise<boolean> {
+  try {
+    const raw = formData.get(CSRF_FORM_FIELD);
+    const token = typeof raw === "string" ? raw : null;
+    if (!token) return false;
+    const cookieStore = await cookies();
+    const cookieToken = cookieStore.get(CSRF_COOKIE_NAME)?.value ?? null;
+    return validateCSRFToken(token, cookieToken);
+  } catch {
+    // خارج از بافت درخواست ⇒ توکن در دسترس نیست ⇒ نامعتبر
+    return false;
   }
 }
 

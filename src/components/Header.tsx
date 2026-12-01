@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { logoutAction } from "@/actions/auth";
 import ThemeToggle from "@/components/ThemeToggle";
+import LogoutButton from "@/components/LogoutButton";
 import MobileNav from "@/components/MobileNav";
 import type { NavLink } from "@/components/NavRail";
 
@@ -27,11 +27,9 @@ export default function Header({ links, signedIn }: HeaderProps) {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {signedIn && (
-            <form action={logoutAction} className="flex">
-              <button type="submit" className="top-action">
-                خروج
-              </button>
-            </form>
+            <div className="flex">
+              <LogoutButton />
+            </div>
           )}
           <MobileNav links={links} />
         </div>

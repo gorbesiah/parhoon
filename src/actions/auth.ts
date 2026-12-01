@@ -29,12 +29,20 @@ import {
 } from "@/lib/session-revocation";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { assertSameOrigin, validateCsrfFormToken } from "@/lib/csrf";
 
 type ActionResult =
   | { success: true; message?: string }
   | { success: false; error: string };
 
 export async function register(formData: FormData): Promise<ActionResult> {
+  // محافظت CSRF: درخواست باید same-origin باشد (لایهٔ دوم: خود Next.js هم
+  // هدر Origin را با Host مقایسه می‌کند). این کار جلوی «ثبت‌نام اجباری» را می‌گیرد.
+  await assertSameOrigin();
+  if (!(await validateCsrfFormToken(formData))) {
+    return { success: false, error: "اعتبار امنیتی نامعتبر است — صفحه را تازه کنید." };
+  }
+
   // محدودیت نرخ: ۱۰ درخواست در دقیقه برای هر IP روی ثبت‌نام
   const requestHeaders = await headers();
   const rate = rateLimit(authRateLimitKey("register", getClientIp(requestHeaders)));
@@ -121,6 +129,12 @@ export async function register(formData: FormData): Promise<ActionResult> {
 }
 
 export async function login(formData: FormData): Promise<ActionResult> {
+  // محافظت CSRF: جلوگیری از «ورود اجباری» (login CSRF)
+  await assertSameOrigin();
+  if (!(await validateCsrfFormToken(formData))) {
+    return { success: false, error: "اعتبار امنیتی نامعتبر است — صفحه را تازه کنید." };
+  }
+
   // محدودیت نرخ: ۱۰ تلاش در دقیقه برای هر IP + حساب (بدون قفل‌کردن کاربران پشت IP مشترک)
   const requestHeaders = await headers();
   const clientIp = getClientIp(requestHeaders);
@@ -183,6 +197,8 @@ export async function login(formData: FormData): Promise<ActionResult> {
 }
 
 export async function logout(): Promise<ActionResult> {
+  await assertSameOrigin();
+
   // Add refresh token to blacklist before destroying session
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get("refresh_token")?.value;
@@ -198,6 +214,8 @@ export async function logout(): Promise<ActionResult> {
 
 // Logout action for use in forms (doesn't redirect, returns void)
 export async function logoutAction(): Promise<void> {
+  await assertSameOrigin();
+
   // Add refresh token to blacklist before destroying session
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get("refresh_token")?.value;
@@ -262,6 +280,10 @@ export async function getCurrentUserId(): Promise<string | null> {
 }
 
 export async function updateProfile(formData: FormData): Promise<ActionResult> {
+  // این اکشن «use server» است و می‌تواند مستقیماً از کلاینت صدا زده شود،
+  // بنابراین محافظت same-origin اینجا هم لازم است (لایهٔ CSRF روت API جداگانه است).
+  await assertSameOrigin();
+
   const userId = await getSession();
   if (!userId) {
     return { success: false, error: "احراز هویت نامعتبر است" };
@@ -302,6 +324,10 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
 }
 
 export async function changePassword(formData: FormData): Promise<ActionResult> {
+  // این اکشن «use server» است و می‌تواند مستقیماً از کلاینت صدا زده شود،
+  // بنابراین محافظت same-origin اینجا هم لازم است.
+  await assertSameOrigin();
+
   const userId = await getSession();
   if (!userId) {
     return { success: false, error: "احراز هویت نامعتبر است" };

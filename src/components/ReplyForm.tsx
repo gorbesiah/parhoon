@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createReply } from "@/actions/review";
+import { getCsrfToken } from "@/lib/csrf-client";
+import { CSRF_FORM_FIELD } from "@/lib/csrf-constants";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -23,6 +25,15 @@ export default function ReplyForm({ parentId }: ReplyFormProps) {
   async function handleSubmit(formData: FormData) {
     setStatus("loading");
     setMessage("");
+
+    // لایهٔ دوم ضد CSRF: توکن نشست‌محور پیش از ارسال گرفته می‌شود
+    const csrfToken = await getCsrfToken();
+    if (!csrfToken) {
+      setStatus("error");
+      setMessage("برای ثبت پاسخ باید وارد حساب کاربری خود شوید.");
+      return;
+    }
+    formData.set(CSRF_FORM_FIELD, csrfToken);
 
     const result = await createReply(formData);
 

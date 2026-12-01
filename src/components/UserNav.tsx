@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logoutAction } from "@/actions/auth";
+import { clearCsrfTokenCache } from "@/lib/csrf-client";
 
 interface UserNavProps {
   user: {
@@ -21,6 +22,8 @@ export default function UserNav({ user }: UserNavProps) {
     setLoading(true);
     try {
       await logoutAction();
+      // توکن CSRF نشست‌محورِ نشست قبلی نباید در نشست بعدی استفاده شود
+      clearCsrfTokenCache();
       router.push("/login");
     } catch {
       setLoading(false);

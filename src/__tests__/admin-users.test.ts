@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
   // auth
   verifyPassword: vi.fn(),
   setSessionCookies: vi.fn(),
+  // توکن double-submit برای لایهٔ CSRF فرم ورود
+  csrfCookieToken: "csrf-cookie-token-for-tests",
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -77,7 +79,10 @@ vi.mock("@/lib/session-revocation", () => ({
 }));
 
 vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => ({ get: () => undefined })),
+  cookies: vi.fn(async () => ({
+    get: (name: string) =>
+      name === "csrf_token" ? { value: mocks.csrfCookieToken } : undefined,
+  })),
   headers: vi.fn(async () => new Headers()),
 }));
 
@@ -123,6 +128,8 @@ function loginForm(email: string, password: string): FormData {
   const data = new FormData();
   data.set("email", email);
   data.set("password", password);
+  // لایهٔ دوم ضد CSRF: توکن فرم باید با کوکی هم‌نشان یکی باشد
+  data.set(CSRF_FORM_FIELD, mocks.csrfCookieToken);
   return data;
 }
 
@@ -440,5 +447,26 @@ describe("login — مسدودسازی حساب غیرفعال", () => {
 
     expect(result.success).toBe(true);
     expect(mocks.setSessionCookies).toHaveBeenCalled();
+  });
+
+  it("ورود بدون توکن CSRF معتبر رد می‌شود", async () => {
+    mocks.userFindUnique.mockResolvedValue({
+      id: TARGET_ID,
+      email: "active@example.test",
+      passwordHash: "hash",
+      isActive: true,
+      emailVerified: true,
+    });
+    mocks.verifyPassword.mockResolvedValue(true);
+
+    const data = new FormData();
+    data.set("email", "active@example.test");
+    data.set("password", "Parhoon123!");
+
+    const result = await login(data);
+
+    expect(result.success).toBe(false);
+    expect(mocks.verifyPassword).not.toHaveBeenCalled();
+    expect(mocks.setSessionCookies).not.toHaveBeenCalled();
   });
 });

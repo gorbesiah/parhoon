@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createReview } from "@/actions/review";
+import { getCsrfToken } from "@/lib/csrf-client";
+import { CSRF_FORM_FIELD } from "@/lib/csrf-constants";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -48,6 +50,16 @@ export default function ReviewForm({ companyId }: ReviewFormProps) {
     }
 
     setStatus("loading");
+
+    // لایهٔ دوم ضد CSRF: توکن نشست‌محور پیش از ارسال گرفته می‌شود
+    const csrfToken = await getCsrfToken();
+    if (!csrfToken) {
+      setStatus("error");
+      setMessage("برای ثبت نظر باید وارد حساب کاربری خود شوید.");
+      return;
+    }
+    formData.set(CSRF_FORM_FIELD, csrfToken);
+
     const result = await createReview(formData);
 
     if (result && result.success) {
