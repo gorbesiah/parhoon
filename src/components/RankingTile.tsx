@@ -9,13 +9,14 @@ interface RankingTileProps {
     id: string;
     name: string;
     nameEn?: string | null;
-    logoUrl?: string | null;
   };
   overallScore: number | null;
   interviewScore: number | null;
   workScore: number | null;
   /** تعداد تجربه‌های تأییدشدهٔ سطح‌بالا */
   reviewCount: number;
+  /** تعداد تجربه‌های امتیازدار (مبنای محاسبهٔ امتیاز) */
+  ratedCount: number;
   /** جایگاه در فهرست (شماره‌گذاری واقعی، نه تزئین) */
   position?: number;
 }
@@ -31,6 +32,7 @@ export default function RankingTile({
   interviewScore,
   workScore,
   reviewCount,
+  ratedCount,
   position,
 }: RankingTileProps) {
   return (
@@ -58,6 +60,9 @@ export default function RankingTile({
                 {interviewScore !== null && workScore !== null && " — "}
                 {workScore !== null && `همکاری ${toPersianDigits(workScore.toFixed(1))}`}
               </span>
+            )}
+            {overallScore !== null && (
+              <span className="ms-3">بر پایهٔ {toPersianDigits(ratedCount)} تجربهٔ امتیازدار</span>
             )}
           </span>
         </span>

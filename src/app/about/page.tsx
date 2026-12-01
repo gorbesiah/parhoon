@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Reveal from "@/components/motion/Reveal";
-import CopyWalletButton from "@/components/CopyWalletButton";
 
 export const metadata: Metadata = {
   title: "درباره ما",
@@ -42,14 +41,15 @@ export default function AboutPage() {
             <p className="text-lg text-ink/90 leading-8 mb-6 font-vazirmatn">
               چینه برای ثبت تجربه‌های واقعی، صادقانه و بدون فیلتر از محیط کار،
               مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها ساخته شد. روایت‌گران — کارمندان
-              فعلی و قبلی — می‌توانند دیدگاه‌هایشان را ثبت کنند بدون اینکه
-              هویتشان در فضای عمومی نشان داده شود.
+              فعلی و قبلی — می‌توانند دیدگاه‌هایشان را ثبت کنند و در صورت تمایل
+              آن را ناشناس منتشر کنند.
             </p>
             <p className="text-lg text-ink/90 leading-8 font-vazirmatn">
-              چرا ناشنامی مهم است: وقتی هویت نویسنده تنها به «شناسهٔ عمومی»
-              محدود می‌شود، کارمندان صادقانه‌تر می‌نویسند و شرکت نمی‌تواند به
-              فرد حمله کند. نظر ناشناس از هویت جدا ذخیره می‌شود و هرگز در
-              فضای عمومی به‌عنوان هویت نویسنده نمایش داده نمی‌شود.
+              چرا ناشناسی اختیاری مهم است: وقتی نویسندهٔ تجربه نخواهد شناخته شود،
+              کارمندان صادقانه‌تر می‌نویسند. در تجربه‌های ناشناس، هیچ نامی همراه
+              متن منتشر نمی‌شود؛ ایمیل و شمارهٔ تماس هم در هیچ صفحهٔ عمومی دیده
+              نمی‌شوند. در تجربه‌های امضاشده فقط «نام نمایشی»‌ای که خودت انتخاب
+              کرده‌ای دیده می‌شود.
             </p>
           </section>
         </Reveal>
@@ -100,6 +100,10 @@ export default function AboutPage() {
                 </dd>
               </div>
             </dl>
+            <p className="mt-4 text-[12px] leading-7 text-muted font-vazirmatn">
+              نشانی‌های بالا هنوز نهایی نشده‌اند. تا زمان اعلام رسمی، برای
+              تماس با ما از فرم بازخوردِ داخل پنل مدیریت استفاده کنید.
+            </p>
           </section>
         </Reveal>
 
@@ -113,25 +117,18 @@ export default function AboutPage() {
               چینه سایت مستقلی و بدون تبلیغ است؛ حمایت شما حفظ استقلال آن را
               تضمین می‌کند. حمایت کاملاً اختیاری است.
             </p>
-            <a
-              href={SITE_CONFIG.supportLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-[2px] border border-line bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2 transition-colors font-vazirmatn"
-            >
-              لینک حمایت (ارز دیجیتال) ↗
-            </a>
-            <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <span className="text-muted font-vazirmatn">
                 آدرس کیف پول USDT (TRC20):
               </span>
               <span className="font-mono text-xs text-ink break-all sm:break-normal">
                 {SITE_CONFIG.usdtTrx}
               </span>
-              <CopyWalletButton value={SITE_CONFIG.usdtTrx} />
             </div>
             <p className="mt-3 text-[11px] text-muted font-vazirmatn">
-              آدرس فعلی نمایشی است؛ آدرس رسمی به‌زودی جایگزین خواهد شد.
+              آدرس فعلی نمایشی است و برای واریز قابل استفاده نیست؛ آدرس رسمی
+              به‌زودی جایگزین خواهد شد. تا آن زمان لطفاً به این آدرس وجهی واریز
+              نکنید.
             </p>
           </section>
         </Reveal>

@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { scoreFromReviews } from "./company-score";
 
 export async function calculateCompanyRatings(companyId: string) {
   // Get all approved reviews for this company
@@ -11,32 +12,15 @@ export async function calculateCompanyRatings(companyId: string) {
     orderBy: { createdAt: "desc" },
   });
 
-  // Separate work and interview reviews
-  const workReviews = reviews.filter((r) => r.tag === "work" && r.overallRating != null);
-  const interviewReviews = reviews.filter((r) => r.tag === "interview" && r.overallRating != null);
+  // محاسبهٔ امتیاز در src/lib/company-score.ts متمرکز است (وزن: همکاری ۳،
+  // مصاحبه ۱) تا ذخیره‌سازی داخلی و نمایش عمومی یک محاسبه داشته باشند.
+  const score = scoreFromReviews(
+    reviews.map((r) => ({ tag: r.tag, overallRating: r.overallRating })),
+  );
 
-  // Calculate average overallRating for work reviews
-  const workAvg =
-    workReviews.length > 0
-      ? workReviews.reduce((acc, r) => acc + (r.overallRating ?? 0), 0) / workReviews.length
-      : null;
-
-  // Calculate average overallRating for interview reviews
-  const interviewAvg =
-    interviewReviews.length > 0
-      ? interviewReviews.reduce((acc, r) => acc + (r.overallRating ?? 0), 0) / interviewReviews.length
-      : null;
-
-  // میانگین وزنی (کار ۳، مصاحبه ۱). اگر یکی از دو دسته داده نداشته باشد،
-  // وزنش حذف می‌شود تا میانگین به سمت صفر کشیده نشود.
-  let weightedAverage = 0;
-  if (workAvg !== null && interviewAvg !== null) {
-    weightedAverage = (workAvg * 3 + interviewAvg * 1) / 4;
-  } else if (workAvg !== null) {
-    weightedAverage = workAvg;
-  } else if (interviewAvg !== null) {
-    weightedAverage = interviewAvg;
-  }
+  const workAvg = score.workAvg;
+  const interviewAvg = score.interviewAvg;
+  const weightedAverage = score.overallScore ?? 0;
 
   // Get the reviewType for work to use as reference
   const workReviewType = await prisma.reviewType.findUnique({

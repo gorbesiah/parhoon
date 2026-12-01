@@ -18,6 +18,7 @@ import SectionTitle from "@/components/SectionTitle";
 import { RatingBarDisplay } from "@/components/RatingBar";
 import { getTagLabel, toPersianDigits } from "@/lib/utils";
 import { getReviewOrderBy } from "@/lib/review-filters";
+import { scoreFromReviews } from "@/lib/company-score";
 import type { Metadata } from "next";
 
 type Props = {
@@ -44,11 +45,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
     },
   };
-}
-
-function average(values: number[]): number | null {
-  if (values.length === 0) return null;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 function normalizeUrl(value: string): string {
@@ -130,10 +126,11 @@ async function CompanyContent({
     where: { id },
     include: {
       reviews: {
+        // فیلتر دسته در حافظه اعمال می‌شود تا امتیاز تجمیعیِ پروفایل با تغییر
+        // فیلتر صفحه عوض نشود (Design Brief §7: امتیاز باید قابل توضیح باشد).
         where: {
           status: "approved",
           parentId: null,
-          ...(tag ? { tag } : {}),
         },
         orderBy: getReviewOrderBy(sort),
         select: {
@@ -180,28 +177,22 @@ async function CompanyContent({
   });
 
   const approvedReviews = company.reviews;
+  // فیدِ نمایش‌داده‌شده با فیلتر دسته محدود می‌شود؛ اما امتیاز و شمارش کل
+  // همیشه از کل تجربه‌های تأییدشده می‌آید.
+  const visibleReviews = tag ? approvedReviews.filter((r) => r.tag === tag) : approvedReviews;
 
   const likedRows = userId
     ? await prisma.reviewLike.findMany({ where: { userId }, select: { reviewId: true } })
     : [];
   const likedIds = new Set(likedRows.map((row) => row.reviewId));
 
-  // میانگین امتیاز همکاری و مصاحبه فقط از دیدگاه‌های سطح‌بالا محاسبه می‌شود.
-  const workReviews = approvedReviews.filter(
-    (r) => r.tag === "work" && r.overallRating != null,
-  );
-  const interviewReviews = approvedReviews.filter(
-    (r) => r.tag === "interview" && r.overallRating != null,
-  );
-
-  const workAvg = average(workReviews.map((r) => r.overallRating as number));
-  const interviewAvg = average(interviewReviews.map((r) => r.overallRating as number));
-
-  // امتیاز کل: همان وزن‌دهی موجود در src/lib/company-rating.ts (همکاری ۳، مصاحبه ۱)
-  const overallScore =
-    workAvg !== null && interviewAvg !== null
-      ? (workAvg * 3 + interviewAvg) / 4
-      : workAvg ?? interviewAvg;
+  // امتیاز تجمیعی فقط از تجربه‌های تأییدشدهٔ سطح‌بالا و امتیازدار محاسبه می‌شود.
+  // محاسبه در src/lib/company-score.ts متمرکز است (وزن: همکاری ۳، مصاحبه ۱)
+  // و در صورت کمبود داده، امتیاز نمایش داده نمی‌شود.
+  const score = scoreFromReviews(approvedReviews);
+  const workAvg = score.workAvg;
+  const interviewAvg = score.interviewAvg;
+  const overallScore = score.isSupported ? score.overallScore : null;
 
   const contactItems = [
     company.address
@@ -278,6 +269,9 @@ async function CompanyContent({
                   {toPersianDigits(overallScore.toFixed(1))}
                 </span>
                 <RatingBarDisplay value={overallScore} decimalPlaces={1} className="mt-2" />
+                <span className="mt-2 block text-[11px] leading-5 text-muted">
+                  بر پایهٔ {toPersianDigits(score.ratedCount)} تجربهٔ امتیازدار
+                </span>
               </div>
             )}
             {interviewAvg !== null && (
@@ -287,6 +281,9 @@ async function CompanyContent({
                   {toPersianDigits(interviewAvg.toFixed(1))}
                 </span>
                 <RatingBarDisplay value={interviewAvg} decimalPlaces={1} className="mt-2" />
+                <span className="mt-2 block text-[11px] leading-5 text-muted">
+                  بر پایهٔ {toPersianDigits(score.interviewCount)} تجربه
+                </span>
               </div>
             )}
             {workAvg !== null && (
@@ -296,9 +293,19 @@ async function CompanyContent({
                   {toPersianDigits(workAvg.toFixed(1))}
                 </span>
                 <RatingBarDisplay value={workAvg} decimalPlaces={1} className="mt-2" />
+                <span className="mt-2 block text-[11px] leading-5 text-muted">
+                  بر پایهٔ {toPersianDigits(score.workCount)} تجربه
+                </span>
               </div>
             )}
           </div>
+        )}
+        {score.ratedCount > 0 && !score.isSupported && (
+          <p className="mt-4 text-[13px] leading-7 text-muted">
+            برای این شرکت {toPersianDigits(score.ratedCount)} تجربهٔ امتیازدار ثبت شده است.
+            تا وقتی تعداد تجربه‌های امتیازدار به {toPersianDigits(3)} یا بیشتر برسد، میانگین
+            امتیاز نشان داده نمی‌شود تا بر پایهٔ چند روایت، عددی قطعی به نظر نرسد.
+          </p>
         )}
       </div>
       </Reveal>
@@ -394,32 +401,18 @@ async function CompanyContent({
             </div>
             <div className="company-tile-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
               {relatedCompanies.map((relatedCompany) => {
-                const rated = relatedCompany.reviews.filter(
-                  (review) =>
-                    review.overallRating !== null && review.overallRating !== undefined,
-                );
-                const overallScore = average(
-                  rated.map((review) => review.overallRating as number),
-                );
-                const interviewScore = average(
-                  rated
-                    .filter((review) => review.tag === "interview")
-                    .map((review) => review.overallRating as number),
-                );
-                const workScore = average(
-                  rated
-                    .filter((review) => review.tag === "work")
-                    .map((review) => review.overallRating as number),
-                );
+                const relatedScore = scoreFromReviews(relatedCompany.reviews);
 
                 return (
                   <CompanyTile
                     key={relatedCompany.id}
                     company={relatedCompany}
-                    overallScore={overallScore}
-                    interviewScore={interviewScore}
-                    workScore={workScore}
-                    ratedCount={rated.length}
+                    overallScore={relatedScore.isSupported ? relatedScore.overallScore : null}
+                    interviewScore={
+                      relatedScore.isSupported ? relatedScore.interviewAvg : null
+                    }
+                    workScore={relatedScore.isSupported ? relatedScore.workAvg : null}
+                    ratedCount={relatedScore.ratedCount}
                   />
                 );
               })}
@@ -455,7 +448,7 @@ async function CompanyContent({
           />
         </div>
 
-        {approvedReviews.length === 0 ? (
+        {visibleReviews.length === 0 ? (
           <EmptyExperienceState
             companyName={company.name}
             isAuthenticated={isAuthenticated}
@@ -480,7 +473,7 @@ async function CompanyContent({
           />
         ) : (
           <div className="space-y-4">
-            {approvedReviews.map((review) => (
+            {visibleReviews.map((review) => (
               <div
                 key={review.id}
                 id={`review-${review.id}`}

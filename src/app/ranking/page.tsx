@@ -9,6 +9,7 @@ import Reveal from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
 import RankingTile from "@/components/RankingTile";
 import SectionTitle from "@/components/SectionTitle";
+import { scoreFromReviews } from "@/lib/company-score";
 
 interface RankingPageProps {
   searchParams: Promise<{ q?: string; page?: string }>;
@@ -53,43 +54,16 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
     .map((company) => {
       const reviewCount = company._count.reviews;
 
-      // Calculate average overallRating for work and interview separately
-      const workReviews = company.reviews.filter(
-        (r) => r.tag === "work" && r.overallRating != null,
-      );
-      const interviewReviews = company.reviews.filter(
-        (r) => r.tag === "interview" && r.overallRating != null,
-      );
-
-      const workAvg =
-        workReviews.length > 0
-          ? workReviews.reduce(
-              (acc: number, r) => acc + (r.overallRating ?? 0),
-              0,
-            ) / workReviews.length
-          : (null as number | null);
-      const interviewAvg =
-        interviewReviews.length > 0
-          ? interviewReviews.reduce(
-              (acc: number, r) => acc + (r.overallRating ?? 0),
-              0,
-            ) / interviewReviews.length
-          : (null as number | null);
-
-      const weightedAvg =
-        workAvg !== null && interviewAvg !== null
-          ? (workAvg * 3 + interviewAvg * 1) / 4
-          : workAvg !== null
-          ? workAvg
-          : interviewAvg !== null
-          ? interviewAvg
-          : null;
+      // محاسبهٔ امتیاز در src/lib/company-score.ts متمرکز است (وزن: همکاری ۳،
+      // مصاحبه ۱) و در صورت کمبود داده، امتیاز تجمیعی نمایش داده نمی‌شود.
+      const score = scoreFromReviews(company.reviews);
 
       return {
         ...company,
-        workAvg: workAvg === null ? null : Math.round(workAvg * 10) / 10,
-        interviewAvg: interviewAvg === null ? null : Math.round(interviewAvg * 10) / 10,
-        weightedAvg: weightedAvg === null ? null : Math.round(weightedAvg * 10) / 10,
+        workAvg: score.workAvg,
+        interviewAvg: score.interviewAvg,
+        weightedAvg: score.isSupported ? score.overallScore : null,
+        ratedCount: score.ratedCount,
         reviewCount,
       };
     })
@@ -135,12 +109,12 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
                     id: company.id,
                     name: company.name,
                     nameEn: company.nameEn,
-                    logoUrl: company.logoUrl,
                   }}
                   overallScore={company.weightedAvg}
                   interviewScore={company.interviewAvg}
                   workScore={company.workAvg}
                   reviewCount={company.reviewCount}
+                  ratedCount={company.ratedCount}
                   position={skip + index + 1}
                 />
               </li>

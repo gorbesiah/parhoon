@@ -7,13 +7,14 @@ import LandingShell from "@/components/LandingShell";
 import LandingSearch from "@/components/LandingSearch";
 import Footer from "@/components/Footer";
 import { getSession } from "@/lib/session";
+import { scoreFromReviews } from "@/lib/company-score";
 
 interface HomePageProps {
   searchParams: Promise<{ q?: string }>;
 }
 
 async function loadExplorerCompanies(): Promise<ExplorerCompany[]> {
-  const [companies, ratingStats, experienceCounts] = await Promise.all([
+  const [companies, ratingSamples, experienceCounts] = await Promise.all([
     prisma.company.findMany({
       where: {
         isActive: true,
@@ -35,10 +36,11 @@ async function loadExplorerCompanies(): Promise<ExplorerCompany[]> {
         },
       },
     }),
-    prisma.review.groupBy({
-      by: ["companyId"],
+    // نمونه‌های امتیازدار برای محاسبهٔ امتیاز تجمیعی؛ محاسبه در
+    // src/lib/company-score.ts متمرکز است (وزن: همکاری ۳، مصاحبه ۱).
+    prisma.review.findMany({
       where: { status: "approved", parentId: null, overallRating: { not: null } },
-      _avg: { overallRating: true },
+      select: { companyId: true, tag: true, overallRating: true },
     }),
     prisma.review.groupBy({
       by: ["companyId"],
@@ -47,28 +49,36 @@ async function loadExplorerCompanies(): Promise<ExplorerCompany[]> {
     }),
   ]);
 
-  const averages = new Map(
-    ratingStats.map((row) => [row.companyId, row._avg.overallRating ?? null]),
-  );
+  const samplesByCompany = new Map<string, { tag: string; overallRating: number | null }[]>();
+  for (const sample of ratingSamples) {
+    const list = samplesByCompany.get(sample.companyId) ?? [];
+    list.push({ tag: sample.tag, overallRating: sample.overallRating });
+    samplesByCompany.set(sample.companyId, list);
+  }
+
   const counts = new Map(
     experienceCounts.map((row) => [row.companyId, row._count._all ?? 0]),
   );
 
-  return companies.map((company) => ({
-    id: company.id,
-    name: company.name,
-    description: company.description,
-    location: company.address,
-    experienceCount: counts.get(company.id) ?? company.reviews.length,
-    overallScore: averages.get(company.id) ?? null,
-    experiences: company.reviews.map((review) => ({
-      id: review.id,
-      content: review.content,
-      tagLabel: getTagLabel(review.tag),
-      rating: review.overallRating ?? null,
-      date: formatDate(review.createdAt) ?? "—",
-    })),
-  }));
+  return companies.map((company) => {
+    const score = scoreFromReviews(samplesByCompany.get(company.id) ?? []);
+    return {
+      id: company.id,
+      name: company.name,
+      description: company.description,
+      location: company.address,
+      experienceCount: counts.get(company.id) ?? company.reviews.length,
+      overallScore: score.isSupported ? score.overallScore : null,
+      ratedCount: score.ratedCount,
+      experiences: company.reviews.map((review) => ({
+        id: review.id,
+        content: review.content,
+        tagLabel: getTagLabel(review.tag),
+        rating: review.overallRating ?? null,
+        date: formatDate(review.createdAt) ?? "—",
+      })),
+    };
+  });
 }
 
 async function Landing() {
@@ -86,8 +96,9 @@ async function Landing() {
           </h1>
           <p className="mt-3 max-w-[58ch] text-[14px] leading-[2] text-muted">
             نام شرکت را انتخاب کن و تجربه‌های تأییدشدهٔ افراد را دربارهٔ مصاحبه و همکاری بخوان.
-            ناشناسی اختیاری است؛ هر روایت از زبان کسی می‌آید که خودش نوشته و هویت واقعی‌اش
-            هرگز در فضای عمومی نمایش داده نمی‌شود.
+            ناشناسی اختیاری است: اگر تجربه‌ات را ناشناس ثبت کنی، هیچ نامی همراه آن منتشر
+            نمی‌شود. ایمیل و شمارهٔ تماس تو در هیچ حال روی صفحه‌های عمومی نمایش داده
+            نمی‌شود.
           </p>
           <div className="mt-5">
             <LandingSearch />

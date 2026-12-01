@@ -9,7 +9,6 @@ interface CompanyTileProps {
     id: string;
     name: string;
     nameEn?: string | null;
-    logoUrl?: string | null;
   };
   overallScore: number | null;
   interviewScore: number | null;

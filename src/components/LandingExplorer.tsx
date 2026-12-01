@@ -21,6 +21,8 @@ export interface ExplorerCompany {
   location: string | null;
   experienceCount: number;
   overallScore: number | null;
+  /** تعداد تجربه‌های امتیازدار (مبنای امتیاز تجمیعی) */
+  ratedCount: number;
   experiences: ExplorerExperience[];
 }
 
@@ -211,9 +213,12 @@ export default function LandingExplorer({ companies, authed }: LandingExplorerPr
                   <span>{toPersianDigits(active.experienceCount)} تجربهٔ تأییدشده</span>
                   {active.location && <span>{active.location}</span>}
                   {active.overallScore !== null && (
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
                       میانگین امتیاز
                       <RatingBarDisplay value={active.overallScore} decimalPlaces={1} />
+                      <span className="text-[12px] text-muted">
+                        بر پایهٔ {toPersianDigits(active.ratedCount)} تجربهٔ امتیازدار
+                      </span>
                     </span>
                   )}
                 </div>
