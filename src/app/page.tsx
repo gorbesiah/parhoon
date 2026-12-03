@@ -65,6 +65,7 @@ async function loadExplorerCompanies(): Promise<ExplorerCompany[]> {
     return {
       id: company.id,
       name: company.name,
+      isSample: company.isSample,
       description: company.description,
       location: company.address,
       experienceCount: counts.get(company.id) ?? company.reviews.length,
@@ -86,33 +87,20 @@ async function Landing() {
 
   return (
     <LandingShell>
-      <section className="border-b border-line bg-paper" aria-labelledby="landing-title">
-        <div className="page-container pt-10 pb-7">
-          <h1
-            id="landing-title"
-            className="font-vazirmatn text-[clamp(26px,4vw,46px)] font-black leading-[1.25] tracking-[-0.03em] text-ink"
-          >
-            تجربهٔ واقعی کار، از زبان کسانی که آنجا کار کرده‌اند
-          </h1>
-          <p className="mt-3 max-w-[58ch] text-[14px] leading-[2] text-muted">
-            نام شرکت را انتخاب کن و تجربه‌های تأییدشدهٔ افراد را دربارهٔ مصاحبه و همکاری بخوان.
-            ناشناسی اختیاری است: اگر تجربه‌ات را ناشناس ثبت کنی، هیچ نامی همراه آن منتشر
-            نمی‌شود. ایمیل و شمارهٔ تماس تو در هیچ حال روی صفحه‌های عمومی نمایش داده
-            نمی‌شود.
-          </p>
-          <div className="mt-5">
-            <LandingSearch />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-paper py-8" aria-label="مرور شرکت‌ها">
+      <section className="landing-rail-section" aria-label="مرور شرکت‌ها">
         <div className="page-container">
+          <div className="landing-rail-head">
+            <h2 className="landing-rail-title">شرکت‌ها</h2>
+            <div className="landing-rail-search">
+              <LandingSearch />
+            </div>
+          </div>
+
           <LandingExplorer companies={companies} authed={Boolean(userId)} />
         </div>
       </section>
 
-      <section className="border-t border-line bg-surface-2 py-12" aria-labelledby="about-title">
+      <section className="landing-about" aria-labelledby="about-title">
         <div className="page-container grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <h2
@@ -127,7 +115,7 @@ async function Landing() {
             </p>
             <p className="mt-3 max-w-[52ch] text-[14px] leading-[2] text-muted">
               امتیازها میانگین تجربه‌های امتیازدار هستند؛ تعداد تجربه‌ها کنارشان می‌آید تا معلوم
-              باشد میانگین از چند روایت به دست آمده است.
+              باشد میانگین از چند تجربه به دست آمده است.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/reviews" className="btn-outline">
@@ -139,14 +127,14 @@ async function Landing() {
             </div>
           </div>
 
-          <dl className="grid grid-cols-2 gap-px self-start border border-line bg-line">
-            <div className="bg-surface p-5">
+          <dl className="landing-stats">
+            <div className="landing-stat">
               <dt className="text-[12px] text-muted">شرکت‌های فعال</dt>
               <dd className="mt-1 font-vazirmatn text-[28px] font-black text-ink">
                 {toPersianDigits(companies.length)}
               </dd>
             </div>
-            <div className="bg-surface p-5">
+            <div className="landing-stat">
               <dt className="text-[12px] text-muted">تجربه‌های تأییدشده</dt>
               <dd className="mt-1 font-vazirmatn text-[28px] font-black text-ink">
                 {toPersianDigits(
@@ -186,7 +174,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
           نتایج جست‌وجو برای «{q}»
         </h2>
         <p className="mt-2 text-[14px] text-muted">
-          برای دیدن نتیجه‌ها صفحهٔ شرکت‌ها را باز کن یا عبارت دیگری را امتحان کن.
+          برای دیدن نتایج صفحهٔ شرکت‌ها را باز کن یا عبارت دیگری را امتحان کن.
         </p>
         <Link href="/ranking" className="btn-text mt-4 inline-block underline">
           مشاهدهٔ شرکت‌ها
