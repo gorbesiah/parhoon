@@ -43,7 +43,7 @@ const dastkhatBar = localFont({
 
 const SITE_NAME = "چینه";
 const SITE_DESCRIPTION =
-  "روایت‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها — ناشناس، صادقانه و بدون فیلتر.";
+  "تجربه‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها — ناشناس، صادقانه و بدون فیلتر.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

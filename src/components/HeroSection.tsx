@@ -42,7 +42,7 @@ export default function HeroSection() {
         <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-[40px] items-end mt-[40px]">
           <div>
             <p className="hero-copy font-medium text-[18px] leading-[1.9] max-w-[540px] mb-[24px]">
-              چینه جایی است برای کنار هم نشاندن لایه‌های تجربه؛ روایت‌های واقعی از
+              چینه جایی است برای کنار هم نشاندن لایه‌های تجربه؛ تجربه‌های واقعی از
               محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها. بی‌نام بخوان، آگاهانه
               انتخاب کن.
             </p>

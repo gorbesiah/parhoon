@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import CopyButton from "@/components/CopyButton";
 import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function AboutPage() {
             </h2>
             <p className="text-lg text-ink/90 leading-8 mb-6 font-vazirmatn">
               چینه برای ثبت تجربه‌های واقعی، صادقانه و بدون فیلتر از محیط کار،
-              مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها ساخته شد. روایت‌گران — کارمندان
+              مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها ساخته شد. نویسندگان تجربه — کارمندان
               فعلی و قبلی — می‌توانند دیدگاه‌هایشان را ثبت کنند و در صورت تمایل
               آن را ناشناس منتشر کنند.
             </p>
@@ -117,9 +118,10 @@ export default function AboutPage() {
               <span className="text-muted font-vazirmatn">
                 آدرس کیف پول USDT (TRC20):
               </span>
-              <span className="font-mono text-xs text-muted break-all sm:break-normal">
-                {SITE_CONFIG.usdtTrx}
-              </span>
+              <div className="flex items-center gap-2 font-mono text-xs text-muted break-all sm:break-normal">
+                <span>{SITE_CONFIG.usdtTrx}</span>
+                <CopyButton value={SITE_CONFIG.usdtTrx} successMessage="آدرس کیف پول کپی شد" />
+              </div>
             </div>
             <p className="mt-3 text-[11px] leading-7 text-muted font-vazirmatn">
               <span className="me-1 rounded-[2px] bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-ink">
