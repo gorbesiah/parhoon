@@ -1,0 +1,492 @@
+/* ==========================================================================
+   CHINEH — صفحهٔ «ارسال تجربهٔ ناشناس» (/submit)
+   منبع: parts/submit.html (نسخهٔ مستقل v5) — قوانین و ساختار فرم یکی است.
+
+   توکن‌ها از globals.css (--bg/--ink/--sub/--line/--red/--redtxt/--hand).
+   فهرست دفترها با کلاسِ رزروشدهٔ custom-scroll پیمایش می‌کند (بدون نوار
+   اسکرول پیش‌فرض مرورگر).
+   ========================================================================== */
+
+.vs-root .vs-h1 {
+  font-size: clamp(34px, 6vw, 76px);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--red);
+}
+.vs-root .vs-intro {
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 2;
+  color: var(--ink);
+  max-width: 62ch;
+  margin-top: 16px;
+}
+.vs-root .vs-note {
+  font-family: var(--hand);
+  font-size: 14px;
+  line-height: 2;
+  color: var(--sub);
+  margin-top: 8px;
+}
+.vs-root .vs-sec {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 1px solid var(--line);
+}
+.vs-root .vs-h2 {
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 900;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.vs-root .vs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 62ch;
+  display: grid;
+  gap: 10px;
+}
+.vs-root .vs-list li {
+  position: relative;
+  padding-inline-start: 22px;
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 2;
+}
+.vs-root .vs-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1em;
+  width: 10px;
+  height: 2px;
+  background: var(--line);
+}
+.vs-root .vs-form {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+}
+.vs-root .vs-fs {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.vs-root .vs-legend {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 2;
+  display: block;
+  margin-bottom: 10px;
+}
+.vs-root .vs-req {
+  color: var(--redtxt);
+}
+.vs-root .vs-opt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.vs-root .vs-opt.is-req {
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.vs-root .vs-fs-note {
+  font-family: var(--hand);
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 12px;
+}
+.vs-root .vs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vs-root .vs-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vs-root .vs-search-l {
+  font-size: 13px;
+  color: var(--sub);
+}
+.vs-root .vs-input {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 11px 14px;
+  overflow-wrap: anywhere;
+}
+.vs-root .vs-input::placeholder {
+  color: var(--sub);
+}
+.vs-root .vs-search {
+  max-width: 340px;
+}
+.vs-root .vs-ta {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 2;
+}
+.vs-root .vs-office-list {
+  display: grid;
+  gap: 10px;
+  max-height: 330px;
+  overscroll-behavior: contain;
+  padding-inline-end: 4px;
+}
+.vs-root .vs-office {
+  display: block;
+  cursor: pointer;
+}
+.vs-root .vs-office-b {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 12px 14px;
+  position: relative;
+  transition: border-color 0.15s var(--ease);
+}
+.vs-root .vs-office-b::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  background: transparent;
+  transition: background-color 0.15s var(--ease);
+}
+.vs-root .vs-office input:checked + .vs-office-b {
+  border-color: var(--red);
+  font-weight: 900;
+}
+.vs-root .vs-office input:checked + .vs-office-b::before {
+  background: var(--red);
+}
+.vs-root .vs-office input:focus-visible + .vs-office-b {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.vs-root .vs-office-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.vs-root .vs-office input:checked + .vs-office-b .vs-office-top {
+  font-weight: 900;
+}
+.vs-root .vs-office-d {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.vs-root .vs-office-a {
+  display: block;
+  font-family: var(--hand);
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.vs-root .vs-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  vertical-align: 2px;
+}
+.vs-root .vs-tags {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.vs-root .vs-tag {
+  display: block;
+  cursor: pointer;
+}
+.vs-root .vs-tag-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 10px;
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.vs-root .vs-tag input:checked + .vs-tag-b {
+  border-color: var(--red);
+  font-weight: 900;
+}
+.vs-root .vs-tag input:focus-visible + .vs-tag-b {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.vs-root .vs-count {
+  font-family: var(--hand);
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 2;
+}
+.vs-root .vs-count.is-low {
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.vs-root .vs-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.vs-root .vs-rate {
+  display: block;
+  cursor: pointer;
+}
+.vs-root .vs-rate-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 17px;
+  font-weight: 500;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.vs-root .vs-rate:hover .vs-rate-b {
+  transform: translateY(-2px);
+}
+.vs-root .vs-rate input:checked + .vs-rate-b {
+  border-color: var(--red);
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.vs-root .vs-rate input:focus-visible + .vs-rate-b {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.vs-root .vs-crit {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+.vs-root .vs-crit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.vs-root .vs-crit-l {
+  font-size: 14px;
+}
+.vs-root .vs-mini {
+  display: flex;
+  gap: 6px;
+}
+.vs-root .vs-mini label {
+  display: block;
+  cursor: pointer;
+}
+.vs-root .vs-mini-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 14px;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.vs-root .vs-mini input:checked + .vs-mini-b {
+  border-color: var(--red);
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.vs-root .vs-mini input:focus-visible + .vs-mini-b {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.vs-root .vs-anon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 14px;
+}
+.vs-root .vs-anon input {
+  position: static;
+  width: 18px;
+  height: 18px;
+  clip: auto;
+  margin: 0;
+  accent-color: var(--red);
+  cursor: pointer;
+  flex: none;
+}
+.vs-root .vs-anon input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.vs-root .vs-anon-b {
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.vs-root .vs-anon .vs-count {
+  width: 100%;
+  margin: 0;
+}
+.vs-root .vs-warn {
+  border-inline-start: 3px solid var(--red);
+  padding-inline-start: 14px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--sub);
+  max-width: 62ch;
+}
+.vs-root .vs-msg {
+  display: none;
+}
+.vs-root .vs-msg.show {
+  display: block;
+  animation: vsMsg 0.2s var(--ease) both;
+}
+.vs-root .vs-msg.is-err {
+  border: 1px solid var(--red);
+  border-radius: 2px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--redtxt);
+}
+.vs-root .vs-msg.is-ok {
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 2;
+}
+.vs-root .vs-msg .vs-msg-sub {
+  font-family: var(--hand);
+  font-size: 13px;
+  color: var(--sub);
+}
+.vs-root .vs-submit {
+  width: 100%;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 99px;
+  padding: 15px 30px;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.vs-root .vs-submit:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+.vs-root .vs-submit:active {
+  transform: none;
+}
+.vs-root .vs-submit:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.vs-root .vs-proto {
+  margin-top: -14px;
+}
+.vs-root .vs-foot {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.vs-root .vs-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--redtxt);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  transition: opacity 0.15s var(--ease);
+}
+.vs-root .vs-back:hover {
+  opacity: 0.7;
+}
+@media (min-width: 700px) {
+  .vs-root .vs-tags {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.vs-root > * {
+  animation: vsIn 0.5s var(--ease) both;
+}
+.vs-root > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.vs-root > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.vs-root > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+@keyframes vsIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vsMsg {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-root *,
+  .vs-root {
+    animation: none !important;
+    transition: none !important;
+  }
+}

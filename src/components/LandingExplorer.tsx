@@ -23,6 +23,8 @@ export interface ExplorerExperience {
 
 export interface ExplorerCompany {
   id: string;
+  /** نشانی یکتای دفتر — برای صفحهٔ /notebook/[slug] */
+  slug: string;
   name: string;
   /** دادهٔ نمایشی/تأییدنشده — با برچسب «نمونه» مشخص می‌شود */
   isSample: boolean;

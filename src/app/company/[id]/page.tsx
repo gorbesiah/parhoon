@@ -27,6 +27,8 @@ import {
 } from "@/lib/company-links";
 import { getReviewOrderBy } from "@/lib/review-filters";
 import { scoreFromReviews } from "@/lib/company-score";
+import InnerShell from "@/components/frame/InnerShell";
+import PageBack from "@/components/PageBack";
 import type { Metadata } from "next";
 
 type Props = {
@@ -252,7 +254,7 @@ async function CompanyContent({
       </nav>
 
       <Reveal>
-      <div className="mb-8 border border-line bg-surface p-6">
+      <div className="ch-page-head mb-8 border border-line bg-surface p-6">
         <h1 className="mb-2 flex flex-wrap items-center gap-3 font-vazirmatn text-3xl font-extrabold text-ink">
           <span>{company.name}</span>
           {company.isSample ? <SampleBadge /> : null}
@@ -493,7 +495,7 @@ async function CompanyContent({
                         ثبت تجربه
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-h-[90vh] overflow-y-auto bg-paper text-ink sm:max-w-lg">
+                    <DialogContent className="max-h-[90vh] overflow-y-auto bg-card text-card-foreground sm:max-w-lg">
                       <DialogHeader>
                         <DialogTitle className="text-ink">ثبت تجربه</DialogTitle>
                       </DialogHeader>
@@ -553,12 +555,13 @@ async function CompanyContent({
 
 export default function CompanyPage({ params, searchParams }: Props) {
   return (
-    <main className="min-h-screen bg-paper">
+    <InnerShell label="صفحهٔ شرکت">
+      <PageBack />
       <div className="page-container-content py-10">
         <Suspense fallback={<div className="text-muted">در حال بارگذاری اطلاعات شرکت...</div>}>
           <CompanyContent params={params} searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </InnerShell>
   );
 }

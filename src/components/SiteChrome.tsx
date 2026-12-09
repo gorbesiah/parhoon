@@ -22,6 +22,8 @@ export default async function SiteChrome() {
     { href: "/ranking", label: "شرکت‌ها" },
     { href: "/reviews", label: "تجربه‌ها" },
     { href: "/about", label: "دربارهٔ ما" },
+    // CTA قرمزِ منو: href استفاده نمی‌شود؛ NavRail/MobileNav آن را به‌جای لینک، مودال «ارسال تجربه» می‌سازند
+    { href: "/ranking", label: "ارسال تجربه", cta: true },
     ...(user
       ? [
           { href: "/profile", label: "پروفایل" },
@@ -33,7 +35,7 @@ export default async function SiteChrome() {
   return (
     <>
       <NavRail links={links} />
-      <Header links={links} signedIn={Boolean(user)} />
+      <Header />
     </>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import CopyButton from "@/components/CopyButton";
 import Reveal from "@/components/motion/Reveal";
+import InnerShell from "@/components/frame/InnerShell";
 
 export const metadata: Metadata = {
   title: "درباره ما",
@@ -23,9 +24,9 @@ const SITE_CONFIG = {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-paper font-vazirmatn">
+    <InnerShell label="درباره ما">
       <div className="page-container-content py-10">
-        <header className="mb-12">
+        <header className="ch-page-head mb-12">
           <h1 className="text-4xl font-extrabold text-ink mb-3 tracking-tight">
             درباره ما
           </h1>
@@ -98,8 +99,7 @@ export default function AboutPage() {
               </div>
             </dl>
             <p className="mt-4 text-[12px] leading-7 text-muted font-vazirmatn">
-              تا زمان اعلام نشانی‌های رسمی، برای تماس با ما از فرم بازخوردِ
-              داخل پنل مدیریت استفاده کنید.
+              تا زمان اعلام نشانی‌های رسمی، راه ارتباطی عمومی فعال نیست.
             </p>
           </section>
         </Reveal>
@@ -143,6 +143,6 @@ export default function AboutPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </InnerShell>
   );
 }

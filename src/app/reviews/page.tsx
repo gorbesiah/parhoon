@@ -14,6 +14,8 @@ import SampleBadge from "@/components/SampleBadge";
 import SectionTitle from "@/components/SectionTitle";
 import { getReviewWhere, getReviewOrderBy } from "@/lib/review-filters";
 import { getSession } from "@/lib/session";
+import InnerShell from "@/components/frame/InnerShell";
+import PageBack from "@/components/PageBack";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -219,10 +221,12 @@ async function ReviewsStats() {
 
 export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   return (
-    <main className="min-h-screen bg-paper">
+    <InnerShell label="تازه‌ترین تجربه‌ها">
+      <PageBack />
       <div className="page-container-content py-10">
         <SectionTitle
           level={1}
+          className="ch-page-head"
           kicker="دفتر تجربه‌ها"
           title="تازه‌ترین تجربه‌ها"
           description="تجربهٔ واقعی آدم‌ها را قبل از مصاحبه یا شروع همکاری بخوان؛ هر تجربه پس از بررسی، همراه با امتیاز و پاسخ‌ها نمایش داده می‌شود."
@@ -246,6 +250,6 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
           <ReviewsList searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </InnerShell>
   );
 }

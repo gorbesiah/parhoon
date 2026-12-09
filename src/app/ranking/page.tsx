@@ -1,8 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 import { Suspense } from "react";
+import Link from "next/link";
 import { Metadata } from "next";
 import { toPersianDigits } from "@/lib/utils";
+import InnerShell from "@/components/frame/InnerShell";
+import PageBack from "@/components/PageBack";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import Reveal from "@/components/motion/Reveal";
@@ -158,6 +161,19 @@ async function RankingList({ searchParams }: { searchParams: Promise<{ q?: strin
               </PaginationContent>
             </Pagination>
           )}
+
+          {/* پایین ستون فهرست: لینک تازه‌ترین تجربه‌ها + شمارنده + برچسب نمونه */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <Link href="/reviews" className="ch-list-link">
+              تازه‌ترین تجربه‌ها
+            </Link>
+            <span className="ch-hand text-[15px] text-muted">
+              {toPersianDigits(paginated.length)} / {toPersianDigits(perPage)}
+            </span>
+            {paginated.every((company) => company.isSample) && (
+              <span className="ch-sample-badge">دادهٔ نمونه</span>
+            )}
+          </div>
         </>
       )}
     </Reveal>
@@ -175,10 +191,12 @@ export async function generateMetadata({ searchParams }: RankingPageProps): Prom
 
 export default async function RankingPage({ searchParams }: RankingPageProps) {
   return (
-    <main className="min-h-screen bg-paper">
+    <InnerShell label="فهرست شرکت‌ها">
+      <PageBack />
       <div className="page-container-content py-10">
         <SectionTitle
           level={1}
+          className="ch-page-head"
           kicker="فهرست شرکت‌ها"
           title="شرکت‌هایی که تجربه دارند"
           description="شرکت‌ها بر اساس تعداد تجربه‌های تأییدشده مرتب شده‌اند؛ میانگین امتیاز فقط وقتی نمایش داده می‌شود که تعداد تجربه‌های امتیازدار کافی باشد."
@@ -211,6 +229,6 @@ export default async function RankingPage({ searchParams }: RankingPageProps) {
           <RankingList searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </InnerShell>
   );
 }

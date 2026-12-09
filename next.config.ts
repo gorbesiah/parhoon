@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // نشانگر توسعهٔ Next گوشهٔ پایین‌چپ را می‌پوشاند (دکمهٔ «ورود» لودر)؛ خاموش در dev
+  devIndicators: false,
   // اجازهٔ دسترسی به dev resources از 127.0.0.1 (و localhost) — بدون این، HMR قطع می‌شود
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {

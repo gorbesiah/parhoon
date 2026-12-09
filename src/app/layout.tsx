@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import AppChrome from "@/components/AppChrome";
 import SiteChrome from "@/components/SiteChrome";
 import SessionKeeper from "@/components/SessionKeeper";
 import MotionProvider from "@/components/motion/MotionProvider";
@@ -43,7 +44,7 @@ const dastkhatBar = localFont({
 
 const SITE_NAME = "چینه";
 const SITE_DESCRIPTION =
-  "تجربه‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها — ناشناس، صادقانه و بدون فیلتر.";
+  "روایت‌های واقعی از محیط کار، مصاحبه‌ها و فرهنگ سازمانی شرکت‌ها — ناشناس، صادقانه و بدون فیلتر.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -90,22 +91,17 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <MotionProvider>
-          <Suspense
-            fallback={
-              <>
-                <div className="fixed inset-y-0 right-0 hidden w-[96px] border-l border-line bg-paper lg:block" />
-                <div className="h-16 border-b border-line bg-paper lg:hidden" />
-              </>
+          <AppChrome
+            chrome={
+              <Suspense fallback={<header className="h-16 bg-paper border-b border-line sticky top-0 z-50" />}>
+                <SiteChrome />
+              </Suspense>
             }
           >
-            <SiteChrome />
-          </Suspense>
-          {/* در دسکتاپ، ریل ناوبری عمودی در سمت راست است (lg) */}
-          <div className="lg:ps-[96px]">
             <Suspense fallback={<div className="h-16" />}>
               {children}
             </Suspense>
-          </div>
+          </AppChrome>
           <Toaster />
         </MotionProvider>
         <SessionKeeper />

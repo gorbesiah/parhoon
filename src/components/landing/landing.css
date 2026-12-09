@@ -1,0 +1,820 @@
+/* ==========================================================================
+   CHINEH — لندینگ v4 (HANDOFF §۴)
+   منبع: CHINEH-DESIGN-HANDOFF.md بخش ۴ + shell-template.html
+   رابط فقط فارسی و RTL؛ قرمز فقط «تاچ»؛ بدون لوگو/آیکن/قهوه‌ای.
+   ========================================================================== */
+
+/* ---------- توکن‌های رنگ طراحی (فقط در محدودهٔ لندینگ) ----------
+   منبع: chineh-site-v11.html، :root و حالت تیره. این‌ها عمداً به لندینگ
+   محدود شده‌اند تا پالت صفحات فعلی سایت تغییر نکند. */
+.lnd-root,
+.lnd-loader {
+  --bg: #f4f4f2;
+  --frame: #e2e2e0;
+  --ink: #171716;
+  --sub: #5f5f5a;
+  --line: rgba(23, 23, 22, 0.28);
+  --red: #e5091c;
+  --redtxt: #b91c1c;
+  --onred: #ffffff;
+  --va: #4a4a4a;
+  --vb: #a3a3a0;
+  --vr: #d9363e;
+}
+:root[data-theme="dark"] .lnd-root,
+:root[data-theme="dark"] .lnd-loader {
+  --bg: #0b0b0b;
+  --frame: #161616;
+  --ink: #f3f3f1;
+  --sub: #a3a39f;
+  --line: rgba(243, 243, 241, 0.24);
+  --red: #ff2a36;
+  --redtxt: #ff5a63;
+  --onred: #0b0b0b;
+  --va: #5c5c5c;
+  --vb: #363636;
+  --vr: #d8232f;
+}
+
+.lnd-root {
+  /* ابعاد فریم */
+  --lnd-inset: 24px;
+  --lnd-h: clamp(60px, 9vh, 100px);
+  --lnd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lnd-m: calc(var(--lnd-inset) * 1.5);
+
+  position: fixed;
+  inset: max(var(--lnd-m), env(safe-area-inset-top)) var(--lnd-m)
+    max(var(--lnd-m), env(safe-area-inset-bottom));
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--frame);
+  color: var(--ink);
+  isolation: isolate;
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  z-index: 10;
+}
+
+/* ---------- لایه‌ها: حجم‌ها → نویز → خطوط ستون → محتوا ---------- */
+
+/* حجم‌های پس‌زمینه — داخل فریم (ماسک‌شده) */
+.lnd-vols {
+  position: absolute;
+  inset: 0;
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.lnd-vols i {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+/* لوپ بستهٔ ۶۰ ثانیه — فریم اول و آخر یکسان */
+.lnd-vol-1 {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: var(--va);
+  opacity: 0.16;
+  left: 4%;
+  top: 8%;
+  animation: lnd-loop-1 60s linear infinite;
+}
+.lnd-vol-2 {
+  width: 210px;
+  height: 210px;
+  border-radius: 22%;
+  background: var(--vb);
+  opacity: 0.22;
+  right: 12%;
+  top: 34%;
+  animation: lnd-loop-2 60s linear infinite;
+}
+.lnd-vol-3 {
+  width: 0;
+  height: 0;
+  border-left: 150px solid transparent;
+  border-right: 150px solid transparent;
+  border-bottom: 250px solid var(--vr);
+  opacity: 0.13;
+  left: 26%;
+  bottom: -6%;
+  animation: lnd-loop-3 60s linear infinite;
+}
+.lnd-vol-4 {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: var(--vb);
+  opacity: 0.14;
+  right: 34%;
+  top: -5%;
+  animation: lnd-loop-4 60s linear infinite;
+}
+.lnd-vol-5 {
+  width: 160px;
+  height: 160px;
+  border-radius: 0;
+  background: var(--va);
+  opacity: 0.12;
+  left: 46%;
+  bottom: 2%;
+  animation: lnd-loop-5 60s linear infinite;
+}
+
+@keyframes lnd-loop-1 {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(3vw, -2vh) rotate(4deg) scale(1.05); }
+  50% { transform: translate(-2vw, 2vh) rotate(-3deg) scale(0.97); }
+  75% { transform: translate(2vw, 1vh) rotate(5deg) scale(1.03); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+@keyframes lnd-loop-2 {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(-2.5vw, 2vh) rotate(-5deg) scale(1.04); }
+  50% { transform: translate(2vw, -2.5vh) rotate(4deg) scale(0.96); }
+  75% { transform: translate(-1.5vw, -1vh) rotate(-2deg) scale(1.02); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+@keyframes lnd-loop-3 {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(2vw, -1.5vh) rotate(3deg) scale(1.04); }
+  50% { transform: translate(-1.5vw, -2vh) rotate(-4deg) scale(0.97); }
+  75% { transform: translate(1vw, 1.5vh) rotate(2deg) scale(1.02); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+@keyframes lnd-loop-4 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-2vw, 2.5vh) scale(1.06); }
+  66% { transform: translate(2.5vw, -1.5vh) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes lnd-loop-5 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(1.5vw, -2vh) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* نویز */
+.lnd-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* خطوط عمودی ستون‌ها */
+.lnd-cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 17% 14% 51% 18%;
+  pointer-events: none;
+  z-index: 1;
+}
+.lnd-cols i {
+  border-inline-start: 1px solid var(--line);
+}
+.lnd-cols i:first-child {
+  border: 0;
+}
+
+/* ---------- ستون منو (راست، ۱۷٪) ---------- */
+.lnd-nav {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 17%;
+  padding: 26px 22px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+}
+.lnd-logo {
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+}
+.lnd-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 14px;
+  font-size: 16px;
+}
+.lnd-nav ul a {
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+  display: inline-block;
+  transition: color 0.2s var(--lnd-ease);
+}
+.lnd-nav ul a:hover {
+  color: var(--redtxt);
+}
+.lnd-nav ul a[aria-current="page"] {
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.lnd-nav ul a.lnd-cta {
+  color: var(--redtxt);
+  font-weight: 900;
+}
+.lnd-nav ul a.lnd-cta::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+  margin-top: 6px;
+}
+.lnd-nav-bot {
+  position: absolute;
+  bottom: 24px;
+  right: 22px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 900;
+  justify-items: start;
+}
+.lnd-nav-bot a,
+.lnd-nav-bot button {
+  color: var(--ink);
+  text-align: right;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.lnd-nav-bot a:hover {
+  color: var(--redtxt);
+}
+.lnd-nav-bot .lnd-pending {
+  color: var(--ink);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* دکمهٔ تم: فقط یک کلمه، با برچسب غلتان */
+.lnd-theme {
+  position: relative;
+  overflow: hidden;
+  height: 22px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-weight: 900;
+  font-size: 14px;
+}
+.lnd-theme span {
+  display: inline-block;
+  white-space: nowrap;
+  transition: transform 0.42s var(--lnd-ease), opacity 0.42s var(--lnd-ease);
+}
+.lnd-theme[data-dir="down"] span {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+.lnd-theme[data-dir="up"] span {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ---------- ستون آمار (۱۴٪) ---------- */
+.lnd-stats {
+  position: absolute;
+  right: 17%;
+  width: 14%;
+  top: 0;
+  bottom: 0;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.lnd-stats > div {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+}
+.lnd-stats .lnd-stat-a {
+  bottom: calc(50% + 22px);
+}
+.lnd-stats .lnd-stat-c {
+  top: calc(50% + 22px);
+}
+.lnd-stats::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  background: var(--line);
+}
+.lnd-stats b {
+  display: block;
+  font-size: clamp(28px, 3vw, 46px);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.lnd-stats span {
+  font-size: 14px;
+  color: var(--sub);
+}
+.lnd-stats .lnd-stat-note {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  font-size: 12px;
+  color: var(--sub);
+  opacity: 0.85;
+}
+
+/* ---------- ستون فهرست (۵۱٪) ---------- */
+.lnd-sel {
+  position: absolute;
+  right: 31%;
+  width: 51%;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  z-index: 3;
+  /* اسکرول آزاد ممنوع — فقط پله‌ای */
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.lnd-sel ul {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: calc(50% - var(--lnd-h) / 2);
+  list-style: none;
+  padding: 0 calc(22px + 40px) 0 14px;
+  margin: 0;
+  transform: translateY(calc(var(--lnd-h) * var(--lnd-pos, 0) * -1));
+  transition: transform 0.6s var(--lnd-ease);
+}
+/* پرش بی‌صدا بین کپی‌های لوپ */
+.lnd-sel ul.lnd-snap,
+.lnd-sel ul.lnd-snap li,
+.lnd-sel ul.lnd-snap button {
+  transition: none !important;
+}
+.lnd-sel li {
+  height: var(--lnd-h);
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transform: translateX(130px);
+  transition: opacity 0.5s var(--lnd-ease), transform 0.6s var(--lnd-ease);
+}
+.lnd-root.lnd-entered .lnd-sel li {
+  transform: none;
+  opacity: var(--lnd-o, 0);
+}
+/* stagger فقط در لحظهٔ ورود اعمال می‌شود؛ بعد از آن تأخیرها صفر می‌شوند
+   تا هر پلهٔ بعدی بدون تأخیر و بدون انیمیشنِ نیمه‌کاره اجرا شود */
+.lnd-root.lnd-entered:not(.lnd-settled) .lnd-sel li {
+  transition-delay: calc(var(--lnd-s, 0) * 45ms);
+}
+.lnd-root.lnd-settled .lnd-sel li {
+  transition-delay: 0s;
+}
+.lnd-sel button {
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: min(calc(var(--lnd-h) * 0.62), 10cqw);
+  line-height: 1;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  max-width: 100%;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transform: scale(calc(var(--lnd-sc, 1) * var(--lnd-fit, 1)));
+  transform-origin: right center;
+  transition: transform 0.5s var(--lnd-ease), font-weight 0.3s var(--lnd-ease);
+  padding: 0;
+}
+.lnd-sel li.lnd-on button {
+  font-weight: 900;
+}
+.lnd-sel button:hover {
+  color: var(--redtxt);
+}
+.lnd-sel button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 6px;
+}
+
+/* نشانگر قرمز — داخل ستون فهرست */
+.lnd-pin {
+  position: absolute;
+  right: calc(31% + 22px);
+  top: 50%;
+  width: 30px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--red);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* شمارندهٔ پایین ستون فهرست */
+.lnd-cnt {
+  position: absolute;
+  right: 31%;
+  width: 51%;
+  bottom: 26px;
+  padding-inline: 22px;
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: clamp(20px, 1.8vw, 26px);
+  color: var(--sub);
+  z-index: 3;
+  pointer-events: none;
+}
+/* شمارنده همیشه LTR تا ترتیب «۳ / ۱۲» درست بماند */
+.lnd-cnt-nums {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ---------- ستون تیتر و توضیح (چپ، ۱۸٪) ---------- */
+.lnd-info {
+  position: absolute;
+  left: 0;
+  width: 18%;
+  top: 0;
+  bottom: 0;
+  padding: 0 22px;
+  pointer-events: none;
+  container-type: size;
+  z-index: 3;
+}
+.lnd-tag {
+  position: absolute;
+  top: 26px;
+  right: 22px;
+  left: 22px;
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: clamp(17px, 1.5vw, 23px);
+  line-height: 1.9;
+  color: var(--sub);
+}
+.lnd-big {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  left: 22px;
+  font-weight: 300;
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.2;
+  color: var(--red);
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* دکمهٔ «+» وسط ستون تیتر — ثبت تجربه */
+.lnd-plus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 104px;
+  height: 104px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  border-radius: 50%;
+  text-decoration: none;
+  transition: color 0.25s var(--lnd-ease);
+}
+.lnd-plus-g {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.55s var(--lnd-ease);
+}
+.lnd-plus-g i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+  opacity: 0.9;
+  transition: opacity 0.25s;
+}
+.lnd-plus-g i:nth-child(1) {
+  width: 48px;
+  height: 1.5px;
+  transform: translate(-50%, -50%);
+}
+.lnd-plus-g i:nth-child(2) {
+  width: 1.5px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+.lnd-plus-label {
+  position: absolute;
+  top: calc(100% - 14px);
+  left: 50%;
+  transform: translate(-50%, 0);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0.85;
+  transition: opacity 0.25s, transform 0.35s var(--lnd-ease);
+}
+.lnd-plus:hover,
+.lnd-plus:focus-visible {
+  color: var(--red);
+}
+.lnd-plus:hover .lnd-plus-g,
+.lnd-plus:focus-visible .lnd-plus-g {
+  transform: rotate(90deg);
+}
+.lnd-plus:hover .lnd-plus-g i,
+.lnd-plus:focus-visible .lnd-plus-g i {
+  opacity: 1;
+}
+.lnd-plus:hover .lnd-plus-label,
+.lnd-plus:focus-visible .lnd-plus-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- لودینگ ---------- */
+.lnd-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px;
+  transition: transform 0.9s var(--lnd-ease);
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+}
+.lnd-loader.lnd-out {
+  transform: translateY(-101%);
+}
+.lnd-word {
+  font-weight: 900;
+  font-size: clamp(120px, 32vw, 520px);
+  line-height: 1.4;
+  padding: 0 0.12em 0.28em 0.08em;
+  color: var(--red);
+  clip-path: inset(0 0 0 var(--lnd-cut, 100%));
+  text-align: right;
+  overflow: visible;
+  transition: clip-path 2.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.lnd-loader.lnd-reveal .lnd-word {
+  --lnd-cut: 0%;
+}
+.lnd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  min-height: 56px;
+}
+.lnd-pct {
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: 22px;
+  color: var(--sub);
+}
+.lnd-enter {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 99px;
+  padding: 14px 34px;
+  font-weight: 900;
+  font-size: 16px;
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.lnd-enter.lnd-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lnd-enter:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* ---------- انیمیشن ورود فریم ---------- */
+.lnd-root {
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.6s var(--lnd-ease), transform 0.6s var(--lnd-ease);
+}
+.lnd-root.lnd-entered {
+  opacity: 1;
+  transform: none;
+}
+
+/* پس از بستن لودر با دکمهٔ ورود، فریم بدون محوشدگی دوباره ظاهر می‌شود
+   (لودر کل صفحه را پوشانده و فریم زیرش آماده است). */
+/* بازدید دوم در همین نشست: بدون لودر و بدون انیمیشن ورود */
+html.landing-seen .lnd-loader {
+  display: none;
+}
+html.landing-seen .lnd-root {
+  opacity: 1;
+  transform: none;
+}
+/* بازدید دوم: آیتم‌های فهرست هم بدون انتظار برای کلاس ورود دیده شوند */
+html.landing-seen .lnd-sel li {
+  transform: none;
+  opacity: var(--lnd-o, 0);
+}
+
+/* ---------- موبایل ---------- */
+.lnd-top {
+  display: none;
+}
+.lnd-mm {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .lnd-root {
+    --lnd-inset: 12px;
+    --lnd-h: clamp(60px, 9vh, 92px);
+  }
+  .lnd-cols {
+    grid-template-columns: 64px 1fr;
+  }
+  .lnd-cols i:nth-child(n + 3) {
+    display: none;
+  }
+  .lnd-nav,
+  .lnd-stats,
+  .lnd-info {
+    display: none;
+  }
+  /* فهرست کل ارتفاع فریم را می‌گیرد تا مرکز آیتم فعال و نشانگر قرمز یکی باشند */
+  .lnd-sel {
+    right: 0;
+    width: 100%;
+    top: 0;
+    bottom: 0;
+  }
+  .lnd-sel ul {
+    padding: 0 calc(17px + 47px) 0 10px;
+  }
+  .lnd-pin {
+    right: 17px;
+    width: 30px;
+  }
+  .lnd-cnt {
+    right: auto;
+    left: 0;
+    width: auto;
+    top: auto;
+    bottom: 22px;
+  }
+  /* نوار بالای موبایل: متن «چینه» و دکمهٔ منوی قرمز */
+  .lnd-top {
+    display: flex;
+    position: absolute;
+    inset: 0 0 auto;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    height: 68px;
+    z-index: 6;
+    font-weight: 900;
+    background: linear-gradient(to bottom, var(--frame) 55%, transparent);
+  }
+  .lnd-top .lnd-logo {
+    position: static;
+  }
+  .lnd-top button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 900;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+  }
+  .lnd-top button i {
+    width: 14px;
+    height: 14px;
+    background: var(--red);
+    display: block;
+  }
+  /* منوی تمام‌فریم */
+  .lnd-mm {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: var(--frame);
+    padding: 90px 28px;
+    flex-direction: column;
+    gap: 18px;
+    font-size: 34px;
+    font-weight: 900;
+  }
+  .lnd-mm.lnd-open {
+    display: flex;
+  }
+  .lnd-mm a,
+  .lnd-mm button {
+    color: var(--ink);
+    text-decoration: none;
+    text-align: right;
+    font-size: inherit;
+    font-weight: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .lnd-mm a.lnd-cta {
+    color: var(--redtxt);
+  }
+  .lnd-mm .lnd-theme {
+    margin-top: 12px;
+    font-size: 22px;
+    height: 34px;
+  }
+}
+
+/* ---------- دسترس‌پذیری: فوکوس و کاهش حرکت ---------- */
+.lnd-root :focus-visible,
+.lnd-mm :focus-visible,
+.lnd-top :focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lnd-root,
+  .lnd-loader,
+  .lnd-word,
+  .lnd-sel ul,
+  .lnd-sel li,
+  .lnd-sel button,
+  .lnd-theme span {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .lnd-vol-1,
+  .lnd-vol-2,
+  .lnd-vol-3,
+  .lnd-vol-4,
+  .lnd-vol-5 {
+    animation: none !important;
+  }
+  .lnd-loader.lnd-reveal .lnd-word {
+    --lnd-cut: 0%;
+  }
+}
+
+/* ---------- گذار تم با View Transitions ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}

@@ -1,0 +1,377 @@
+/* ==========================================================================
+   CHINEH — پوستهٔ صفحات داخلی (InnerShell)
+   منبع: CHINEH-DESIGN-HANDOFF.md §4 و shell-template.html (.inner/.inner-center)
+
+   رنگ و فونت از توکن‌های سراسری globals.css می‌آیند (--bg/--frame/--ink/
+   --sub/--line/--red/--redtxt/--va/--vb/--vr)؛ اینجا فقط هندسهٔ پوسته،
+   اسکرولر اختصاصی، گذار دایره‌ای و الگوهای صفحهٔ داخلی تعریف می‌شود.
+   نگاشت توکن‌های قدیمی سایت (--paper/--surface/--accent) در globals.css
+   روی همین توکن‌ها انجام شده و در پوسته هم معتبر است.
+   ========================================================================== */
+
+.ch-shell {
+  --ch-inset: 24px;
+  --ch-m: calc(var(--ch-inset) * 1.5);
+  --ch-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 760px) {
+  .ch-shell {
+    --ch-inset: 12px;
+  }
+}
+
+/* ---- بدنهٔ پوسته: حاشیهٔ شیشه‌ای + مرکز ساده ---- */
+.ch-shell {
+  position: relative;
+  height: calc(100svh - 4rem); /* موبایل: هدر ۶۴px بالای پوسته */
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--frame);
+  color: var(--ink);
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  overscroll-behavior: none;
+}
+@media (min-width: 1024px) {
+  .ch-shell {
+    height: 100svh; /* دسکتاپ: هدر بالا نیست، فقط ریل کناری */
+  }
+}
+
+/* حجم‌های بلور — فقط داخل پوسته (ماسک‌شده با overflow:hidden) */
+.ch-vols {
+  position: absolute;
+  inset: 0;
+  filter: blur(30px);
+  pointer-events: none;
+}
+.ch-vols i {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+
+/* نویز روی شیشه (همان SVG پوستهٔ v5) */
+.ch-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* مرکز: برگهٔ ساده با گردی ۳۲px — ناحیهٔ اسکرول داخلی */
+.ch-center {
+  position: absolute;
+  inset-inline: var(--ch-m);
+  inset-block: max(var(--ch-m), env(safe-area-inset-top)) max(var(--ch-m), env(safe-area-inset-bottom));
+  border-radius: 32px;
+  background: var(--bg);
+  z-index: 1;
+  outline: none;
+  overscroll-behavior: contain;
+}
+.ch-center:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+/* ---- اسکرولر اختصاصی (کلاس‌های رزروشده: custom-scroll/track/thumb) ----
+   اسکرولر پیش‌فرض مرورگر در ناحیهٔ اسکرول دیده نمی‌شود؛ اسکرول با کیبورد
+   (چون ناحیه focusable است) و با کلیک روی ریل اختصاصی می‌شود. */
+.custom-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-y: auto;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+.custom-scroll-track {
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-end: 7px;
+  width: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  opacity: 0.35;
+  transition: opacity 0.3s var(--ch-ease);
+  z-index: 2;
+}
+.custom-scroll:hover .custom-scroll-track,
+.custom-scroll:focus-visible .custom-scroll-track {
+  opacity: 0.8;
+}
+.custom-scroll-thumb {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  border-radius: 99px;
+  background: var(--sub);
+  opacity: 0.75;
+}
+
+/* ---- تیتر بزرگ صفحه (قرمز، تاچ) — مثل parts/v5 ---- */
+.ch-page-head h1 {
+  font-size: clamp(40px, 7vw, 92px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.ch-page-head {
+  margin-bottom: 1.5rem;
+}
+
+/* ---- فونت دست‌خط برای متن‌های کمکی (شمارنده، برچسب، تاریخ) ---- */
+.ch-hand {
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+}
+
+/* برچسب «دادهٔ نمونه» */
+.ch-sample-badge {
+  display: inline-block;
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 2px 14px;
+}
+
+/* لینک‌های قرمزِ تاچ (مثل cf-foot پیش‌نویس v5) */
+.ch-list-link {
+  color: var(--redtxt);
+  font-weight: 900;
+  font-size: 15px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--red);
+  padding-bottom: 3px;
+  transition: color 0.15s var(--ch-ease);
+}
+.ch-list-link:hover {
+  color: var(--red);
+}
+
+/* ---- CTA قرمز منوی اصلی ---- */
+.ch-cta {
+  position: relative;
+  color: var(--redtxt);
+  font-weight: 900;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.ch-cta::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+  margin-top: 5px;
+}
+.ch-cta:hover {
+  color: var(--red);
+}
+.ch-cta:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* ---- گذار دایره‌ای (صفحهٔ دفتر) ---- */
+.ch-shell[data-circle="open"] {
+  animation: ch-circle-open 0.8s var(--ch-ease) both;
+}
+.ch-shell[data-circle="close"] {
+  animation: ch-circle-close 0.8s var(--ch-ease) both;
+}
+@keyframes ch-circle-open {
+  from {
+    clip-path: circle(0 at 50% 50%);
+  }
+  to {
+    clip-path: circle(150% at 50% 50%);
+  }
+}
+@keyframes ch-circle-close {
+  from {
+    clip-path: circle(150% at 50% 50%);
+  }
+  to {
+    clip-path: circle(0 at 50% 50%);
+  }
+}
+
+/* ---- صفحهٔ دفتر (notebook) ---- */
+.ch-nb-wrap {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.ch-nb-kicker {
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.9;
+  color: var(--sub);
+}
+.ch-nb-title {
+  margin-top: 4px;
+  font-size: clamp(40px, 7vw, 92px);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.ch-nb-sample {
+  margin-top: 12px;
+}
+.ch-nb-rule {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 28px 0 30px;
+}
+.ch-nb-desc {
+  margin-top: 14px;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 2;
+  color: var(--sub);
+}
+.ch-nb-loc {
+  margin-top: 4px;
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--sub);
+}
+.ch-nb-empty {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--sub);
+}
+.ch-nb-h2 {
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 900;
+  line-height: 1.6;
+}
+.ch-nb-score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  margin-top: 18px;
+}
+.ch-nb-score {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  min-width: 0;
+}
+.ch-nb-score-label {
+  font-size: 13px;
+  color: var(--sub);
+}
+.ch-nb-score-value {
+  display: block;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 900;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.ch-nb-score-base {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--sub);
+}
+.ch-nb-note {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 2.1;
+  color: var(--sub);
+}
+.ch-nb-item {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+.ch-nb-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ch-nb-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.ch-nb-item-rating {
+  font-weight: 900;
+  color: var(--ink);
+}
+.ch-nb-item-text {
+  font-size: 17px;
+  line-height: 2.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ch-nb-item-date {
+  margin-top: 8px;
+  font-family: var(--font-dastkhat), var(--font-vazirmatn), Tahoma, sans-serif;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* دکمهٔ بازگشت (مثل .back پوستهٔ v5) */
+.ch-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 7px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ch-ease), color 0.15s var(--ch-ease);
+}
+.ch-back:hover {
+  border-color: var(--red);
+  color: var(--redtxt);
+}
+.ch-back:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* ---- reduced-motion: همهٔ حرکت‌ها فوری ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ch-shell[data-circle] {
+    animation: none;
+  }
+  .ch-vols i {
+    animation: none !important;
+  }
+  .custom-scroll-track,
+  .ch-back,
+  .ch-list-link,
+  .ch-cta {
+    transition: none;
+  }
+}
